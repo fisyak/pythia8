@@ -69,7 +69,7 @@
 	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
 #endif
 
-// Pythia8::RopeFragPars file:Pythia8/Ropewalk.h line:304
+// Pythia8::RopeFragPars file:Pythia8/Ropewalk.h line:320
 struct PyCallBack_Pythia8_RopeFragPars : public Pythia8::RopeFragPars {
 	using Pythia8::RopeFragPars::RopeFragPars;
 
@@ -140,7 +140,7 @@ struct PyCallBack_Pythia8_RopeFragPars : public Pythia8::RopeFragPars {
 	}
 };
 
-// Pythia8::FlavourRope file:Pythia8/Ropewalk.h line:374
+// Pythia8::FlavourRope file:Pythia8/Ropewalk.h line:390
 struct PyCallBack_Pythia8_FlavourRope : public Pythia8::FlavourRope {
 	using Pythia8::FlavourRope::FlavourRope;
 
@@ -250,7 +250,7 @@ struct PyCallBack_Pythia8_FlavourRope : public Pythia8::FlavourRope {
 	}
 };
 
-// Pythia8::RopewalkShover file:Pythia8/Ropewalk.h line:457
+// Pythia8::RopewalkShover file:Pythia8/Ropewalk.h line:473
 struct PyCallBack_Pythia8_RopewalkShover : public Pythia8::RopewalkShover {
 	using Pythia8::RopewalkShover::RopewalkShover;
 
@@ -686,7 +686,7 @@ struct PyCallBack_Pythia8_SimpleShowerModel : public Pythia8::SimpleShowerModel 
 
 void bind_Pythia8_Ropewalk(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
-	{ // Pythia8::RopeFragPars file:Pythia8/Ropewalk.h line:304
+	{ // Pythia8::RopeFragPars file:Pythia8/Ropewalk.h line:320
 		pybind11::class_<Pythia8::RopeFragPars, std::shared_ptr<Pythia8::RopeFragPars>, PyCallBack_Pythia8_RopeFragPars, Pythia8::PhysicsBase> cl(M("Pythia8"), "RopeFragPars", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::RopeFragPars(); }, [](){ return new PyCallBack_Pythia8_RopeFragPars(); } ) );
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_RopeFragPars const &o){ return new PyCallBack_Pythia8_RopeFragPars(o); } ) );
@@ -695,7 +695,7 @@ void bind_Pythia8_Ropewalk(std::function< pybind11::module &(std::string const &
 		cl.def("getEffectiveParameters", (class std::map<std::string, double> (Pythia8::RopeFragPars::*)(double)) &Pythia8::RopeFragPars::getEffectiveParameters, "C++: Pythia8::RopeFragPars::getEffectiveParameters(double) --> class std::map<std::string, double>", pybind11::arg("h"));
 		cl.def("assign", (class Pythia8::RopeFragPars & (Pythia8::RopeFragPars::*)(const class Pythia8::RopeFragPars &)) &Pythia8::RopeFragPars::operator=, "C++: Pythia8::RopeFragPars::operator=(const class Pythia8::RopeFragPars &) --> class Pythia8::RopeFragPars &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::FlavourRope file:Pythia8/Ropewalk.h line:374
+	{ // Pythia8::FlavourRope file:Pythia8/Ropewalk.h line:390
 		pybind11::class_<Pythia8::FlavourRope, std::shared_ptr<Pythia8::FlavourRope>, PyCallBack_Pythia8_FlavourRope, Pythia8::FragmentationModifierBase> cl(M("Pythia8"), "FlavourRope", "");
 		cl.def( pybind11::init<class Pythia8::Ropewalk &>(), pybind11::arg("rwIn") );
 
@@ -709,7 +709,7 @@ void bind_Pythia8_Ropewalk(std::function< pybind11::module &(std::string const &
 		cl.def("onInitInfoPtr", (void (Pythia8::FlavourRope::*)()) &Pythia8::FlavourRope::onInitInfoPtr, "C++: Pythia8::FlavourRope::onInitInfoPtr() --> void");
 		cl.def("assign", (class Pythia8::FlavourRope & (Pythia8::FlavourRope::*)(const class Pythia8::FlavourRope &)) &Pythia8::FlavourRope::operator=, "C++: Pythia8::FlavourRope::operator=(const class Pythia8::FlavourRope &) --> class Pythia8::FlavourRope &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::RopewalkShover file:Pythia8/Ropewalk.h line:457
+	{ // Pythia8::RopewalkShover file:Pythia8/Ropewalk.h line:473
 		pybind11::class_<Pythia8::RopewalkShover, std::shared_ptr<Pythia8::RopewalkShover>, PyCallBack_Pythia8_RopewalkShover, Pythia8::StringRepulsionBase> cl(M("Pythia8"), "RopewalkShover", "");
 		cl.def( pybind11::init<class Pythia8::Ropewalk &>(), pybind11::arg("rwIn") );
 

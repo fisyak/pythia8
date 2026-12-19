@@ -580,8 +580,12 @@ bool Reader::init() {
       // standard information in the following.
       readingInit = true;
 
-      // The first line tells us how many lines to read next.
+      // An empty init block is allowed for beamless events.
       getLine();
+      string tag;
+      if ( (istringstream(currentLine) >> tag) && tag == "</init>" ) break;
+
+      // The first line tells us how many lines to read next.
       istringstream iss(currentLine);
       if ( !( iss >> heprup.IDBMUP.first >> heprup.IDBMUP.second
                   >> heprup.EBMUP.first >> heprup.EBMUP.second

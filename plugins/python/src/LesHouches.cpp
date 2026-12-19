@@ -297,6 +297,8 @@ void bind_Pythia8_LesHouches(std::function< pybind11::module &(std::string const
 		cl.def_readwrite("scalePDFInSave", &Pythia8::LHAup::scalePDFInSave);
 		cl.def_readwrite("pdf1InSave", &Pythia8::LHAup::pdf1InSave);
 		cl.def_readwrite("pdf2InSave", &Pythia8::LHAup::pdf2InSave);
+		cl.def_readwrite("x1ResolvedGammaInSave", &Pythia8::LHAup::x1ResolvedGammaInSave);
+		cl.def_readwrite("x2ResolvedGammaInSave", &Pythia8::LHAup::x2ResolvedGammaInSave);
 		cl.def_readwrite("fileName", &Pythia8::LHAup::fileName);
 		cl.def_readonly("osLHEF", &Pythia8::LHAup::osLHEF);
 		cl.def_readwrite("strategySave", &Pythia8::LHAup::strategySave);
@@ -328,6 +330,10 @@ void bind_Pythia8_LesHouches(std::function< pybind11::module &(std::string const
 		cl.def_readwrite("scalePDFSave", &Pythia8::LHAup::scalePDFSave);
 		cl.def_readwrite("pdf1Save", &Pythia8::LHAup::pdf1Save);
 		cl.def_readwrite("pdf2Save", &Pythia8::LHAup::pdf2Save);
+		cl.def_readwrite("hasXgamma1sampled", &Pythia8::LHAup::hasXgamma1sampled);
+		cl.def_readwrite("hasXgamma2sampled", &Pythia8::LHAup::hasXgamma2sampled);
+		cl.def_readwrite("x1ResolvedGammaSave", &Pythia8::LHAup::x1ResolvedGammaSave);
+		cl.def_readwrite("x2ResolvedGammaSave", &Pythia8::LHAup::x2ResolvedGammaSave);
 		cl.def("setPtr", (void (Pythia8::LHAup::*)(class Pythia8::Info *)) &Pythia8::LHAup::setPtr, "C++: Pythia8::LHAup::setPtr(class Pythia8::Info *) --> void", pybind11::arg("infoPtrIn"));
 		cl.def("newEventFile", (void (Pythia8::LHAup::*)(const char *)) &Pythia8::LHAup::newEventFile, "C++: Pythia8::LHAup::newEventFile(const char *) --> void", pybind11::arg(""));
 		cl.def("fileFound", (bool (Pythia8::LHAup::*)()) &Pythia8::LHAup::fileFound, "C++: Pythia8::LHAup::fileFound() --> bool");
@@ -376,6 +382,10 @@ void bind_Pythia8_LesHouches(std::function< pybind11::module &(std::string const
 		cl.def("id2", (int (Pythia8::LHAup::*)() const) &Pythia8::LHAup::id2, "C++: Pythia8::LHAup::id2() const --> int");
 		cl.def("x1", (double (Pythia8::LHAup::*)() const) &Pythia8::LHAup::x1, "C++: Pythia8::LHAup::x1() const --> double");
 		cl.def("x2", (double (Pythia8::LHAup::*)() const) &Pythia8::LHAup::x2, "C++: Pythia8::LHAup::x2() const --> double");
+		cl.def("x1ResolvedGamma", (double (Pythia8::LHAup::*)() const) &Pythia8::LHAup::x1ResolvedGamma, "C++: Pythia8::LHAup::x1ResolvedGamma() const --> double");
+		cl.def("x2ResolvedGamma", (double (Pythia8::LHAup::*)() const) &Pythia8::LHAup::x2ResolvedGamma, "C++: Pythia8::LHAup::x2ResolvedGamma() const --> double");
+		cl.def("hasExternalX1Gamma", (bool (Pythia8::LHAup::*)() const) &Pythia8::LHAup::hasExternalX1Gamma, "C++: Pythia8::LHAup::hasExternalX1Gamma() const --> bool");
+		cl.def("hasExternalX2Gamma", (bool (Pythia8::LHAup::*)() const) &Pythia8::LHAup::hasExternalX2Gamma, "C++: Pythia8::LHAup::hasExternalX2Gamma() const --> bool");
 		cl.def("pdfIsSet", (bool (Pythia8::LHAup::*)() const) &Pythia8::LHAup::pdfIsSet, "C++: Pythia8::LHAup::pdfIsSet() const --> bool");
 		cl.def("id1pdf", (int (Pythia8::LHAup::*)() const) &Pythia8::LHAup::id1pdf, "C++: Pythia8::LHAup::id1pdf() const --> int");
 		cl.def("id2pdf", (int (Pythia8::LHAup::*)() const) &Pythia8::LHAup::id2pdf, "C++: Pythia8::LHAup::id2pdf() const --> int");
@@ -432,6 +442,8 @@ void bind_Pythia8_LesHouches(std::function< pybind11::module &(std::string const
 		cl.def("addParticle", (void (Pythia8::LHAup::*)(int, int, int, int, int, int, double, double, double, double, double, double, double, double)) &Pythia8::LHAup::addParticle, "C++: Pythia8::LHAup::addParticle(int, int, int, int, int, int, double, double, double, double, double, double, double, double) --> void", pybind11::arg("idIn"), pybind11::arg("statusIn"), pybind11::arg("mother1In"), pybind11::arg("mother2In"), pybind11::arg("col1In"), pybind11::arg("col2In"), pybind11::arg("pxIn"), pybind11::arg("pyIn"), pybind11::arg("pzIn"), pybind11::arg("eIn"), pybind11::arg("mIn"), pybind11::arg("tauIn"), pybind11::arg("spinIn"), pybind11::arg("scaleIn"));
 		cl.def("setIdX", (void (Pythia8::LHAup::*)(int, int, double, double)) &Pythia8::LHAup::setIdX, "C++: Pythia8::LHAup::setIdX(int, int, double, double) --> void", pybind11::arg("id1In"), pybind11::arg("id2In"), pybind11::arg("x1In"), pybind11::arg("x2In"));
 		cl.def("setPdf", (void (Pythia8::LHAup::*)(int, int, double, double, double, double, double, bool)) &Pythia8::LHAup::setPdf, "C++: Pythia8::LHAup::setPdf(int, int, double, double, double, double, double, bool) --> void", pybind11::arg("id1pdfIn"), pybind11::arg("id2pdfIn"), pybind11::arg("x1pdfIn"), pybind11::arg("x2pdfIn"), pybind11::arg("scalePDFIn"), pybind11::arg("pdf1In"), pybind11::arg("pdf2In"), pybind11::arg("pdfIsSetIn"));
+		cl.def("setXResolvedGamma", (void (Pythia8::LHAup::*)(double, double)) &Pythia8::LHAup::setXResolvedGamma, "C++: Pythia8::LHAup::setXResolvedGamma(double, double) --> void", pybind11::arg("x1ResolvedGammaIn"), pybind11::arg("x2ResolvedGammaIn"));
+		cl.def("clearResolvedGamma", (void (Pythia8::LHAup::*)()) &Pythia8::LHAup::clearResolvedGamma, "C++: Pythia8::LHAup::clearResolvedGamma() --> void");
 		cl.def("setScaleShowers", [](Pythia8::LHAup &o, double const & a0) -> void { return o.setScaleShowers(a0); }, "", pybind11::arg("scaleIn1"));
 		cl.def("setScaleShowers", (void (Pythia8::LHAup::*)(double, double)) &Pythia8::LHAup::setScaleShowers, "C++: Pythia8::LHAup::setScaleShowers(double, double) --> void", pybind11::arg("scaleIn1"), pybind11::arg("scaleIn2"));
 		cl.def("setOldEventLHEF", (bool (Pythia8::LHAup::*)()) &Pythia8::LHAup::setOldEventLHEF, "C++: Pythia8::LHAup::setOldEventLHEF() --> bool");

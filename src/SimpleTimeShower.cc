@@ -2365,9 +2365,10 @@ double SimpleTimeShower::pTnext( Event& event, double pTbegAll,
       pT2begDip = min( pow2(muQ), min(pow2(pTbegDip), 0.25 * m2DC) );
     }
 
-    // Do not try splitting if the corrected dipole mass is negative.
+    // Do not try splitting if the corrected dipole mass is negative
+    // or below threshold.
     dip.pT2 = 0.;
-    if (dip.m2DipCorr < 0.) {
+    if (dip.m2DipCorr < 0. || dip.mDip < dip.mRad + dip.mRec) {
       loggerPtr->WARNING_MSG("negative dipole mass");
       continue;
     }

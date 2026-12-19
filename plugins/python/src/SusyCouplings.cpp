@@ -667,6 +667,19 @@ struct PyCallBack_Pythia8_SigmaProcess : public Pythia8::SigmaProcess {
 		}
 		return SigmaProcess::setIdInDiff(a0, a1);
 	}
+	double findTopRes(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::SigmaProcess *>(this), "findTopRes");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return SigmaProcess::findTopRes(a0);
+	}
 	bool setupForME() override {
 		pybind11::gil_scoped_acquire gil;
 		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::SigmaProcess *>(this), "setupForME");
@@ -984,6 +997,7 @@ void bind_Pythia8_SusyCouplings(std::function< pybind11::module &(std::string co
 		cl.def("loadKin", (void (Pythia8::SigmaProcess::*)()) &Pythia8::SigmaProcess::loadKin, "C++: Pythia8::SigmaProcess::loadKin() --> void");
 		cl.def("swapKin", (void (Pythia8::SigmaProcess::*)()) &Pythia8::SigmaProcess::swapKin, "C++: Pythia8::SigmaProcess::swapKin() --> void");
 		cl.def("setIdInDiff", (void (Pythia8::SigmaProcess::*)(int, int)) &Pythia8::SigmaProcess::setIdInDiff, "C++: Pythia8::SigmaProcess::setIdInDiff(int, int) --> void", pybind11::arg(""), pybind11::arg(""));
+		cl.def("findTopRes", (double (Pythia8::SigmaProcess::*)(double)) &Pythia8::SigmaProcess::findTopRes, "C++: Pythia8::SigmaProcess::findTopRes(double) --> double", pybind11::arg(""));
 		cl.def("addBeamA", (void (Pythia8::SigmaProcess::*)(int)) &Pythia8::SigmaProcess::addBeamA, "C++: Pythia8::SigmaProcess::addBeamA(int) --> void", pybind11::arg("idIn"));
 		cl.def("addBeamB", (void (Pythia8::SigmaProcess::*)(int)) &Pythia8::SigmaProcess::addBeamB, "C++: Pythia8::SigmaProcess::addBeamB(int) --> void", pybind11::arg("idIn"));
 		cl.def("sizeBeamA", (int (Pythia8::SigmaProcess::*)() const) &Pythia8::SigmaProcess::sizeBeamA, "C++: Pythia8::SigmaProcess::sizeBeamA() const --> int");

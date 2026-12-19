@@ -239,8 +239,8 @@ public:
         double nColl2 = min( tabSlopeLo[i] * sigmaNow,
           tabOffset[i] + tabSlope[i] * sigmaNow);
         double wt1 = double(tabA[i] - A) / double(tabA[i] - tabA[i - 1]);
-        return 1. + wt1 * pow( A / tabA[i - 1], 2./3.) * nColl1
-          + (1. - wt1) * pow( A / tabA[i], 2./3.) * nColl2;
+        return 1. + wt1 * pow( double(A) / double(tabA[i - 1]), 2./3.) * nColl1
+          + (1. - wt1) * pow( double(A) / double(tabA[i]), 2./3.) * nColl2;
       }
     }
 

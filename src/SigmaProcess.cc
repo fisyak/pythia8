@@ -1494,14 +1494,75 @@ void TopThreshold::setup( int topModelIn, double mtIn, double gammatIn,
 
   topModel    = topModelIn;
   mt          = mtIn;
-  gammat      = gammatIn;
-  gammatGreen = gammatGreenIn;
-  gammatSum   = (topModel == 2) ? gammat + gammatGreen : gammat;
-  thrRegion   = thrRegionIn;
-  singletFrac = singletFracIn;
-  alphas.init( alphasValue, alphasOrder);
-  nTerms      = nTermsIn;
+  if (topModel > 0) {
+    gammat      = gammatIn;
+    gammatGreen = gammatGreenIn;
+    gammatSum   = (topModel == 2) ? gammat + gammatGreen : gammat;
+    thrRegion   = thrRegionIn;
+    singletFrac = singletFracIn;
+    alphas.init( alphasValue, alphasOrder);
+    nTerms      = nTermsIn;
+  }
   infoPtr     = infoPtrIn;
+
+  // Model 4: set up delta function locations, energy ranges and weights.
+  infoPtr->toponiumEbind = 0.;
+  if (topModel == 4) {
+
+    // Loop over resonance states.
+    for (int iRes = 0; iRes < 20; ++iRes) {
+      int    nNow  = iRes + 1;
+      double eNow  = 2. / pow2(nNow);
+      double asNow = 0.;
+
+      // Iterate energy for convergence of alphaStrong energy scale.
+      for (int iConv = 0; iConv < 10; ++iConv) {
+        asNow  = alphas.alphaS(mt * sqrt(pow2(gammat) + pow2(eNow)));
+        eNow   = (4./9.) * mt * pow2(asNow / nNow);
+      }
+
+      // Store values after iteration, including 1/n^3 sum for last term.
+      eRes[iRes] = -eNow;
+      double n3Inv = 1. / pow3(nNow);
+      if (iRes == 19) for (int nExtra = 21; nExtra < 1000; ++nExtra)
+        n3Inv += 1. / pow3(nExtra);
+      wRes[iRes] = (32./27.) * M_PI * mt * pow3(asNow) * n3Inv;
+    }
+
+    // E ranges redistributed into delta functions. -0.5 could be parameter.
+    eRes[20] = 0.;
+    rRes[0] = eRes[0] - 0.5;
+    for (int iRes = 1; iRes <= 20; ++iRes) rRes[iRes] = eRes[iRes];
+    infoPtr->toponiumEbind = eRes[0];
+
+    // Complete table by E region weight correction.
+    for (int iRes = 0; iRes < 20; ++iRes)
+      wRes[iRes] = wRes[iRes] / (rRes[iRes + 1] - rRes[iRes]);
+    wRes[20] = 0.;
+  }
+
+}
+
+//--------------------------------------------------------------------------
+
+// Find resonance region a below-threshold energy is assigned to.
+
+double TopThreshold::findTopRes(double eThrIn) {
+
+  // If outside allowed range do nothing, but mark false.
+  nResNow = -1;
+  if (eThrIn < rRes[0]) return eThrIn;
+
+  // Loop over energy ranges to find the right one.
+  for (int iRes = 0; iRes < 20; ++iRes)
+  if (eThrIn < rRes[iRes + 1]) {
+    nResNow = iRes;
+    return eRes[iRes];
+  }
+
+  // Should not come this far, but just in case.
+  nResNow = 20;
+  return eThrIn;
 
 }
 
@@ -1512,7 +1573,7 @@ void TopThreshold::setup( int topModelIn, double mtIn, double gammatIn,
 double TopThreshold::multiplySigmaBy( double mHat, double m3, double m4) {
 
   // No rescaling where not defined.
-  if (topModel < 1 || topModel > 3) return 1.;
+  if (topModel < 1 || topModel > 4) return 1.;
 
   // Calculate key kinematics variables.
   double rm3     = pow2(m3 / mHat);
@@ -1532,7 +1593,7 @@ double TopThreshold::multiplySigmaBy( double mHat, double m3, double m4) {
                  : min(1000, 20 + int(20. / sqrt(gammatGreen + abs(eThr))) );
 
   // Coulomb threshold factors for attractive (singlet) and repulsive (octet).
-  if (topModel == 1 && eThr > 0.) {
+  if ((topModel == 1 || topModel == 4) && eThr > 0.) {
     double xAttr = (4. / 3.) * M_PI * alps / betaThr;
     fAttr        = (xAttr < 100.) ? betaThr * xAttr / (1. - exp(-xAttr))
                  : betaThr * xAttr;
@@ -1540,7 +1601,7 @@ double TopThreshold::multiplySigmaBy( double mHat, double m3, double m4) {
     fRepu        = (xRepu < 100.) ? betaThr * xRepu / (exp(xRepu) - 1) : 0.;
 
   // Green's function factors for attractive (singlet) and repulsive (octet).
-  } else if (topModel > 1) {
+  } else if (topModel > 1 && topModel < 4) {
     // Damping for eThr < -thrRegion.
     double damp = max( 0., (eThr > -thrRegion) ? 1. : 2. + eThr / thrRegion);
     // Recalculate kinematics relative to original quark masses.
@@ -1553,6 +1614,11 @@ double TopThreshold::multiplySigmaBy( double mHat, double m3, double m4) {
     double eThrMod = mtAvg * (pow2(1. - rm3 - rm4) - 4. * rm3 * rm4);
     fAttr = damp * imGreenSin( eThrMod, mtAvg);
     fRepu = damp * imGreenOct( eThrMod, mtAvg);
+
+  // Delta functions in E gives E-smeared weights for model 4.
+  } else if (topModel == 4) {
+    fAttr = (nResNow >= 0 && nResNow < 20) ? wRes[nResNow] : 0.;
+    fRepu = 0.;
   }
 
   // Mix of attractive and repulsive channels.
@@ -1617,9 +1683,12 @@ double TopThreshold::imGreenOct(double eNow, double mtNow) {
 
 //--------------------------------------------------------------------------
 
-// Set up information to handle angular distributions in toponium decay.
+// Set up information to handle angular distributions in top pair decay.
 
-double TopThreshold::weightTopDecay( Event& process) {
+double TopThreshold::weightTopDecay( int topAngles, Event& process) {
+
+  // No reweighting for 0 or unknown.
+  if (topAngles <= 0 || topAngles > 4) return 1.;
 
   // Create working copy of process record to simplify setup.
   Event work = process;
@@ -1657,115 +1726,144 @@ double TopThreshold::weightTopDecay( Event& process) {
   work[iWnegferm].m( 0.);
   work[iWneganti].m( 0.);
 
-  // Weight for pseudoscalar ttbar state.
-  double wtNow = matrixElementP2bbveevmumu(work, ibreg, ibbar,
+  // Angular weight for different ttbar states.
+  double wtNow = matrixElementX2bbveevmumu( topAngles, work, ibreg, ibbar,
     iWposferm, iWposanti, iWneganti, iWnegferm);
-  double wtMax = 0.016 * pow4(sHat);
+  double wtMax = wtMaxTopDecay( topAngles, sHat, work[itreg].m(),
+    work[itbar].m(), work[iWpos].m(), work[iWneg].m(), work[ibreg].m(),
+    work[ibbar].m());
+  if (wtMax <= 0.) return 1.;
   return wtNow / wtMax;
 
 }
 
 //--------------------------------------------------------------------------
 
-// Matrix element for decay angles in pseudoscalar toponium-like state.
+// Analytic maximum of matrixElementX2bbveevmumu over all decay angles,
+// for fixed sHat and t, tbar, W+, W-, b, bbar masses.
 
-double TopThreshold::matrixElementP2bbveevmumu(const Event& work,
+double TopThreshold::wtMaxTopDecay( int topAngles, double sHat, double m3,
+  double m4, double mWp, double mWm, double mbp, double mbm) {
+
+  // With xy = (2 b.nu)(2 t.l+) and similarly for tbar, the weight
+  // factorizes exactly as wt = 16 * xy * xyBar * wSpin / (m3 m4)^2, where
+  // xy depends only on the lepton energy in the t rest frame and wSpin only
+  // on the lepton directions in the t and tbar rest frames.
+  // Energy factor: x + y = m^2 - mb^2 with y = 2 t.l in [yMin, yMax];
+  // maximum of x * y at y = (m^2 - mb^2)/2 if allowed, else at yMin.
+  auto xyMax = [&](double m, double mW, double mb) {
+    double m2t   = m * m, m2W = mW * mW, m2b = mb * mb;
+    double delta = m2t - m2b;
+    double yMin  = 0.5 * (m2t + m2W - m2b
+                 - sqrtpos( pow2(m2t - m2W - m2b) - 4. * m2W * m2b));
+    return (yMin <= 0.5 * delta) ? 0.25 * delta * delta
+      : yMin * (delta - yMin);
+  };
+
+  // Light-cone momentum components of t and tbar in the CM frame,
+  // t along +z: tP = E + p, tM = E - p = m^2 / tP, ditto for tbar.
+  double m3Sq  = m3 * m3, m4Sq = m4 * m4;
+  double rootS = sqrt(sHat);
+  double pAbs  = 0.5 * sqrtpos( pow2(sHat - m3Sq - m4Sq) - 4. * m3Sq * m4Sq)
+    / rootS;
+  double tP    = 0.5 * (sHat + m3Sq - m4Sq) / rootS + pAbs;
+  double tbP   = 0.5 * (sHat - m3Sq + m4Sq) / rootS + pAbs;
+  double tM    = m3Sq / tP;
+  double tbM   = m4Sq / tbP;
+
+  // Spin factor: maximum over lepton directions.
+  double wSpin = 0.;
+  if (topAngles == 1) wSpin = max( tP * tbM * pow2(tM - tbP),
+    tM * tbP * pow2(tP - tbM));
+  else if (topAngles == 2) wSpin = sHat * max( tP * tbM, tM * tbP);
+  else if (topAngles == 3 || topAngles == 4) {
+    double sgn   = (topAngles == 3) ? 1. : -1.;
+    double mm    = m3 * m4;
+    double mtSq  = mt * mt;
+    double alpha = mm * sqrt(tM * tbM) + sgn * mtSq * sqrt(tP * tbP);
+    double beta  = mm * sqrt(tP * tbP) + sgn * mtSq * sqrt(tM * tbM);
+    wSpin = 2. * max( alpha * alpha, beta * beta);
+  }
+
+  // Combine, with a tiny margin against rounding.
+  return (1. + 1e-9) * 16. * xyMax( m3, mWp, mbp) * xyMax( m4, mWm, mbm)
+    * wSpin / (m3Sq * m4Sq);
+
+}
+
+//--------------------------------------------------------------------------
+
+// Matrix element for correlated decay angles in the ttbar decay chains,
+// so far primarily intended for the threshold region.
+// The input 'mode' decides on the spin state:
+// 1: scalar, 2: pseudoscalar, 3: vector, 4: axial vector.
+
+double TopThreshold::matrixElementX2bbveevmumu( int mode, const Event& work,
   int ib, int ibb, int ive, int ie, int ivm, int im) {
 
-  // Four-vectors, with their squares and products.
+  // Four-vectors, with their squares and relevant products.
   const Vec4& p1 = work[ib].p();
   const Vec4& p2 = work[ibb].p();
   const Vec4& p3 = work[ive].p();
   const Vec4& p4 = work[ie].p();
   const Vec4& p5 = work[ivm].p();
   const Vec4& p6 = work[im].p();
-  const double m1Sq = m2(p1);
-  const double m2Sq = m2(p2);
-  const double s12 = 2.*p1*p2;
-  const double s13 = 2.*p1*p3;
-  const double s14 = 2.*p1*p4;
-  const double s15 = 2.*p1*p5;
-  const double s16 = 2.*p1*p6;
-  const double s23 = 2.*p2*p3;
-  const double s24 = 2.*p2*p4;
-  const double s25 = 2.*p2*p5;
-  const double s26 = 2.*p2*p6;
-  const double s34 = 2.*p3*p4;
-  const double s35 = 2.*p3*p5;
-  const double s36 = 2.*p3*p6;
-  const double s45 = 2.*p4*p5;
-  const double s46 = 2.*p4*p6;
-  const double s56 = 2.*p5*p6;
+  const double m134Sq = m2(p1,p3,p4);
+  const double m256Sq = m2(p2,p5,p6);
+  const double mtSq   = pow2(mt);
+  const double s13    = 2.*p1*p3;
+  const double s25    = 2.*p2*p5;
+  const double s46    = 2.*p4*p6;
+
+  const Vec4 q   = p1 + p2 + p3 + p4 + p5 + p6;
+  const Vec4 pt  = p1 + p3 + p4;
+  const Vec4 ptb = p2 + p5 + p6;
+  const Vec4 dtt = pt - ptb;
+  const Vec4 pA  = p1 + p3;
+  const Vec4 pB  = p2 + p5;
+
+  const double Q2   = m2(q);
+  const double dtt2 = m2(dtt);
+  const double mAsq = m2(pA);
+  const double mBsq = m2(pB);
+  const double sAB  = 2.*pA*pB;
+  const double sA4  = 2.*p4*pA;
+  const double sA6  = 2.*p6*pA;
+  const double sB4  = 2.*p4*pB;
+  const double sB6  = 2.*p6*pB;
 
   // Note: overall factor mtSq omitted.
-  double wt = - 16*s13*s25*s46*m2Sq - 16*s13*s25*s46*m1Sq + 16*s13*s25*s45*s56
-    + 16*s13*s25*s36*s45 - 16*s13*s25*s35*s46 + 16*s13*s25*s34*s56
-    + 16*s13*s25*s34*s36 + 16*s13*s25*s26*s45 + 16*s13*s25*s26*s34
-    - 16*s13*pow2(s25)*s46 + 16*s13*s24*s25*s56 + 16*s13*s24*s25*s36
-    + 16*s13*s24*s25*s26 - 16*s13*s23*s25*s46 + 16*s13*s16*s25*s45
-    + 16*s13*s16*s25*s34 + 16*s13*s16*s24*s25 - 16*s13*s15*s25*s46
-    + 16*s13*s14*s25*s56 + 16*s13*s14*s25*s36 + 16*s13*s14*s25*s26
-    + 16*s13*s14*s16*s25 - 16*pow2(s13)*s25*s46 - 16*s12*s13*s25*s46
-    + eps4(p1,p2,p3,p4) * ( 4*s46*s56 + 4*s45*s56 - 4*s36*s56 - 4*s35*s56
-      - 4*s26*s45 - 4*s26*s35 + 4*s25*s46 + 4*s25*s36 + 4*s24*s56 - 4*s23*s56
-      - 8*s16*s45 - 8*s16*s35 - 2*s16*s25 + 8*s15*s46 + 8*s15*s36 + 2*s15*s26 )
-    + eps4(p1,p2,p3,p5) * ( 4*s46*m2Sq - 4*s46*m1Sq - 4*s46*s56 - 4*pow2(s46)
-      - 4*s45*s46 - 4*s36*s45 + 4*s35*s46 + 4*s34*s56 - 4*s34*s36 + 4*s23*s46
-      - 2*s16*s46 - 2*s15*s46 + 2*s14*s56 - 4*s14*s46 - 4*s13*s46 )
-    + eps4(p1,p2,p3,p6) * ( - 4*s45*m2Sq + 4*s45*m1Sq + 4*s45*s56 + 4*s35*s46
-      + 4*s35*s45 + 4*s34*s35 - 4*s24*s45 + 2*s16*s45 + 2*s15*s45 + 2*s14*s56
-      + 4*s14*s45 + 4*s13*s45 )
-    + eps4(p1,p2,p4,p5) * ( - 4*s36*m2Sq + 4*s36*m1Sq + 4*s36*s56 + 4*s36*s46
-      + 4*s35*s46 + 4*s34*s46 - 4*s23*s36 + 2*s16*s36 + 2*s15*s36 + 4*s14*s36
-      + 2*s13*s56 + 4*s13*s36 )
-    + eps4(p1,p2,p4,p6) * ( - 4*s36*s45 + 4*s35*m2Sq - 4*s35*m1Sq - 4*s35*s56
-      + 4*s35*s46 - 4*s35*s36 - 4*pow2(s35) + 4*s34*s56 - 4*s34*s45 + 4*s24*s35
-      - 2*s16*s35 - 2*s15*s35 - 4*s14*s35 + 2*s13*s56 - 4*s13*s35 )
-    + eps4(p1,p2,p5,p6) * (  - 8*s34*s46 - 4*s34*s45 + 4*s34*s36 + 8*s34*s35
-      + 4*s24*s34 - 4*s23*s34 - 2*s14*s36 + 2*s14*s35 + 8*s14*s34 + 2*s14*s23
-      - 2*s13*s46 + 2*s13*s45 - 8*s13*s34 - 2*s13*s24 )
-    + eps4(p1,p3,p4,p5) * ( - 8*s26*m1Sq - 8*s26*s56 + 2*s26*s46 - 2*s26*s45
-      + 6*s26*s36 + 2*s26*s35 - 8*s26*s34 - 4*pow2(s26) + 4*s25*s46 + 4*s25*s36
-      - 4*s25*s26 - 4*s24*s56 - 4*s23*s56 + 4*s23*s26 + 4*s16*m2Sq - 4*s16*s25
-      + 4*s15*s26 - 8*s14*s26 - 8*s13*s26 )
-    + eps4(p1,p3,p4,p6) * ( - 4*s26*s45 - 4*s26*s35 + 8*s25*m1Sq + 8*s25*s56
-      - 2*s25*s46 - 6*s25*s45 + 2*s25*s36 - 2*s25*s35 + 8*s25*s34 + 4*s25*s26
-      + 4*pow2(s25) + 4*s24*s56 - 4*s24*s25 + 4*s23*s56 - 4*s16*s25
-      - 4*s15*m2Sq + 4*s15*s26 + 8*s14*s25 + 8*s13*s25 )
-    + eps4(p1,p3,p5,p6) * ( 8*s34*m2Sq + 4*s26*s34 - 4*s24*m2Sq - 4*s24*m1Sq
-      - 4*s24*s56 - 2*s24*s46 - 2*s24*s45 - 2*s24*s36 - 2*s24*s35 - 8*s24*s34
-      - 4*s24*s26 - 4*s24*s25 - 4*pow2(s24) + 4*s23*s34 - 4*s23*s24 + 6*s16*s24
-      + 6*s15*s24 - 2*s14*s26 - 6*s14*s25 - 12*s14*s24 - 8*s14*s23 - 4*s13*s24
-      + 8*s12*s34 + 2*s12*s24 )
-    + eps4(p1,p4,p5,p6) * ( - 8*s34*m2Sq - 4*s25*s34 - 4*s24*s34 + 4*s23*m2Sq
-      + 4*s23*m1Sq + 4*s23*s56 + 2*s23*s46 + 2*s23*s45 + 2*s23*s36 + 2*s23*s35
-      + 8*s23*s34 + 4*s23*s26 + 4*s23*s25 + 4*s23*s24 + 4*pow2(s23) - 6*s16*s23
-      - 6*s15*s23 + 4*s14*s23 + 6*s13*s26 + 2*s13*s25 + 8*s13*s24 + 12*s13*s23
-      - 8*s12*s34 - 2*s12*s23 )
-    + eps4(p2,p3,p4,p5) * ( - 8*s56*m1Sq + 16*s46*m1Sq + 16*s36*m1Sq
-      + 24*s16*m2Sq + 8*s16*m1Sq + 8*s16*s56 - 2*s16*s46 - 2*s16*s45
-      - 6*s16*s36 - 6*s16*s35 + 8*s16*s34 + 20*s16*s26 + 4*s16*s25 + 4*s16*s24
-      - 4*pow2(s16) + 16*s15*s26 - 4*s15*s16 + 4*s14*s46 - 4*s14*s26
-      + 4*s13*s36 - 4*s13*s26 + 4*s12*s26 - 2*s12*s16 )
-    + eps4(p2,p3,p4,p6) * ( 8*s56*m1Sq - 16*s45*m1Sq - 16*s35*m1Sq - 16*s16*s25
-      - 24*s15*m2Sq - 8*s15*m1Sq - 8*s15*s56 + 6*s15*s46 + 6*s15*s45
-      + 2*s15*s36 + 2*s15*s35 - 8*s15*s34 - 4*s15*s26 - 20*s15*s25 - 4*s15*s23
-      + 4*s15*s16 + 4*pow2(s15) - 4*s14*s45 + 4*s14*s25 - 4*s13*s35 + 4*s13*s25
-      - 4*s12*s25 + 2*s12*s15 )
-    + eps4(p2,p3,p5,p6) * ( - 8*s46*m1Sq - 8*s45*m1Sq - 4*s24*m1Sq + 16*s16*s24
-      + 4*s15*s34 + 16*s15*s24 + 28*s14*m2Sq + 4*s14*m1Sq + 4*s14*s56
-      - 6*s14*s46 - 6*s14*s45 - 2*s14*s36 - 2*s14*s35 + 8*s14*s34 + 4*s14*s26
-      + 4*s14*s25 + 4*s14*s24 + 4*s14*s23 - 8*s14*s16 - 4*s14*s15 + 4*pow2(s14)
-      - 4*s13*s46 - 4*s13*s45 + 4*s13*s14 - 4*s12*s34 + 4*s12*s24 )
-    + eps4(p2,p4,p5,p6) * ( 8*s36*m1Sq + 8*s35*m1Sq + 4*s23*m1Sq - 4*s16*s34
-      - 16*s16*s23 - 16*s15*s23 + 4*s14*s36 + 4*s14*s35 - 28*s13*m2Sq
-      - 4*s13*m1Sq - 4*s13*s56 + 2*s13*s46 + 2*s13*s45 + 6*s13*s36 + 6*s13*s35
-      - 8*s13*s34 - 4*s13*s26 - 4*s13*s25 - 4*s13*s24 - 4*s13*s23 + 4*s13*s16
-      + 8*s13*s15 - 4*s13*s14 - 4*pow2(s13) + 4*s12*s34 - 4*s12*s23 )
-    + eps4(p3,p4,p5,p6) * ( - 16*s26*m1Sq - 16*s25*m1Sq + 32*s16*m2Sq
-      - 4*s16*s24 - 4*s16*s23 + 32*s15*m2Sq - 4*s15*s24 - 4*s15*s23 + 4*s14*s26
-      + 4*s14*s25 + 4*s14*s24 + 4*s13*s26 + 4*s13*s25 + 4*s13*s23 + 32*s12*m2Sq
-      - 4*s12*s46 - 4*s12*s45 - 4*s12*s36 - 4*s12*s35 );
+  double wt = 1.;
+  switch (mode) {
+  case 1: {
+    // Scalar state.
+    wt = 16.*s13*s25*((2.*p4*dtt)*(2.*p6*dtt) - s46*dtt2);
+    break;
+  }
+  case 2: {
+    // Pseudoscalar state.
+    wt = 16.*s13*s25*((2.*p4*q)*(2.*p6*q) - s46*Q2);
+    break;
+  }
+  case 3: {
+    // Vector state.
+    const Vec4 k = (m134Sq-mtSq)*ptb + (m256Sq-mtSq)*pt;
+    double wtT = 2.*(sA4*sB6*(sAB + 2.*mtSq) - mBsq*sA4*sA6 - mAsq*sB4*sB6
+      + s46*(mAsq*mBsq + pow2(mtSq)));
+    double wtL = (2.*p4*k)*(2.*p6*k) - s46*m2(k);
+    wt = 16.*s13*s25*(wtT + wtL/Q2);
+    break;
+  }
+  case 4: {
+    // Axial vector state.
+    const Vec4 k = (m134Sq+mtSq)*ptb + (m256Sq+mtSq)*pt;
+    double wtT = 2.*(sA4*sB6*(sAB - 2.*mtSq) - mBsq*sA4*sA6 - mAsq*sB4*sB6
+      + s46*(mAsq*mBsq + pow2(mtSq)));
+    double wtL = (2.*p4*k)*(2.*p6*k) - s46*m2(k);
+    wt = 16.*s13*s25*(wtT + wtL/Q2);
+    break;
+  }
+  }
 
   return wt;
 

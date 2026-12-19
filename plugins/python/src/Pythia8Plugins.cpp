@@ -46,7 +46,6 @@
 #include <Pythia8Plugins/CombineMatchingInput.h>
 #include <Pythia8Plugins/GeneratorInput.h>
 #include <Pythia8Plugins/JetMatchingHooks.h>
-#include <Pythia8Plugins/aMCatNLOHooks.h>
 #include <functional>
 #include <ios>
 #include <istream>
@@ -76,727 +75,6 @@
 	PYBIND11_DECLARE_HOLDER_TYPE(T, T*, false)
 	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
 #endif
-
-// Pythia8::aMCatNLOHooks file:Pythia8Plugins/aMCatNLOHooks.h line:29
-struct PyCallBack_Pythia8_aMCatNLOHooks : public Pythia8::aMCatNLOHooks {
-	using Pythia8::aMCatNLOHooks::aMCatNLOHooks;
-
-	bool canVetoProcessLevel() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoProcessLevel");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return aMCatNLOHooks::canVetoProcessLevel();
-	}
-	bool doVetoProcessLevel(class Pythia8::Event & a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoProcessLevel");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return aMCatNLOHooks::doVetoProcessLevel(a0);
-	}
-	bool initAfterBeams() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "initAfterBeams");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::initAfterBeams();
-	}
-	bool canModifySigma() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canModifySigma");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::canModifySigma();
-	}
-	double multiplySigmaBy(const class Pythia8::SigmaProcess * a0, const class Pythia8::PhaseSpace * a1, bool a2) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "multiplySigmaBy");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return UserHooks::multiplySigmaBy(a0, a1, a2);
-	}
-	bool canBiasSelection() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canBiasSelection");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::canBiasSelection();
-	}
-	double biasSelectionBy(const class Pythia8::SigmaProcess * a0, const class Pythia8::PhaseSpace * a1, bool a2) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "biasSelectionBy");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return UserHooks::biasSelectionBy(a0, a1, a2);
-	}
-	double biasedSelectionWeight() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "biasedSelectionWeight");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return UserHooks::biasedSelectionWeight();
-	}
-	bool canSetLowEnergySigma(int a0, int a1) const override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canSetLowEnergySigma");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::canSetLowEnergySigma(a0, a1);
-	}
-	double doSetLowEnergySigma(int a0, int a1, double a2, double a3, double a4) const override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doSetLowEnergySigma");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3, a4);
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return UserHooks::doSetLowEnergySigma(a0, a1, a2, a3, a4);
-	}
-	bool canVetoResonanceDecays() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoResonanceDecays");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::canVetoResonanceDecays();
-	}
-	bool doVetoResonanceDecays(class Pythia8::Event & a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoResonanceDecays");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::doVetoResonanceDecays(a0);
-	}
-	bool canVetoPT() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoPT");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::canVetoPT();
-	}
-	double scaleVetoPT() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "scaleVetoPT");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return UserHooks::scaleVetoPT();
-	}
-	bool doVetoPT(int a0, const class Pythia8::Event & a1) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoPT");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::doVetoPT(a0, a1);
-	}
-	bool canVetoStep() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoStep");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::canVetoStep();
-	}
-	int numberVetoStep() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "numberVetoStep");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<int>::value) {
-				static pybind11::detail::override_caster_t<int> caster;
-				return pybind11::detail::cast_ref<int>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<int>(std::move(o));
-		}
-		return UserHooks::numberVetoStep();
-	}
-	bool doVetoStep(int a0, int a1, int a2, const class Pythia8::Event & a3) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoStep");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::doVetoStep(a0, a1, a2, a3);
-	}
-	bool canVetoMPIStep() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoMPIStep");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::canVetoMPIStep();
-	}
-	int numberVetoMPIStep() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "numberVetoMPIStep");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<int>::value) {
-				static pybind11::detail::override_caster_t<int> caster;
-				return pybind11::detail::cast_ref<int>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<int>(std::move(o));
-		}
-		return UserHooks::numberVetoMPIStep();
-	}
-	bool doVetoMPIStep(int a0, const class Pythia8::Event & a1) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoMPIStep");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::doVetoMPIStep(a0, a1);
-	}
-	bool canVetoPartonLevelEarly() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoPartonLevelEarly");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::canVetoPartonLevelEarly();
-	}
-	bool doVetoPartonLevelEarly(const class Pythia8::Event & a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoPartonLevelEarly");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::doVetoPartonLevelEarly(a0);
-	}
-	bool retryPartonLevel() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "retryPartonLevel");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::retryPartonLevel();
-	}
-	bool canVetoPartonLevel() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoPartonLevel");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::canVetoPartonLevel();
-	}
-	bool doVetoPartonLevel(const class Pythia8::Event & a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoPartonLevel");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::doVetoPartonLevel(a0);
-	}
-	bool canSetResonanceScale() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canSetResonanceScale");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::canSetResonanceScale();
-	}
-	double scaleResonance(int a0, const class Pythia8::Event & a1) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "scaleResonance");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return UserHooks::scaleResonance(a0, a1);
-	}
-	bool canVetoISREmission() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoISREmission");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::canVetoISREmission();
-	}
-	bool doVetoISREmission(int a0, const class Pythia8::Event & a1, int a2) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoISREmission");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::doVetoISREmission(a0, a1, a2);
-	}
-	bool canVetoFSREmission() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoFSREmission");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::canVetoFSREmission();
-	}
-	bool doVetoFSREmission(int a0, const class Pythia8::Event & a1, int a2, bool a3) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoFSREmission");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::doVetoFSREmission(a0, a1, a2, a3);
-	}
-	bool canVetoMPIEmission() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoMPIEmission");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::canVetoMPIEmission();
-	}
-	bool doVetoMPIEmission(int a0, const class Pythia8::Event & a1) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoMPIEmission");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::doVetoMPIEmission(a0, a1);
-	}
-	bool canReconnectResonanceSystems() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canReconnectResonanceSystems");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::canReconnectResonanceSystems();
-	}
-	bool doReconnectResonanceSystems(int a0, class Pythia8::Event & a1) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doReconnectResonanceSystems");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::doReconnectResonanceSystems(a0, a1);
-	}
-	bool canChangeFragPar() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canChangeFragPar");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::canChangeFragPar();
-	}
-	void setStringEnds(const class Pythia8::StringEnd * a0, const class Pythia8::StringEnd * a1, class std::vector<int> a2) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "setStringEnds");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return UserHooks::setStringEnds(a0, a1, a2);
-	}
-	bool doChangeFragPar(class Pythia8::StringFlav * a0, class Pythia8::StringZ * a1, class Pythia8::StringPT * a2, int a3, double a4, class std::vector<int> a5, const class Pythia8::StringEnd * a6) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doChangeFragPar");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3, a4, a5, a6);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::doChangeFragPar(a0, a1, a2, a3, a4, a5, a6);
-	}
-	bool canVetoFragmentation() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoFragmentation");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::canVetoFragmentation();
-	}
-	bool doVetoFragmentation(class Pythia8::Particle a0, const class Pythia8::StringEnd * a1) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoFragmentation");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::doVetoFragmentation(a0, a1);
-	}
-	bool doVetoFragmentation(class Pythia8::Particle a0, class Pythia8::Particle a1, const class Pythia8::StringEnd * a2, const class Pythia8::StringEnd * a3) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoFragmentation");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::doVetoFragmentation(a0, a1, a2, a3);
-	}
-	bool doVetoFinalTwo(class Pythia8::Particle a0, class Pythia8::Particle a1, const class Pythia8::StringEnd * a2, const class Pythia8::StringEnd * a3) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoFinalTwo");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::doVetoFinalTwo(a0, a1, a2, a3);
-	}
-	bool canVetoAfterHadronization() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoAfterHadronization");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::canVetoAfterHadronization();
-	}
-	bool doVetoAfterHadronization(const class Pythia8::Event & a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoAfterHadronization");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::doVetoAfterHadronization(a0);
-	}
-	bool canSetImpactParameter() const override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canSetImpactParameter");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::canSetImpactParameter();
-	}
-	double doSetImpactParameter() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doSetImpactParameter");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return UserHooks::doSetImpactParameter();
-	}
-	bool canSetEnhanceB() const override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canSetEnhanceB");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::canSetEnhanceB();
-	}
-	double doSetEnhanceB() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doSetEnhanceB");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return UserHooks::doSetEnhanceB();
-	}
-	bool onEndHadronLevel(class Pythia8::HadronLevel & a0, class Pythia8::Event & a1) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "onEndHadronLevel");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return UserHooks::onEndHadronLevel(a0, a1);
-	}
-	void onInitInfoPtr() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "onInitInfoPtr");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return UserHooks::onInitInfoPtr();
-	}
-	void onBeginEvent() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "onBeginEvent");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return PhysicsBase::onBeginEvent();
-	}
-	void onEndEvent(enum Pythia8::PhysicsBase::Status a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "onEndEvent");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return PhysicsBase::onEndEvent(a0);
-	}
-	void onStat() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "onStat");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return PhysicsBase::onStat();
-	}
-	void onStat(class std::vector<class Pythia8::PhysicsBase *> a0, class Pythia8::Pythia * a1) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "onStat");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return PhysicsBase::onStat(a0, a1);
-	}
-};
 
 // Pythia8::MBReconUserHooks file:Pythia8Plugins/ColourReconnectionHooks.h line:35
 struct PyCallBack_Pythia8_MBReconUserHooks : public Pythia8::MBReconUserHooks {
@@ -3967,22 +3245,8 @@ struct PyCallBack_Pythia8_JetMatchingHooks : public Pythia8::JetMatchingHooks {
 	}
 };
 
-void bind_Pythia8Plugins_aMCatNLOHooks(std::function< pybind11::module &(std::string const &namespace_) > &M)
+void bind_Pythia8Plugins_ColourReconnectionHooks(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
-	{ // Pythia8::aMCatNLOHooks file:Pythia8Plugins/aMCatNLOHooks.h line:29
-		pybind11::class_<Pythia8::aMCatNLOHooks, std::shared_ptr<Pythia8::aMCatNLOHooks>, PyCallBack_Pythia8_aMCatNLOHooks, Pythia8::UserHooks> cl(M("Pythia8"), "aMCatNLOHooks", "");
-		cl.def( pybind11::init( [](){ return new Pythia8::aMCatNLOHooks(); }, [](){ return new PyCallBack_Pythia8_aMCatNLOHooks(); } ) );
-		cl.def( pybind11::init<int>(), pybind11::arg("mergingSchemeIn") );
-
-		cl.def( pybind11::init<class Pythia8::Pythia *, class Pythia8::Settings *, class Pythia8::Logger *>(), pybind11::arg(""), pybind11::arg("settingsPtrIn"), pybind11::arg("") );
-
-		cl.def( pybind11::init( [](PyCallBack_Pythia8_aMCatNLOHooks const &o){ return new PyCallBack_Pythia8_aMCatNLOHooks(o); } ) );
-		cl.def( pybind11::init( [](Pythia8::aMCatNLOHooks const &o){ return new Pythia8::aMCatNLOHooks(o); } ) );
-		cl.def("getNormFactor", (double (Pythia8::aMCatNLOHooks::*)()) &Pythia8::aMCatNLOHooks::getNormFactor, "C++: Pythia8::aMCatNLOHooks::getNormFactor() --> double");
-		cl.def("canVetoProcessLevel", (bool (Pythia8::aMCatNLOHooks::*)()) &Pythia8::aMCatNLOHooks::canVetoProcessLevel, "C++: Pythia8::aMCatNLOHooks::canVetoProcessLevel() --> bool");
-		cl.def("doVetoProcessLevel", (bool (Pythia8::aMCatNLOHooks::*)(class Pythia8::Event &)) &Pythia8::aMCatNLOHooks::doVetoProcessLevel, "C++: Pythia8::aMCatNLOHooks::doVetoProcessLevel(class Pythia8::Event &) --> bool", pybind11::arg("process"));
-		cl.def("assign", (class Pythia8::aMCatNLOHooks & (Pythia8::aMCatNLOHooks::*)(const class Pythia8::aMCatNLOHooks &)) &Pythia8::aMCatNLOHooks::operator=, "C++: Pythia8::aMCatNLOHooks::operator=(const class Pythia8::aMCatNLOHooks &) --> class Pythia8::aMCatNLOHooks &", pybind11::return_value_policy::reference, pybind11::arg(""));
-	}
 	{ // Pythia8::MBReconUserHooks file:Pythia8Plugins/ColourReconnectionHooks.h line:35
 		pybind11::class_<Pythia8::MBReconUserHooks, std::shared_ptr<Pythia8::MBReconUserHooks>, PyCallBack_Pythia8_MBReconUserHooks, Pythia8::UserHooks> cl(M("Pythia8"), "MBReconUserHooks", "");
 		cl.def( pybind11::init<class Pythia8::Pythia *, class Pythia8::Settings *, class Pythia8::Logger *>(), pybind11::arg(""), pybind11::arg(""), pybind11::arg("") );
@@ -7528,8 +6792,10 @@ void bind_Pythia8Plugins_JetMatchingHooks(std::function< pybind11::module &(std:
 		cl.def("assign", (class Pythia8::InputParser & (Pythia8::InputParser::*)(const class Pythia8::InputParser &)) &Pythia8::InputParser::operator=, "C++: Pythia8::InputParser::operator=(const class Pythia8::InputParser &) --> class Pythia8::InputParser &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
 }
+#include <Pythia8/Info.h>
 #include <Pythia8/Logger.h>
 #include <Pythia8/ParticleData.h>
+#include <Pythia8/ResonanceWidths.h>
 #include <Pythia8/Settings.h>
 #include <Pythia8Plugins/KinematicVariations.h>
 #include <functional>
@@ -7568,10 +6834,14 @@ void bind_Pythia8Plugins_KinematicVariations(std::function< pybind11::module &(s
 
 		cl.def( pybind11::init<double, double, double, double, double, double>(), pybind11::arg("aLund"), pybind11::arg("bLund"), pybind11::arg("rFactC"), pybind11::arg("rFactB"), pybind11::arg("sigma"), pybind11::arg("zHead") );
 
+		cl.def( pybind11::init<class Pythia8::Settings &, class Pythia8::ParticleData &>(), pybind11::arg("settings"), pybind11::arg("particleData") );
+
 		cl.def("write", (std::string (Pythia8::KinematicVariations::*)(const class std::vector<int> &)) &Pythia8::KinematicVariations::write, "C++: Pythia8::KinematicVariations::write(const class std::vector<int> &) --> std::string", pybind11::arg("breaks"));
 		cl.def("write", (std::string (Pythia8::KinematicVariations::*)(const class std::vector<double> &)) &Pythia8::KinematicVariations::write, "C++: Pythia8::KinematicVariations::write(const class std::vector<double> &) --> std::string", pybind11::arg("breaks"));
 		cl.def("weight", (double (Pythia8::KinematicVariations::*)(double, double, double, double, double, const class std::vector<int> &, const class std::vector<double> &, const class std::vector<double> &)) &Pythia8::KinematicVariations::weight, "C++: Pythia8::KinematicVariations::weight(double, double, double, double, double, const class std::vector<int> &, const class std::vector<double> &, const class std::vector<double> &) --> double", pybind11::arg("aLund"), pybind11::arg("bLund"), pybind11::arg("rFactC"), pybind11::arg("rFactB"), pybind11::arg("sigma"), pybind11::arg("zIntBreaks"), pybind11::arg("zDblBreaks"), pybind11::arg("pTBreaks"));
+		cl.def("weight", (double (Pythia8::KinematicVariations::*)(const class std::vector<double> &, double, const class std::vector<int> &, const class std::vector<double> &, const class std::vector<double> &)) &Pythia8::KinematicVariations::weight, "C++: Pythia8::KinematicVariations::weight(const class std::vector<double> &, double, const class std::vector<int> &, const class std::vector<double> &, const class std::vector<double> &) --> double", pybind11::arg("zParms"), pybind11::arg("sigma"), pybind11::arg("zIntBreaks"), pybind11::arg("zDblBreaks"), pybind11::arg("pTBreaks"));
 		cl.def("weight", (double (Pythia8::KinematicVariations::*)(double, double, double, double, const class std::vector<int> &, const class std::vector<double> &)) &Pythia8::KinematicVariations::weight, "C++: Pythia8::KinematicVariations::weight(double, double, double, double, const class std::vector<int> &, const class std::vector<double> &) --> double", pybind11::arg("aLund"), pybind11::arg("bLund"), pybind11::arg("rFactC"), pybind11::arg("rFactB"), pybind11::arg("zIntBreaks"), pybind11::arg("zDblBreaks"));
+		cl.def("weight", (double (Pythia8::KinematicVariations::*)(const class std::vector<double> &, const class std::vector<int> &, const class std::vector<double> &)) &Pythia8::KinematicVariations::weight, "C++: Pythia8::KinematicVariations::weight(const class std::vector<double> &, const class std::vector<int> &, const class std::vector<double> &) --> double", pybind11::arg("zParms"), pybind11::arg("zIntBreaks"), pybind11::arg("zDblBreaks"));
 		cl.def("weight", (double (Pythia8::KinematicVariations::*)(double, const class std::vector<double> &)) &Pythia8::KinematicVariations::weight, "C++: Pythia8::KinematicVariations::weight(double, const class std::vector<double> &) --> double", pybind11::arg("sigma"), pybind11::arg("pTBreaks"));
 	}
 }
@@ -8846,6 +8116,7 @@ void bind_Pythia8Plugins_LHAHelaconia(std::function< pybind11::module &(std::str
 #include <Pythia8Plugins/ResonanceDecayFilterHooks.h>
 #include <Pythia8Plugins/SetLHEDecayProductHooks.h>
 #include <Pythia8Plugins/Visualisation.h>
+#include <Pythia8Plugins/aMCatNLOHooks.h>
 #include <functional>
 #include <ios>
 #include <istream>
@@ -10318,6 +9589,727 @@ struct PyCallBack_Pythia8_SetLHEDecayProductHooks : public Pythia8::SetLHEDecayP
 	}
 };
 
+// Pythia8::aMCatNLOHooks file:Pythia8Plugins/aMCatNLOHooks.h line:29
+struct PyCallBack_Pythia8_aMCatNLOHooks : public Pythia8::aMCatNLOHooks {
+	using Pythia8::aMCatNLOHooks::aMCatNLOHooks;
+
+	bool canVetoProcessLevel() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoProcessLevel");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return aMCatNLOHooks::canVetoProcessLevel();
+	}
+	bool doVetoProcessLevel(class Pythia8::Event & a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoProcessLevel");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return aMCatNLOHooks::doVetoProcessLevel(a0);
+	}
+	bool initAfterBeams() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "initAfterBeams");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::initAfterBeams();
+	}
+	bool canModifySigma() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canModifySigma");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::canModifySigma();
+	}
+	double multiplySigmaBy(const class Pythia8::SigmaProcess * a0, const class Pythia8::PhaseSpace * a1, bool a2) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "multiplySigmaBy");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return UserHooks::multiplySigmaBy(a0, a1, a2);
+	}
+	bool canBiasSelection() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canBiasSelection");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::canBiasSelection();
+	}
+	double biasSelectionBy(const class Pythia8::SigmaProcess * a0, const class Pythia8::PhaseSpace * a1, bool a2) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "biasSelectionBy");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return UserHooks::biasSelectionBy(a0, a1, a2);
+	}
+	double biasedSelectionWeight() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "biasedSelectionWeight");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return UserHooks::biasedSelectionWeight();
+	}
+	bool canSetLowEnergySigma(int a0, int a1) const override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canSetLowEnergySigma");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::canSetLowEnergySigma(a0, a1);
+	}
+	double doSetLowEnergySigma(int a0, int a1, double a2, double a3, double a4) const override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doSetLowEnergySigma");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3, a4);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return UserHooks::doSetLowEnergySigma(a0, a1, a2, a3, a4);
+	}
+	bool canVetoResonanceDecays() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoResonanceDecays");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::canVetoResonanceDecays();
+	}
+	bool doVetoResonanceDecays(class Pythia8::Event & a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoResonanceDecays");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::doVetoResonanceDecays(a0);
+	}
+	bool canVetoPT() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoPT");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::canVetoPT();
+	}
+	double scaleVetoPT() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "scaleVetoPT");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return UserHooks::scaleVetoPT();
+	}
+	bool doVetoPT(int a0, const class Pythia8::Event & a1) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoPT");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::doVetoPT(a0, a1);
+	}
+	bool canVetoStep() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoStep");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::canVetoStep();
+	}
+	int numberVetoStep() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "numberVetoStep");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<int>::value) {
+				static pybind11::detail::override_caster_t<int> caster;
+				return pybind11::detail::cast_ref<int>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<int>(std::move(o));
+		}
+		return UserHooks::numberVetoStep();
+	}
+	bool doVetoStep(int a0, int a1, int a2, const class Pythia8::Event & a3) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoStep");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::doVetoStep(a0, a1, a2, a3);
+	}
+	bool canVetoMPIStep() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoMPIStep");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::canVetoMPIStep();
+	}
+	int numberVetoMPIStep() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "numberVetoMPIStep");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<int>::value) {
+				static pybind11::detail::override_caster_t<int> caster;
+				return pybind11::detail::cast_ref<int>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<int>(std::move(o));
+		}
+		return UserHooks::numberVetoMPIStep();
+	}
+	bool doVetoMPIStep(int a0, const class Pythia8::Event & a1) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoMPIStep");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::doVetoMPIStep(a0, a1);
+	}
+	bool canVetoPartonLevelEarly() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoPartonLevelEarly");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::canVetoPartonLevelEarly();
+	}
+	bool doVetoPartonLevelEarly(const class Pythia8::Event & a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoPartonLevelEarly");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::doVetoPartonLevelEarly(a0);
+	}
+	bool retryPartonLevel() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "retryPartonLevel");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::retryPartonLevel();
+	}
+	bool canVetoPartonLevel() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoPartonLevel");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::canVetoPartonLevel();
+	}
+	bool doVetoPartonLevel(const class Pythia8::Event & a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoPartonLevel");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::doVetoPartonLevel(a0);
+	}
+	bool canSetResonanceScale() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canSetResonanceScale");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::canSetResonanceScale();
+	}
+	double scaleResonance(int a0, const class Pythia8::Event & a1) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "scaleResonance");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return UserHooks::scaleResonance(a0, a1);
+	}
+	bool canVetoISREmission() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoISREmission");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::canVetoISREmission();
+	}
+	bool doVetoISREmission(int a0, const class Pythia8::Event & a1, int a2) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoISREmission");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::doVetoISREmission(a0, a1, a2);
+	}
+	bool canVetoFSREmission() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoFSREmission");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::canVetoFSREmission();
+	}
+	bool doVetoFSREmission(int a0, const class Pythia8::Event & a1, int a2, bool a3) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoFSREmission");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::doVetoFSREmission(a0, a1, a2, a3);
+	}
+	bool canVetoMPIEmission() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoMPIEmission");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::canVetoMPIEmission();
+	}
+	bool doVetoMPIEmission(int a0, const class Pythia8::Event & a1) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoMPIEmission");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::doVetoMPIEmission(a0, a1);
+	}
+	bool canReconnectResonanceSystems() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canReconnectResonanceSystems");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::canReconnectResonanceSystems();
+	}
+	bool doReconnectResonanceSystems(int a0, class Pythia8::Event & a1) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doReconnectResonanceSystems");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::doReconnectResonanceSystems(a0, a1);
+	}
+	bool canChangeFragPar() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canChangeFragPar");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::canChangeFragPar();
+	}
+	void setStringEnds(const class Pythia8::StringEnd * a0, const class Pythia8::StringEnd * a1, class std::vector<int> a2) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "setStringEnds");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		return UserHooks::setStringEnds(a0, a1, a2);
+	}
+	bool doChangeFragPar(class Pythia8::StringFlav * a0, class Pythia8::StringZ * a1, class Pythia8::StringPT * a2, int a3, double a4, class std::vector<int> a5, const class Pythia8::StringEnd * a6) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doChangeFragPar");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3, a4, a5, a6);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::doChangeFragPar(a0, a1, a2, a3, a4, a5, a6);
+	}
+	bool canVetoFragmentation() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoFragmentation");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::canVetoFragmentation();
+	}
+	bool doVetoFragmentation(class Pythia8::Particle a0, const class Pythia8::StringEnd * a1) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoFragmentation");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::doVetoFragmentation(a0, a1);
+	}
+	bool doVetoFragmentation(class Pythia8::Particle a0, class Pythia8::Particle a1, const class Pythia8::StringEnd * a2, const class Pythia8::StringEnd * a3) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoFragmentation");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::doVetoFragmentation(a0, a1, a2, a3);
+	}
+	bool doVetoFinalTwo(class Pythia8::Particle a0, class Pythia8::Particle a1, const class Pythia8::StringEnd * a2, const class Pythia8::StringEnd * a3) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoFinalTwo");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::doVetoFinalTwo(a0, a1, a2, a3);
+	}
+	bool canVetoAfterHadronization() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canVetoAfterHadronization");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::canVetoAfterHadronization();
+	}
+	bool doVetoAfterHadronization(const class Pythia8::Event & a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doVetoAfterHadronization");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::doVetoAfterHadronization(a0);
+	}
+	bool canSetImpactParameter() const override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canSetImpactParameter");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::canSetImpactParameter();
+	}
+	double doSetImpactParameter() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doSetImpactParameter");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return UserHooks::doSetImpactParameter();
+	}
+	bool canSetEnhanceB() const override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "canSetEnhanceB");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::canSetEnhanceB();
+	}
+	double doSetEnhanceB() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "doSetEnhanceB");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return UserHooks::doSetEnhanceB();
+	}
+	bool onEndHadronLevel(class Pythia8::HadronLevel & a0, class Pythia8::Event & a1) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "onEndHadronLevel");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return UserHooks::onEndHadronLevel(a0, a1);
+	}
+	void onInitInfoPtr() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "onInitInfoPtr");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		return UserHooks::onInitInfoPtr();
+	}
+	void onBeginEvent() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "onBeginEvent");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		return PhysicsBase::onBeginEvent();
+	}
+	void onEndEvent(enum Pythia8::PhysicsBase::Status a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "onEndEvent");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		return PhysicsBase::onEndEvent(a0);
+	}
+	void onStat() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "onStat");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		return PhysicsBase::onStat();
+	}
+	void onStat(class std::vector<class Pythia8::PhysicsBase *> a0, class Pythia8::Pythia * a1) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::aMCatNLOHooks *>(this), "onStat");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		return PhysicsBase::onStat(a0, a1);
+	}
+};
+
 void bind_Pythia8Plugins_ProgressLog(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
 	{ // Pythia8::ProgressLog file:Pythia8Plugins/ProgressLog.h line:27
@@ -10397,4 +10389,18 @@ void bind_Pythia8Plugins_ProgressLog(std::function< pybind11::module &(std::stri
 	M("Pythia8").def("printEvent", [](class Pythia8::Event & a0) -> void { return Pythia8::printEvent(a0); }, "", pybind11::arg("evt"));
 	M("Pythia8").def("printEvent", (void (*)(class Pythia8::Event &, std::string)) &Pythia8::printEvent, "C++: Pythia8::printEvent(class Pythia8::Event &, std::string) --> void", pybind11::arg("evt"), pybind11::arg("fileName"));
 
+	{ // Pythia8::aMCatNLOHooks file:Pythia8Plugins/aMCatNLOHooks.h line:29
+		pybind11::class_<Pythia8::aMCatNLOHooks, std::shared_ptr<Pythia8::aMCatNLOHooks>, PyCallBack_Pythia8_aMCatNLOHooks, Pythia8::UserHooks> cl(M("Pythia8"), "aMCatNLOHooks", "");
+		cl.def( pybind11::init( [](){ return new Pythia8::aMCatNLOHooks(); }, [](){ return new PyCallBack_Pythia8_aMCatNLOHooks(); } ) );
+		cl.def( pybind11::init<int>(), pybind11::arg("mergingSchemeIn") );
+
+		cl.def( pybind11::init<class Pythia8::Pythia *, class Pythia8::Settings *, class Pythia8::Logger *>(), pybind11::arg(""), pybind11::arg("settingsPtrIn"), pybind11::arg("") );
+
+		cl.def( pybind11::init( [](PyCallBack_Pythia8_aMCatNLOHooks const &o){ return new PyCallBack_Pythia8_aMCatNLOHooks(o); } ) );
+		cl.def( pybind11::init( [](Pythia8::aMCatNLOHooks const &o){ return new Pythia8::aMCatNLOHooks(o); } ) );
+		cl.def("getNormFactor", (double (Pythia8::aMCatNLOHooks::*)()) &Pythia8::aMCatNLOHooks::getNormFactor, "C++: Pythia8::aMCatNLOHooks::getNormFactor() --> double");
+		cl.def("canVetoProcessLevel", (bool (Pythia8::aMCatNLOHooks::*)()) &Pythia8::aMCatNLOHooks::canVetoProcessLevel, "C++: Pythia8::aMCatNLOHooks::canVetoProcessLevel() --> bool");
+		cl.def("doVetoProcessLevel", (bool (Pythia8::aMCatNLOHooks::*)(class Pythia8::Event &)) &Pythia8::aMCatNLOHooks::doVetoProcessLevel, "C++: Pythia8::aMCatNLOHooks::doVetoProcessLevel(class Pythia8::Event &) --> bool", pybind11::arg("process"));
+		cl.def("assign", (class Pythia8::aMCatNLOHooks & (Pythia8::aMCatNLOHooks::*)(const class Pythia8::aMCatNLOHooks &)) &Pythia8::aMCatNLOHooks::operator=, "C++: Pythia8::aMCatNLOHooks::operator=(const class Pythia8::aMCatNLOHooks &) --> class Pythia8::aMCatNLOHooks &", pybind11::return_value_policy::reference, pybind11::arg(""));
+	}
 }

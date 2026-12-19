@@ -1096,7 +1096,7 @@ void BrancherSplitRF::initBrancher(Event& event, vector<int> allIn,
 
   // Extract the momenta of the rest.
   Vec4 recoilVec(0., 0., 0., 0.);
-  for (vector<int>::iterator pos=allIn.begin(); pos!=allIn.end(); ++pos) {
+  for (vector<int>::iterator pos = allIn.begin(); pos != allIn.end(); ++pos) {
     if ((*pos == iRes) || (*pos == iFinal)) continue;
     recoilVec += event[*pos].p();
   }
@@ -1648,6 +1648,10 @@ int VinciaFSR::showerQED(int iBeg, int iEnd, Event& event, double pTmax) {
 int VinciaFSR::showerQEDafterRemnants(Event& event) {
   // Check if we are supposed to do anything.
   if (!doQED || infoPtr->getAbortPartonLevel()) return 0;
+
+  // From now on, only QED (and, in resonance decays, QCD) showers; no weak
+  // shower branchings. Reset at the end of this method.
+  isAfterRemnants = true;
   if (verbose >= VinciaConstants::DEBUG) {
     printOut(__METHOD_NAME__, "begin", DASHLEN);
     event.list();
@@ -1732,26 +1736,36 @@ int VinciaFSR::showerQEDafterRemnants(Event& event) {
     }
   }
 
-  // Force decays of any left-over resonances from the weak shower.
+  // Force decays of any left-over resonances from the weak shower. These are
+  // pure decays (the EW system is prepared for resonance decays only), and
+  // the decay products are showered without weak branchings (see
+  // isAfterRemnants). The EW system is rebuilt before each decay, since the
+  // resonance shower changes the event (and may produce new resonances).
   if (doWeak) {
     if (verbose >= VinciaConstants::DEBUG) printOut(__METHOD_NAME__,
       "Checking for leftover resonances");
-    ewShowerPtr->clear();
-    ewShowerPtr->prepare(0, event, 1);
-    if (ewShowerPtr->nResDec() > 0) {
-      q2 = 1e6;
-      while (q2 > 0.) {
-        q2 = ewShowerPtr->q2Next(event, q2, 0.);
-        if (q2 <= 0.) break;
-        q2WinSav  = q2;
-        winnerEW  = ewShowerPtr;
-        winnerQCD = nullptr;
-        // branch() automatically adds resonance shower.
-        if (branch(event)) ++nBranchNow;
+    q2 = 1e6;
+    int nLoop = 0;
+    while (q2 > 0. && !infoPtr->getAbortPartonLevel()) {
+      if (++nLoop >= 1000) {
+        loggerPtr->WARNING_MSG("stuck in infinite loop (resonance decays)");
+        break;
       }
+      ewShowerPtr->clear();
+      if (!ewShowerPtr->prepare(0, event, 1) || ewShowerPtr->nResDec() == 0)
+        break;
+      q2 = ewShowerPtr->q2Next(event, q2, 0.);
+      if (q2 <= 0.) break;
+      q2WinSav  = q2;
+      winnerEW  = ewShowerPtr;
+      winnerQCD = nullptr;
+      // branch() automatically adds resonance shower.
+      if (branch(event)) ++nBranchNow;
     }
+    ewShowerPtr->clear();
   }
 
+  isAfterRemnants = false;
   if (verbose >= VinciaConstants::DEBUG) printOut(__METHOD_NAME__, "end",
     DASHLEN);
   return nBranchNow;
@@ -1782,7 +1796,7 @@ void VinciaFSR::prepareProcess( Event& process, Event& event,
 
   // Find resonances in process-level event record.
   vector<int> resMothers;
-  for (int iHard=0; iHard<process.size(); ++iHard) {
+  for (int iHard = 0; iHard < process.size(); ++iHard) {
     double pTresDec = 0.;
     int    idResDec = 0;
     int iHardMot = process[iHard].mother1();
@@ -1857,7 +1871,7 @@ void VinciaFSR::prepareProcess( Event& process, Event& event,
       int iEnd = state[0].daughter2();
       if (iEnd == 0) iEnd = iBeg;
       double scale = process.scale();
-      for (int iHard=iBeg; iHard <= iEnd; ++iHard) {
+      for (int iHard = iBeg; iHard <= iEnd; ++iHard) {
         // If doing interleaving, resonances with decay scales > scale/2
         // are treated as prompt (no showering). Include daughters instead.
         if (interleave && process[iHard].status() == -22 &&
@@ -1897,7 +1911,7 @@ void VinciaFSR::prepareProcess( Event& process, Event& event,
 
     // If state now contains polarisations, copy to process and event.
     if (!needsPol && state.size() > 0) {
-      for (int i=0; i<(int)state.size(); ++i) {
+      for (int i = 0; i < int(state.size()); ++i) {
         // Consistency checks.
         int iHard = iProcess[i];
         if (state[i].id() != process[iHard].id()) {
@@ -1909,7 +1923,7 @@ void VinciaFSR::prepareProcess( Event& process, Event& event,
         // Copy pol() to process.
         process[iHard].pol(state[i].pol());
         // Copy pol() to main event record.
-        if (iHard < (int)iBefShower.size()
+        if (iHard < int(iBefShower.size())
           && iBefShower[iHard] != 0) {
           int iEvent = iBefShower[iHard];
           if (state[i].id() != event[iEvent].id()) {
@@ -1989,7 +2003,8 @@ void VinciaFSR::prepare(int iSys, Event& event, bool) {
       nBranchFSR.clear();
 
       // Set hard-system handler to EW or QED showers.
-      ewHandlerHard = (doWeak) ? ewShowerPtr : qedShowerHardPtr;
+      ewHandlerHard = (doWeak && !isAfterRemnants) ? ewShowerPtr
+        : qedShowerHardPtr;
     }
 
     // Do this for each new stage of showering (main, non-interleaved
@@ -2017,29 +2032,29 @@ void VinciaFSR::prepare(int iSys, Event& event, bool) {
 
     // Make sure any existing branchers in this system are cleared out.
     int nSys = partonSystemsPtr->sizeSys();
-    for (int i=emittersFF.size()-1; i >= 0; --i) {
+    for (int i = emittersFF.size()-1; i >= 0; --i) {
       if (emittersFF[i]->system() == iSys || emittersFF[i]->system() >= nSys)
         emittersFF.erase(emittersFF.begin()+i);
     }
-    for (int i=emittersRF.size()-1; i >= 0; --i)
+    for (int i = emittersRF.size()-1; i >= 0; --i)
       if (emittersRF[i]->system() == iSys || emittersRF[i]->system() >= nSys)
         emittersRF.erase(emittersRF.begin()+i);
-    for (int i=splittersFF.size()-1; i >= 0; --i)
+    for (int i = splittersFF.size()-1; i >= 0; --i)
       if (splittersFF[i]->system() == iSys || splittersFF[i]->system() >= nSys)
         splittersFF.erase(splittersFF.begin()+i);
-    for (int i=splittersRF.size()-1; i >= 0; --i)
+    for (int i = splittersRF.size()-1; i >= 0; --i)
       if (splittersRF[i]->system() == iSys || splittersRF[i]->system() >= nSys)
         splittersRF.erase(splittersRF.begin()+i);
 
     // Reconstruct lookup tables for existing branchers.
     lookupEmitterFF.clear();
-    for (unsigned int i=0; i < emittersFF.size(); ++i) {
+    for (unsigned int i = 0; i < emittersFF.size(); ++i) {
       // Colour, Anticolour.
       lookupEmitterFF[make_pair(emittersFF[i]->i0(),true)] = i;
       lookupEmitterFF[make_pair(emittersFF[i]->i1(),false)] = i;
     }
     lookupSplitterFF.clear();
-    for (unsigned int i=0; i < splittersFF.size(); ++i) {
+    for (unsigned int i = 0; i < splittersFF.size(); ++i) {
       // Gluon(Colour side) + Recoiler.
       if (!splittersFF[i]->isXG()) {
         lookupSplitterFF[make_pair(splittersFF[i]->i0(),true)] = i;
@@ -2052,14 +2067,14 @@ void VinciaFSR::prepare(int iSys, Event& event, bool) {
       }
     }
     lookupEmitterRF.clear();
-    for (unsigned int i=0; i < emittersRF.size(); ++i) {
+    for (unsigned int i = 0; i < emittersRF.size(); ++i) {
       bool i0isRes = (emittersRF[i]->posR() == 0);
       // Resonance always first. (Negative for reversed colour flow.)
       lookupEmitterRF[make_pair(emittersRF[i]->i0(),i0isRes)] = i;
       lookupEmitterRF[make_pair(emittersRF[i]->i1(),!i0isRes)] = i;
     }
     lookupSplitterRF.clear();
-    for (unsigned int i=0; i < splittersRF.size(); ++i) {
+    for (unsigned int i = 0; i < splittersRF.size(); ++i) {
       bool i0isRes = (splittersRF[i]->posR() == 0);
       // Resonance always first. (Negative for reversed colour flow.)
       lookupSplitterRF[make_pair(splittersRF[i]->i0(),i0isRes)] = i;
@@ -2161,8 +2176,9 @@ void VinciaFSR::prepare(int iSys, Event& event, bool) {
   if (doQED && !isTrialShower) {
     bool isHard = isHardSys[iSys] || isResonanceSys[iSys];
     if (isHard) {
-      // Check if doing full EW or "just" QED.
-      if (doWeak && polarisedSys[iSys] &&
+      // Check if doing full EW or "just" QED. (No weak shower branchings
+      // after beam remnants have been added.)
+      if (doWeak && !isAfterRemnants && polarisedSys[iSys] &&
         ewShowerPtr->prepare(iSys,event,0) ) {
         ewHandlerHard = ewShowerPtr;
       } else {
@@ -2248,7 +2264,7 @@ void VinciaFSR::update( int iSys, Event& event, bool) {
 
   // Update any final-state antennae with partons changed by ISR
   // branching.
-  for (int i = 0; i < (int)emittersFF.size(); i++) {
+  for (int i = 0; i < int(emittersFF.size()); i++) {
     BrancherPtr brancherPtr = emittersFF[i];
     // Update any antennae with legs that were modified by the ISR
     // branching, i.e. whose current legs have been marked with status
@@ -2302,7 +2318,7 @@ void VinciaFSR::update( int iSys, Event& event, bool) {
   }
 
   // Is there a FF connection left?
-  for (int i = 0; i < (int)antFF.size(); i++) {
+  for (int i = 0; i < int(antFF.size()); i++) {
     int i0 = antFF[i].first;  // i0/iNew[0] is colour.
     int i1 = antFF[i].second; // i1/iNew[2] is anticolour.
     // Don't include II or IF antennae.
@@ -2530,7 +2546,7 @@ bool VinciaFSR::branch(Event& event, bool ) {
   }
 
   // Ensure any damped power showers are only applied to hardest emission.
-  if (iSysWin < (int)doPTdamp.size()) doPTdamp[iSysWin] = false;
+  if (iSysWin < int(doPTdamp.size())) doPTdamp[iSysWin] = false;
 
   // Save info variables.
   stateChangeSys[iSysWin] = true;
@@ -2764,7 +2780,7 @@ bool VinciaFSR::resonanceShower(Event& process, Event& event,
     vector<Particle> stateRes;
     stateRes.push_back(mother);
     // Check if daughters have helicities.
-    for (int iOut=0; iOut<partonSystemsPtr->sizeOut(iSysRes); ++iOut) {
+    for (int iOut = 0; iOut < partonSystemsPtr->sizeOut(iSysRes); ++iOut) {
       stateRes.push_back(event[partonSystemsPtr->getOut(iSysRes, iOut)]);
       // Force all outgoing particles to have code 23.
       stateRes.back().status(23);
@@ -2783,7 +2799,7 @@ bool VinciaFSR::resonanceShower(Event& process, Event& event,
         stateMot.push_back(event[partonSystemsPtr->getInA(iSysMot)]);
         stateMot.push_back(event[partonSystemsPtr->getInB(iSysMot)]);
       }
-      for (int iOut=0; iOut<partonSystemsPtr->sizeOut(iSysMot); ++iOut) {
+      for (int iOut = 0; iOut < partonSystemsPtr->sizeOut(iSysMot); ++iOut) {
         int i = partonSystemsPtr->getOut(iSysMot, iOut);
         // Add all outgoing partons from mother system except resonance.
         if (i != iMother) {
@@ -2797,10 +2813,10 @@ bool VinciaFSR::resonanceShower(Event& process, Event& event,
       // First try if MG interface can select helicities using stateMot.
       if (mecsPtr->meAvailable(stateMot) && mecsPtr->polarise(stateMot)) {
         // Copy daughter polarisations into event record.
-        for (int j=0; j<partonSystemsPtr->sizeOut(iSysRes); ++j) {
+        for (int j = 0; j < partonSystemsPtr->sizeOut(iSysRes); ++j) {
           int iEvent = partonSystemsPtr->getOut(iSysRes, j);
           // Consistency check.
-          if (iResBeg+j >= (int)stateMot.size() ||
+          if (iResBeg+j >= int(stateMot.size()) ||
             stateMot[iResBeg+j].id() != event[iEvent].id()) {
             loggerPtr->ERROR_MSG(
               "daughter mismatch after helicity selection (stateMot)");
@@ -2814,10 +2830,10 @@ bool VinciaFSR::resonanceShower(Event& process, Event& event,
       else if ( (mecsPtr->meAvailable(stateRes) && mecsPtr->polarise(stateRes))
         || (ewShowerPtr != nullptr && ewShowerPtr->polarise(stateRes)) ) {
         // Copy daughter polarisations into event record.
-        for (int j=0; j<partonSystemsPtr->sizeOut(iSysRes); ++j) {
+        for (int j = 0; j < partonSystemsPtr->sizeOut(iSysRes); ++j) {
           int iEvent = partonSystemsPtr->getOut(iSysRes, j);
           // Consistency check.
-          if (j+1 >= (int)stateRes.size() ||
+          if (j+1 >= int(stateRes.size()) ||
             stateRes[1+j].id() != event[iEvent].id()) {
             loggerPtr->ERROR_MSG(
               "daughter mismatch after helicity selection (stateRes)");
@@ -2899,6 +2915,13 @@ bool VinciaFSR::resonanceShower(Event& process, Event& event,
   // Also clear added QED systems.
   if (doQED) ewHandlerHard->clear(iSysRes);
 
+  // Since the decaying resonance in the upstream system has been replaced
+  // by its decay products, update whether all its partons have helicities.
+  // Inform ISR, so prepare() can know the correct value of this flag.
+  polarisedSys[iSysMot] = mecsPtr->isPolarised(iSysMot, event);
+  if (isrPtr->prepared(iSysMot))
+    isrPtr->polarisedSys[iSysMot] = polarisedSys[iSysMot];
+
   // Reset antenna list for continued evolution in upstream system.
   prepare(iSysMot, event, false);
 
@@ -2932,7 +2955,7 @@ void VinciaFSR::list() const {
       }
       else emittersRF[i]->list();
     }
-    for (int i = 0; i < (int)emittersFF.size(); ++i) {
+    for (int i = 0; i < int(emittersFF.size()); ++i) {
       if (i == 0 && withTitle) {
         emittersFF[i]->list("FF & RF Gluon Emission Antennae",withLegend);
         withLegend = false;
@@ -2949,7 +2972,7 @@ void VinciaFSR::list() const {
       }
       else splittersRF[i]->list();
     }
-    for (int i = 0; i < (int)splittersFF.size(); ++i) {
+    for (int i = 0; i < int(splittersFF.size()); ++i) {
       if (i == 0 && withTitle) {
         splittersFF[i]->list("FF & RF Gluon Splitting Antennae", withLegend);
         withLegend = false;
@@ -2960,7 +2983,7 @@ void VinciaFSR::list() const {
 
   // Are there interleaved resonance decays?
   bool headerPrinted = false;
-  for (unsigned int iRD=0; iRD<pTresDecSav.size(); ++iRD) {
+  for (unsigned int iRD = 0; iRD < pTresDecSav.size(); ++iRD) {
     if (pTresDecSav[iRD] <= 0.) continue;
     if (!headerPrinted) {
       cout << " --------  Interleaved Resonance Decays  ----------------"
@@ -3145,7 +3168,7 @@ void VinciaFSR::header() {
 
     // FF and RF antennae.
     vector<enum AntFunType> antFunTypes = antSetPtr->getAntFunTypes();
-    for (size_t i=0; i<antFunTypes.size(); ++i) {
+    for (size_t i = 0; i < antFunTypes.size(); ++i) {
       AntennaFunction* antFunPtr =
         antSetPtr->getAntFunPtr(antFunTypes[i]);
       if (antFunPtr == nullptr) continue;
@@ -3251,7 +3274,7 @@ void VinciaFSR::header() {
 bool VinciaFSR::check(int iSys, Event &event) {
   stringstream ss;
   // All FF emitters must be final-state particles.
-  for (int i = 0; i < (int)emittersFF.size(); ++i) {
+  for (int i = 0; i < int(emittersFF.size()); ++i) {
     // If specific iSys requested, only check that system.
     if (iSys >= 0 && emittersFF[i]->system() != iSys) continue;
     if (!event[emittersFF[i]->i0()].isFinal()) {
@@ -3275,7 +3298,7 @@ bool VinciaFSR::check(int iSys, Event &event) {
     }
   }
   // All FF splitters must be final-state particles.
-  for (int i = 0; i < (int)splittersFF.size(); ++i) {
+  for (int i = 0; i < int(splittersFF.size()); ++i) {
     if (iSys >= 0 && splittersFF[i]->system() != iSys) continue;
     if (!event[splittersFF[i]->i0()].isFinal()) {
       if (verbose >= Logger::REPORT) {
@@ -3298,7 +3321,7 @@ bool VinciaFSR::check(int iSys, Event &event) {
     }
   }
   // All RF emitters must be initial-final systems
-  for (int i = 0; i < (int)emittersRF.size(); ++i) {
+  for (int i = 0; i < int(emittersRF.size()); ++i) {
     if (iSys >= 0 && emittersRF[i]->system() != iSys) continue;
     int iRes = emittersRF[i]->i0();
     int iFin = emittersRF[i]->i1();
@@ -3325,7 +3348,7 @@ bool VinciaFSR::check(int iSys, Event &event) {
     }
   }
   // All RF splitters must be initial-final systems
-  for (int i = 0; i < (int)splittersRF.size(); ++i) {
+  for (int i = 0; i < int(splittersRF.size()); ++i) {
     if (iSys >= 0 && splittersRF[i]->system() != iSys) continue;
     int iRes = splittersRF[i]->i0();
     int iFin = splittersRF[i]->i1();
@@ -3365,7 +3388,7 @@ void VinciaFSR::saveBornState(int iSys, Event& born) {
   // Initialise.
   resolveBorn[iSys] = false;
   map<int, int> nFlavours;
-  for (int i(-6); i<=6; ++i) {
+  for (int i = -6; i <= 6; ++i) {
     if (i == 0) nFlavours[21] = 0;
     nFlavours[i] = 0;
   }
@@ -3373,7 +3396,7 @@ void VinciaFSR::saveBornState(int iSys, Event& born) {
   // We want to resolve the Born only when we have a non-QCD coupling in Born.
   int nNonQCD = 0;
   int nIn     = 0;
-  for (int i(0); i<partonSystemsPtr->sizeAll(iSys); ++i) {
+  for (int i = 0; i < partonSystemsPtr->sizeAll(iSys); ++i) {
     Particle* partonPtr = &born[partonSystemsPtr->getAll(iSys, i)];
     if (!partonPtr->isFinal()) ++nIn;
     if (partonPtr->isGluon()) nFlavours[partonPtr->id()]++;
@@ -3416,7 +3439,7 @@ void VinciaFSR::saveBornState(int iSys, Event& born) {
 void VinciaFSR::saveBornForTrialShower(Event& born) {
   // Initialise.
   map<int, int> nFlavours;
-  for (int i(-6); i<=6; ++i) {
+  for (int i = -6; i <= 6; ++i) {
     if (i == 0) nFlavours[21] = 0;
     nFlavours[i] = 0;
   }
@@ -3428,7 +3451,7 @@ void VinciaFSR::saveBornForTrialShower(Event& born) {
   // TODO: probably we always want to resolve the Born.
   int nNonQCD = 0;
   int nIn     = 0;
-  for (int i(0); i<born.size(); ++i) {
+  for (int i = 0; i < born.size(); ++i) {
     Particle* partonPtr = &born[i];
     if (!partonPtr->isFinal()) ++nIn;
     if (partonPtr->isGluon()) nFlavours[partonPtr->id()]++;
@@ -3698,7 +3721,8 @@ bool VinciaFSR::setupQCDantennae(int iSys, Event& event) {
     // Insert col partner and res at front (just convention).
     resSysAll.insert(resSysAll.begin(), colPartner);
     resSysAll.insert(resSysAll.begin(), iMother);
-    unsigned int posRes(0), posPartner(1);
+    unsigned int posRes(0);
+    unsigned int posPartner(1);
     saveEmitterRF(iSys, event, resSysAll, posRes, posPartner, true);
     if (event[colPartner].isGluon())
       saveSplitterRF(iSys, event, resSysAll, posRes, posPartner, true);
@@ -3712,7 +3736,8 @@ bool VinciaFSR::setupQCDantennae(int iSys, Event& event) {
     // Insert col partner and res at front (just convention).
     resSysAll.insert(resSysAll.begin(), acolPartner);
     resSysAll.insert(resSysAll.begin(), iMother);
-    unsigned int posRes(0), posPartner(1);
+    unsigned int posRes(0);
+    unsigned int posPartner(1);
     saveEmitterRF(iSys, event, resSysAll, posRes, posPartner, false);
     if (event[acolPartner].isGluon())
       saveSplitterRF(iSys, event, resSysAll, posRes, posPartner, false);
@@ -4230,7 +4255,7 @@ bool VinciaFSR::branchEW(Event& event) {
     // Are we doing damped power showers for this system? If so, do
     // additional accept/reject based on dampening factor as this
     // is not known to the QED/EW module.
-    if (!doMECsSys[iSysWin] && iSysWin < (int)doPTdamp.size()
+    if (!doMECsSys[iSysWin] && iSysWin < int(doPTdamp.size())
       && doPTdamp[iSysWin]) {
       double pMEC = pT2damp[iSysWin] / ( q2WinSav + pT2damp[iSysWin]);
       if ( rndmPtr->flat() > pMEC ) {
@@ -4434,7 +4459,7 @@ bool VinciaFSR::updateAfterEW(Event& event, int sizeOld) {
 
   // Reset any emission antennae involving quarks that have recoiled.
   for (vector<pair<int,int> >::iterator it = colouredrecoilers.begin();
-      it!= colouredrecoilers.end(); ++it) {
+      it != colouredrecoilers.end(); ++it) {
     int recOld = it->first;
     int recNew = it->second;
     updateEmittersFF(event,recOld,recNew);
@@ -4461,7 +4486,7 @@ bool VinciaFSR::updateAfterEW(Event& event, int sizeOld) {
   }
 
   // Update list of resonance decays if needed.
-  for (size_t iHard=0; iHard<pTresDecSav.size(); ++iHard) {
+  for (size_t iHard = 0; iHard < pTresDecSav.size(); ++iHard) {
     if (pTresDecSav[iHard] <= 0.) continue;
     int iBef = iPosBefSav[iHard];
     int iAft = event[iBef].iBotCopyId();
@@ -4802,7 +4827,7 @@ bool VinciaFSR::acceptTrial(Event& event) {
     }
 
     pMEC = getMEC(iSysWin, event, stateNew, minClus);
-  } else if ( iSysWin < (int)doPTdamp.size() && doPTdamp[iSysWin] ) {
+  } else if ( iSysWin < int(doPTdamp.size()) && doPTdamp[iSysWin] ) {
     // Else optionally apply pT dampening factor.
     pMEC = pT2damp[iSysWin] / (winnerQCD->q2Trial() + pT2damp[iSysWin]);
   }
@@ -4931,7 +4956,7 @@ vector<int> VinciaFSR::genHelicities(AntennaFunction* antFunPtr) {
       }
     }
     if (verbose >= VinciaConstants::DEBUG)
-      printOut(__METHOD_NAME__, "selected"+num2str((int)(hPre[0]))
+      printOut(__METHOD_NAME__, "selected"+num2str(int(hPre[0]))
         + " " + num2str(int(hPre[1])) + "  -> " + num2str(hPost[0]) + " "
         + num2str(hPost[1]) + " " + num2str(hPost[2]));
   }
@@ -5488,7 +5513,8 @@ void VinciaFSR::removeSplitterFF(int iRemove) {
           //Get brancher at current pos.
           BrancherSplitFF &splitter = *splittersFF.at(pos);
           // Find indices.
-          int i0(splitter.i0()), i1(splitter.i1());
+          int i0(splitter.i0());
+          int i1(splitter.i1());
           // Update lookup map to new pos.
           if (!splitter.isXG()) {
             lookupSplitterFF[make_pair(i0,true)]=pos;
@@ -5554,7 +5580,8 @@ bool VinciaFSR::updateEmittersRF(int iSysRes, Event& event, int iRes) {
     // Insert col partner and res at front (just convention).
     resSysAll.insert(resSysAll.begin(),colPartner);
     resSysAll.insert(resSysAll.begin(),iRes);
-    unsigned int posRes(0), posPartner(1);
+    unsigned int posRes(0);
+    unsigned int posPartner(1);
     updateEmittersRF(iSysRes,event,resSysAll,posRes,posPartner,true);
   }
   if (acolPartner > 0) {
@@ -5565,7 +5592,8 @@ bool VinciaFSR::updateEmittersRF(int iSysRes, Event& event, int iRes) {
     // Insert col partner and res at front (just convention).
     resSysAll.insert(resSysAll.begin(),acolPartner);
     resSysAll.insert(resSysAll.begin(),iRes);
-    unsigned int posRes(0), posPartner(1);
+    unsigned int posRes(0);
+    unsigned int posPartner(1);
     updateEmittersRF(iSysRes,event,resSysAll,posRes,posPartner,false);
   }
   if (verbose >= VinciaConstants::DEBUG)
@@ -5806,7 +5834,7 @@ bool VinciaFSR::updateAntennae(Event& event) {
     // Update emitters and splitters.
     for (map<int, pair<int, int> >::iterator it =
          winnerQCD->mothers2daughters.begin();
-         it!= winnerQCD->mothers2daughters.end(); ++it) {
+         it != winnerQCD->mothers2daughters.end(); ++it) {
       int mother    = it->first;
       int daughter1 = (it->second).first;
       int daughter2 = (it->second).second;
@@ -5842,7 +5870,8 @@ bool VinciaFSR::updateAntennae(Event& event) {
           }
 
           // Find colour connected partner.
-          int iColPartner(0), iaColPartner(0);
+          int iColPartner(0);
+          int iaColPartner(0);
           pair<int,bool> testkey = make_pair(mother,true);
           if (lookupEmitterFF.find(testkey) != lookupEmitterFF.end()) {
             int iTest = emittersFF[lookupEmitterFF[testkey]]->i1();

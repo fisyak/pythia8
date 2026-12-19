@@ -1691,8 +1691,8 @@ double Sigma2qqbar2squarkantisquark::sigmaHat() {
   // Case B) Same-isospin: qqbar -> ~d~d* , ~u~u*
   else {
 
-    double eQ  = (idIn1A % 2 == 0) ? 2./3. : 1./3. ;
-    double eSq = (abs(id3Sav) % 2 == 0) ? 2./3. : 1./3. ;
+    double eQ  = (idIn1A % 2 == 0) ? 2./3. : -1./3. ;
+    double eSq = (abs(id3Sav) % 2 == 0) ? 2./3. : -1./3. ;
 
     // s-channel gluon (strictly flavor-diagonal)
     if (abs(id3Sav) == abs(id4Sav) && abs(id1) == abs(id2)) {
@@ -1750,7 +1750,7 @@ double Sigma2qqbar2squarkantisquark::sigmaHat() {
                                           + coupSUSYPtr->RsdsdZ[iGen3][iGen4]);
       sumColS += eQ * eSq * sigmaEW * facTU / 2.0 / xW / (1.-xW)
         * sqrt(norm(propZW)) / sH * CsqZ
-        * (coupSUSYPtr->LqqZ[idIn1A] + coupSUSYPtr->LqqZ[idIn2A]);
+        * (coupSUSYPtr->LqqZ[idIn1A] + coupSUSYPtr->RqqZ[idIn1A]);
 
       // Gluino/gamma interference (only for same-isospin)
       if (eQ == eSq) {
@@ -2840,6 +2840,11 @@ double Sigma2qqbar2sleptonantislepton::sigmaHat() {
   if (isUD && abs(id1) %2 == abs(id2) % 2) return 0.0;
   if (!isUD && abs(id1) % 2 != abs(id2) % 2) return 0.0;
 
+  // Neutral-current Z/gamma exchange is flavour diagonal at the quark vertex.
+  // Without this guard, e.g. u cbar and d sbar give spurious contributions.
+  // Do not apply this restriction to charged-current W exchange (isUD).
+  if (!isUD && abs(id1) != abs(id2)) return 0.0;
+
   // No RH sneutrinos
   if ( (abs(id3)%2 == 0 && abs(id3) > 2000000)
        || (abs(id4)%2 == 0 && abs(id4) > 2000000) ) return 0.0;
@@ -2886,7 +2891,7 @@ double Sigma2qqbar2sleptonantislepton::sigmaHat() {
 
     // s-channel Z
     CslZ = norm(coupSUSYPtr->LslslZ[iGen3][iGen4]
-                - coupSUSYPtr->RslslZ[iGen3][iGen4]);
+                + coupSUSYPtr->RslslZ[iGen3][iGen4]);
     if (abs(id3Sav)%2 == 0)
       CslZ = norm(coupSUSYPtr->LsvsvZ[iGen3][iGen4]
                   + coupSUSYPtr->RsvsvZ[iGen3][iGen4]);
@@ -2924,7 +2929,7 @@ double Sigma2qqbar2sleptonantislepton::sigmaHat() {
   double sigma = sumColS + sumColT + sumInterference;
 
   // Colour average
-  if (abs(id1) < 10) sigma /= 9.0;
+  if (abs(id1) < 10) sigma /= 3.0;
 
   // Add cc term
   if (isUD) sigma *= 2.0;

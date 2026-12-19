@@ -42,7 +42,7 @@
 	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
 #endif
 
-// Pythia8::WeightsBase file:Pythia8/Weights.h line:37
+// Pythia8::WeightsBase file:Pythia8/Weights.h line:38
 struct PyCallBack_Pythia8_WeightsBase : public Pythia8::WeightsBase {
 	using Pythia8::WeightsBase::WeightsBase;
 
@@ -165,7 +165,7 @@ struct PyCallBack_Pythia8_WeightsBase : public Pythia8::WeightsBase {
 	}
 };
 
-// Pythia8::WeightsShower file:Pythia8/Weights.h line:146
+// Pythia8::WeightsShower file:Pythia8/Weights.h line:147
 struct PyCallBack_Pythia8_WeightsShower : public Pythia8::WeightsShower {
 	using Pythia8::WeightsShower::WeightsShower;
 
@@ -421,7 +421,7 @@ void bind_Pythia8_LHEF3(std::function< pybind11::module &(std::string const &nam
 		cl.def("errorTotalNumber", (int (Pythia8::Logger::*)() const) &Pythia8::Logger::errorTotalNumber, "C++: Pythia8::Logger::errorTotalNumber() const --> int");
 		cl.def("errorStatistics", (void (Pythia8::Logger::*)() const) &Pythia8::Logger::errorStatistics, "C++: Pythia8::Logger::errorStatistics() const --> void");
 	}
-	{ // Pythia8::WeightsBase file:Pythia8/Weights.h line:37
+	{ // Pythia8::WeightsBase file:Pythia8/Weights.h line:38
 		pybind11::class_<Pythia8::WeightsBase, std::shared_ptr<Pythia8::WeightsBase>, PyCallBack_Pythia8_WeightsBase> cl(M("Pythia8"), "WeightsBase", "");
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_WeightsBase const &o){ return new PyCallBack_Pythia8_WeightsBase(o); } ) );
 		cl.def( pybind11::init( [](Pythia8::WeightsBase const &o){ return new Pythia8::WeightsBase(o); } ) );
@@ -449,7 +449,7 @@ void bind_Pythia8_LHEF3(std::function< pybind11::module &(std::string const &nam
 		cl.def("parse", (void (Pythia8::WeightsBase::*)(std::string, class std::map<std::string, class std::map<std::string, double> > &)) &Pythia8::WeightsBase::parse, "C++: Pythia8::WeightsBase::parse(std::string, class std::map<std::string, class std::map<std::string, double> > &) --> void", pybind11::arg("wvecKey"), pybind11::arg("dct"));
 		cl.def("assign", (class Pythia8::WeightsBase & (Pythia8::WeightsBase::*)(const class Pythia8::WeightsBase &)) &Pythia8::WeightsBase::operator=, "C++: Pythia8::WeightsBase::operator=(const class Pythia8::WeightsBase &) --> class Pythia8::WeightsBase &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::WeightsShower file:Pythia8/Weights.h line:146
+	{ // Pythia8::WeightsShower file:Pythia8/Weights.h line:147
 		pybind11::class_<Pythia8::WeightsShower, std::shared_ptr<Pythia8::WeightsShower>, PyCallBack_Pythia8_WeightsShower, Pythia8::WeightsBase> cl(M("Pythia8"), "WeightsShower", "");
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_WeightsShower const &o){ return new PyCallBack_Pythia8_WeightsShower(o); } ) );
 		cl.def( pybind11::init( [](Pythia8::WeightsShower const &o){ return new Pythia8::WeightsShower(o); } ) );

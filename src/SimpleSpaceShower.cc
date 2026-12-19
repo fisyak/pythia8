@@ -1496,9 +1496,12 @@ void SimpleSpaceShower::pT2nextQCD( double pT2begDip, double pT2endDip) {
       }
     }
 
-    // Evaluation of ME correction.
+    // Evaluation of ME correction. For NC DIS with dipole recoil,
+    // the correction is defined in terms of Q2 = 2 p_b.q.
+    double m2MEC = m2Dip;
+    if (MEtype == 4 && iColPartner != 0) m2MEC = m2ColPair - m2ColPartner;
     if (doMEcorrections) wt *= calcMEcorr(MEtype, idMother, idDaughter,
-      m2Dip, z, Q2, m2Sister) / calcMEmax(MEtype, idMother, idDaughter);
+      m2MEC, z, Q2, m2Sister) / calcMEmax(MEtype, idMother, idDaughter);
 
     // Optional dampening of large pT values in first radiation.
     if (dopTdamp && iSysNow == 0 && MEtype == 0 && nRad == 0)
@@ -3932,16 +3935,23 @@ double SimpleSpaceShower::calcMEcorr(int MEtype, int idMother,
   } else if (MEtype == 4) {
 
     // Using notation from Catani & Seymour hep-ph/9605323.
-    double x = z;
+    double x  = z;
     double z1 = 1. - Q2*x/M2;
+
+    // With dipole recoil M2 = Q2_DIS = 2 p_b.q, so that y = M2/m2Dip.
+    // Else M2 = m2Dip and the y-dependent F_L term is neglected.
+    double yDIS = (dipEndNow->iColPartner != 0) ? M2 / m2Dip : 0.;
+    double yp   = 1. + pow2(1. - yDIS);
 
     // q + gamma -> q + g.
     if (idMabs < 10) {
-      return ( (pow2(z1) + pow2(x)) + 2. * (1. + 3. * x * z1)
+      return ( (pow2(z1) + pow2(x)) + (2. * (1. + 3. * x * z1)
+          - pow2(yDIS) / yp * 4. * x * z1)
         * (1. - x) * (1. - z1) ) / (1. + pow2(x));
     // g + gamma -> q + qbar.
     } else if (idMabs == 21) {
-      return z1 + ( 4. * x * (1. - x) * (1. - z1)) / (pow2(x) + pow2(1. - x));
+      return z1 + ( 4. * x * (1. - x) * (1. - pow2(yDIS)/yp) * (1. - z1))
+        / (pow2(x) + pow2(1. - x));
     }
 
   // Corrections for f -> f' + W/Z (s-channel).

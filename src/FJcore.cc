@@ -1,4 +1,4 @@
-// fjcore -- extracted from FastJet v3.5.1 (https://fastjet.fr)
+// fjcore -- extracted from FastJet v3.5.3, git-hash 49b0dd62 (https://fastjet.fr)
 //
 // fjcore constitutes a digest of the main FastJet functionality.
 // The files fjcore.hh and fjcore.cc are meant to provide easy access to these 
@@ -22,7 +22,8 @@
 //
 //   - access to all native pp and ee algorithms, kt, anti-kt, C/A.
 //     For C/A, the NlnN method is available, while anti-kt and kt
-//     are limited to the N^2 one (still the fastest for N < 100k particles)
+//     are limited to the N^2 ones, including tiling (still the fastest
+//     for N < 100k particles)
 //   - access to selectors, for implementing cuts and selections
 //   - access to all functionalities related to pseudojets (e.g. a jet's
 //     structure or user-defined information)
@@ -54,7 +55,7 @@
 //FJSTARTHEADER
 // $Id$
 //
-// Copyright (c) 2005-2025, Matteo Cacciari, Gavin P. Salam and Gregory Soyez
+// Copyright (c) 2005-2026, Matteo Cacciari, Gavin P. Salam and Gregory Soyez
 //
 //----------------------------------------------------------------------
 // This file is part of FastJet (fjcore).
@@ -1880,6 +1881,7 @@ void ClusterSequence::transfer_from_sequence(const ClusterSequence & from_seq,
   _strategy                = from_seq._strategy               ;
   _jet_algorithm           = from_seq._jet_algorithm          ;
   _plugin_activated        = from_seq._plugin_activated       ;
+  _Qtot                    = from_seq._Qtot                   ;
   if (action_on_jets)
     _jets     = (*action_on_jets)(from_seq._jets);
   else
@@ -2893,13 +2895,10 @@ void ClusterSequence::_initialise_tiles() {
       pptile++;
       tile->surrounding_tiles = pptile;
       if (ieta > _tiles_ieta_min) {
-	// with the itile subroutine, we can safely run tiles from
-	// idphi=-1 to idphi=+1, because it takes care of
-	// negative and positive boundaries
-	for (int idphi = -1; idphi <=+1; idphi++) {
-	  *pptile = & _tiles[_tile_index(ieta-1,iphi+idphi)];
-	  pptile++;
-	}	
+        for (int idphi = -1; idphi <=+1; idphi++) {
+          *pptile = & _tiles[_tile_index(ieta-1,iphi+idphi)];
+          pptile++;
+        }        
       }
       *pptile = & _tiles[_tile_index(ieta,iphi-1)];
       pptile++;
@@ -2907,10 +2906,10 @@ void ClusterSequence::_initialise_tiles() {
       *pptile = & _tiles[_tile_index(ieta,iphi+1)];
       pptile++;
       if (ieta < _tiles_ieta_max) {
-	for (int idphi = -1; idphi <= +1; idphi++) {
-	  *pptile = & _tiles[_tile_index(ieta+1,iphi+idphi)];
-	  pptile++;
-	}	
+        for (int idphi = -1; idphi <= +1; idphi++) {
+          *pptile = & _tiles[_tile_index(ieta+1,iphi+idphi)];
+          pptile++;
+        }        
       }
       tile->end_tiles = pptile;
       tile->tagged = false;
@@ -2930,7 +2929,7 @@ int ClusterSequence::_tile_index(const double eta, const double phi) const {
   return (iphi + ieta * _n_tiles_phi);
 }
 inline void ClusterSequence::_tj_set_jetinfo( TiledJet * const jet,
-					      const int _jets_index) {
+                                              const int _jets_index) {
   _bj_set_jetinfo<>(jet, _jets_index);
   jet->tile_index = _tile_index(jet->eta, jet->phi);
   Tile * tile = &_tiles[jet->tile_index];
@@ -2953,7 +2952,7 @@ void ClusterSequence::_print_tiles(TiledJet * briefjets ) const {
   }
 }
 void ClusterSequence::_add_neighbours_to_tile_union(const int tile_index, 
-	       vector<int> & tile_union, int & n_near_tiles) const {
+               vector<int> & tile_union, int & n_near_tiles) const {
   for (Tile * const * near_tile = _tiles[tile_index].begin_tiles; 
        near_tile != _tiles[tile_index].end_tiles; near_tile++){
     tile_union[n_near_tiles] = *near_tile - & _tiles[0];
@@ -2962,7 +2961,7 @@ void ClusterSequence::_add_neighbours_to_tile_union(const int tile_index,
 }
 inline void ClusterSequence::_add_untagged_neighbours_to_tile_union(
                const int tile_index, 
-	       vector<int> & tile_union, int & n_near_tiles)  {
+               vector<int> & tile_union, int & n_near_tiles)  {
   for (Tile ** near_tile = _tiles[tile_index].begin_tiles; 
        near_tile != _tiles[tile_index].end_tiles; near_tile++){
     if (! (*near_tile)->tagged) {
@@ -2990,18 +2989,18 @@ void ClusterSequence::_tiled_N2_cluster() {
   for (tile = _tiles.begin(); tile != _tiles.end(); tile++) {
     for (jetA = tile->head; jetA != NULL; jetA = jetA->next) {
       for (jetB = tile->head; jetB != jetA; jetB = jetB->next) {
-	double dist = _bj_dist(jetA,jetB);
-	if (dist < jetA->NN_dist) {jetA->NN_dist = dist; jetA->NN = jetB;}
-	if (dist < jetB->NN_dist) {jetB->NN_dist = dist; jetB->NN = jetA;}
+        double dist = _bj_dist(jetA,jetB);
+        if (dist < jetA->NN_dist) {jetA->NN_dist = dist; jetA->NN = jetB;}
+        if (dist < jetB->NN_dist) {jetB->NN_dist = dist; jetB->NN = jetA;}
       }
     }
     for (Tile ** RTile = tile->RH_tiles; RTile != tile->end_tiles; RTile++) {
       for (jetA = tile->head; jetA != NULL; jetA = jetA->next) {
-	for (jetB = (*RTile)->head; jetB != NULL; jetB = jetB->next) {
-	  double dist = _bj_dist(jetA,jetB);
-	  if (dist < jetA->NN_dist) {jetA->NN_dist = dist; jetA->NN = jetB;}
-	  if (dist < jetB->NN_dist) {jetB->NN_dist = dist; jetB->NN = jetA;}
-	}
+        for (jetB = (*RTile)->head; jetB != NULL; jetB = jetB->next) {
+          double dist = _bj_dist(jetA,jetB);
+          if (dist < jetA->NN_dist) {jetA->NN_dist = dist; jetA->NN = jetB;}
+          if (dist < jetB->NN_dist) {jetB->NN_dist = dist; jetB->NN = jetA;}
+        }
       }
     }
   }
@@ -3037,26 +3036,24 @@ void ClusterSequence::_tiled_N2_cluster() {
     if (jetB != NULL) {
       bool sort_it = false;
       if (jetB->tile_index != jetA->tile_index) {
-	sort_it = true;
-	_add_neighbours_to_tile_union(jetB->tile_index,tile_union,n_near_tiles);
+        sort_it = true;
+        _add_neighbours_to_tile_union(jetB->tile_index,tile_union,n_near_tiles);
       }
       if (oldB.tile_index != jetA->tile_index && 
-	  oldB.tile_index != jetB->tile_index) {
-	sort_it = true;
-	_add_neighbours_to_tile_union(oldB.tile_index,tile_union,n_near_tiles);
+          oldB.tile_index != jetB->tile_index) {
+        sort_it = true;
+        _add_neighbours_to_tile_union(oldB.tile_index,tile_union,n_near_tiles);
       }
       if (sort_it) {
-	// sort the tiles before then compressing the list
-	sort(tile_union.begin(), tile_union.begin()+n_near_tiles);
-	// and now condense the list
-	int nnn = 1;
-	for (int i = 1; i < n_near_tiles; i++) {
-	  if (tile_union[i] != tile_union[nnn-1]) {
-	    tile_union[nnn] = tile_union[i]; 
-	    nnn++;
-	  }
-	}
-	n_near_tiles = nnn;
+        sort(tile_union.begin(), tile_union.begin()+n_near_tiles);
+        int nnn = 1;
+        for (int i = 1; i < n_near_tiles; i++) {
+          if (tile_union[i] != tile_union[nnn-1]) {
+            tile_union[nnn] = tile_union[i]; 
+            nnn++;
+          }
+        }
+        n_near_tiles = nnn;
       }
     }
     tail--; n--;
@@ -3065,58 +3062,53 @@ void ClusterSequence::_tiled_N2_cluster() {
       *jetA = *tail;
       diJ[jetA - head] = diJ[tail-head];
       if (jetA->previous == NULL) {
-	_tiles[jetA->tile_index].head = jetA;
+        _tiles[jetA->tile_index].head = jetA;
       } else {
-	jetA->previous->next = jetA;
+        jetA->previous->next = jetA;
       }
       if (jetA->next != NULL) {jetA->next->previous = jetA;}
     }
     for (int itile = 0; itile < n_near_tiles; itile++) {
       Tile * tile_ptr = &_tiles[tile_union[itile]];
       for (TiledJet * jetI = tile_ptr->head; jetI != NULL; jetI = jetI->next) {
-	// see if jetI had jetA or jetB as a NN -- if so recalculate the NN
-	if (jetI->NN == jetA || (jetI->NN == jetB && jetB != NULL)) {
-	  jetI->NN_dist = _R2;
-	  jetI->NN      = NULL;
-	  // now go over tiles that are neighbours of I (include own tile)
-	  for (Tile ** near_tile  = tile_ptr->begin_tiles; 
-	               near_tile != tile_ptr->end_tiles; near_tile++) {
-	    // and then over the contents of that tile
-	    for (TiledJet * jetJ  = (*near_tile)->head; 
+        if (jetI->NN == jetA || (jetI->NN == jetB && jetB != NULL)) {
+          jetI->NN_dist = _R2;
+          jetI->NN      = NULL;
+          for (Tile ** near_tile  = tile_ptr->begin_tiles; 
+                       near_tile != tile_ptr->end_tiles; near_tile++) {
+            for (TiledJet * jetJ  = (*near_tile)->head; 
                             jetJ != NULL; jetJ = jetJ->next) {
-	      double dist = _bj_dist(jetI,jetJ);
-	      if (dist < jetI->NN_dist && jetJ != jetI) {
-		jetI->NN_dist = dist; jetI->NN = jetJ;
-	      }
-	    }
-	  }
-	  diJ[jetI-head] = _bj_diJ(jetI); // update diJ 
-	}
-	// check whether new jetB is closer than jetI's current NN and
-	// if need to update things
-	if (jetB != NULL) {
-	  double dist = _bj_dist(jetI,jetB);
-	  if (dist < jetI->NN_dist) {
-	    if (jetI != jetB) {
-	      jetI->NN_dist = dist;
-	      jetI->NN = jetB;
-	      diJ[jetI-head] = _bj_diJ(jetI); // update diJ...
-	    }
-	  }
-	  if (dist < jetB->NN_dist) {
-	    if (jetI != jetB) {
-	      jetB->NN_dist = dist;
-	      jetB->NN      = jetI;}
-	  }
-	}
+              double dist = _bj_dist(jetI,jetJ);
+              if (dist < jetI->NN_dist && jetJ != jetI) {
+                jetI->NN_dist = dist; jetI->NN = jetJ;
+              }
+            }
+          }
+          diJ[jetI-head] = _bj_diJ(jetI); // update diJ 
+        }
+        if (jetB != NULL) {
+          double dist = _bj_dist(jetI,jetB);
+          if (dist < jetI->NN_dist) {
+            if (jetI != jetB) {
+              jetI->NN_dist = dist;
+              jetI->NN = jetB;
+              diJ[jetI-head] = _bj_diJ(jetI); // update diJ...
+            }
+          }
+          if (dist < jetB->NN_dist) {
+            if (jetI != jetB) {
+              jetB->NN_dist = dist;
+              jetB->NN      = jetI;}
+          }
+        }
       }
     }
     if (jetB != NULL) {diJ[jetB-head] = _bj_diJ(jetB);}
     for (Tile ** near_tile = _tiles[tail->tile_index].begin_tiles; 
-	         near_tile!= _tiles[tail->tile_index].end_tiles; near_tile++){
+                 near_tile!= _tiles[tail->tile_index].end_tiles; near_tile++){
       for (TiledJet * jetJ = (*near_tile)->head; 
-	             jetJ != NULL; jetJ = jetJ->next) {
-	if (jetJ->NN == tail) {jetJ->NN = jetA;}
+                     jetJ != NULL; jetJ = jetJ->next) {
+        if (jetJ->NN == tail) {jetJ->NN = jetA;}
       }
     }
     if (jetB != NULL) {diJ[jetB-head] = _bj_diJ(jetB);}
@@ -3141,18 +3133,18 @@ void ClusterSequence::_faster_tiled_N2_cluster() {
   for (tile = _tiles.begin(); tile != _tiles.end(); tile++) {
     for (jetA = tile->head; jetA != NULL; jetA = jetA->next) {
       for (jetB = tile->head; jetB != jetA; jetB = jetB->next) {
-	double dist = _bj_dist(jetA,jetB);
-	if (dist < jetA->NN_dist) {jetA->NN_dist = dist; jetA->NN = jetB;}
-	if (dist < jetB->NN_dist) {jetB->NN_dist = dist; jetB->NN = jetA;}
+        double dist = _bj_dist(jetA,jetB);
+        if (dist < jetA->NN_dist) {jetA->NN_dist = dist; jetA->NN = jetB;}
+        if (dist < jetB->NN_dist) {jetB->NN_dist = dist; jetB->NN = jetA;}
       }
     }
     for (Tile ** RTile = tile->RH_tiles; RTile != tile->end_tiles; RTile++) {
       for (jetA = tile->head; jetA != NULL; jetA = jetA->next) {
-	for (jetB = (*RTile)->head; jetB != NULL; jetB = jetB->next) {
-	  double dist = _bj_dist(jetA,jetB);
-	  if (dist < jetA->NN_dist) {jetA->NN_dist = dist; jetA->NN = jetB;}
-	  if (dist < jetB->NN_dist) {jetB->NN_dist = dist; jetB->NN = jetA;}
-	}
+        for (jetB = (*RTile)->head; jetB != NULL; jetB = jetB->next) {
+          double dist = _bj_dist(jetA,jetB);
+          if (dist < jetA->NN_dist) {jetA->NN_dist = dist; jetA->NN = jetB;}
+          if (dist < jetB->NN_dist) {jetB->NN_dist = dist; jetB->NN = jetA;}
+        }
       }
     }
   }
@@ -3164,7 +3156,7 @@ void ClusterSequence::_faster_tiled_N2_cluster() {
   jetA = head;
   for (int i = 0; i < n; i++) {
     diJ[i].diJ = _bj_diJ(jetA); // kt distance * R^2
-    diJ[i].jet = jetA;  // our compact diJ table will not be in	     
+    diJ[i].jet = jetA;  // our compact diJ table will not be in             
     jetA->diJ_posn = i; // one-to-one corresp. with non-compact jets,
     jetA++; // have jetA follow i 
   }
@@ -3193,16 +3185,16 @@ void ClusterSequence::_faster_tiled_N2_cluster() {
     }
     int n_near_tiles = 0;
     _add_untagged_neighbours_to_tile_union(jetA->tile_index, 
-					   tile_union, n_near_tiles);
+                                           tile_union, n_near_tiles);
     if (jetB != NULL) {
       if (jetB->tile_index != jetA->tile_index) {
-	_add_untagged_neighbours_to_tile_union(jetB->tile_index,
-					       tile_union,n_near_tiles);
+        _add_untagged_neighbours_to_tile_union(jetB->tile_index,
+                                               tile_union,n_near_tiles);
       }
       if (oldB.tile_index != jetA->tile_index && 
-	  oldB.tile_index != jetB->tile_index) {
-	_add_untagged_neighbours_to_tile_union(oldB.tile_index,
-					       tile_union,n_near_tiles);
+          oldB.tile_index != jetB->tile_index) {
+        _add_untagged_neighbours_to_tile_union(oldB.tile_index,
+                                               tile_union,n_near_tiles);
       }
     }
     n--;
@@ -3212,42 +3204,36 @@ void ClusterSequence::_faster_tiled_N2_cluster() {
       Tile * tile_ptr = &_tiles[tile_union[itile]];
       tile_ptr->tagged = false; // reset tag, since we're done with unions
       for (TiledJet * jetI = tile_ptr->head; jetI != NULL; jetI = jetI->next) {
-	// see if jetI had jetA or jetB as a NN -- if so recalculate the NN
-	if (jetI->NN == jetA || (jetI->NN == jetB && jetB != NULL)) {
-	  jetI->NN_dist = _R2;
-	  jetI->NN      = NULL;
-	  // now go over tiles that are neighbours of I (include own tile)
-	  for (Tile ** near_tile  = tile_ptr->begin_tiles; 
-	               near_tile != tile_ptr->end_tiles; near_tile++) {
-	    // and then over the contents of that tile
-	    for (TiledJet * jetJ  = (*near_tile)->head; 
+        if (jetI->NN == jetA || (jetI->NN == jetB && jetB != NULL)) {
+          jetI->NN_dist = _R2;
+          jetI->NN      = NULL;
+          for (Tile ** near_tile  = tile_ptr->begin_tiles; 
+                       near_tile != tile_ptr->end_tiles; near_tile++) {
+            for (TiledJet * jetJ  = (*near_tile)->head; 
                             jetJ != NULL; jetJ = jetJ->next) {
-	      double dist = _bj_dist(jetI,jetJ);
-	      if (dist < jetI->NN_dist && jetJ != jetI) {
-		jetI->NN_dist = dist; jetI->NN = jetJ;
-	      }
-	    }
-	  }
-	  diJ[jetI->diJ_posn].diJ = _bj_diJ(jetI); // update diJ kt-dist
-	}
-	// check whether new jetB is closer than jetI's current NN and
-	// if jetI is closer than jetB's current (evolving) nearest
-	// neighbour. Where relevant update things
-	if (jetB != NULL) {
-	  double dist = _bj_dist(jetI,jetB);
-	  if (dist < jetI->NN_dist) {
-	    if (jetI != jetB) {
-	      jetI->NN_dist = dist;
-	      jetI->NN = jetB;
-	      diJ[jetI->diJ_posn].diJ = _bj_diJ(jetI); // update diJ...
-	    }
-	  }
-	  if (dist < jetB->NN_dist) {
-	    if (jetI != jetB) {
-	      jetB->NN_dist = dist;
-	      jetB->NN      = jetI;}
-	  }
-	}
+              double dist = _bj_dist(jetI,jetJ);
+              if (dist < jetI->NN_dist && jetJ != jetI) {
+                jetI->NN_dist = dist; jetI->NN = jetJ;
+              }
+            }
+          }
+          diJ[jetI->diJ_posn].diJ = _bj_diJ(jetI); // update diJ kt-dist
+        }
+        if (jetB != NULL) {
+          double dist = _bj_dist(jetI,jetB);
+          if (dist < jetI->NN_dist) {
+            if (jetI != jetB) {
+              jetI->NN_dist = dist;
+              jetI->NN = jetB;
+              diJ[jetI->diJ_posn].diJ = _bj_diJ(jetI); // update diJ...
+            }
+          }
+          if (dist < jetB->NN_dist) {
+            if (jetI != jetB) {
+              jetB->NN_dist = dist;
+              jetB->NN      = jetI;}
+          }
+        }
       }
     }
     if (jetB != NULL) {diJ[jetB->diJ_posn].diJ = _bj_diJ(jetB);}
@@ -3272,18 +3258,18 @@ void ClusterSequence::_minheap_faster_tiled_N2_cluster() {
   for (tile = _tiles.begin(); tile != _tiles.end(); tile++) {
     for (jetA = tile->head; jetA != NULL; jetA = jetA->next) {
       for (jetB = tile->head; jetB != jetA; jetB = jetB->next) {
-	double dist = _bj_dist(jetA,jetB);
-	if (dist < jetA->NN_dist) {jetA->NN_dist = dist; jetA->NN = jetB;}
-	if (dist < jetB->NN_dist) {jetB->NN_dist = dist; jetB->NN = jetA;}
+        double dist = _bj_dist(jetA,jetB);
+        if (dist < jetA->NN_dist) {jetA->NN_dist = dist; jetA->NN = jetB;}
+        if (dist < jetB->NN_dist) {jetB->NN_dist = dist; jetB->NN = jetA;}
       }
     }
     for (Tile ** RTile = tile->RH_tiles; RTile != tile->end_tiles; RTile++) {
       for (jetA = tile->head; jetA != NULL; jetA = jetA->next) {
-	for (jetB = (*RTile)->head; jetB != NULL; jetB = jetB->next) {
-	  double dist = _bj_dist(jetA,jetB);
-	  if (dist < jetA->NN_dist) {jetA->NN_dist = dist; jetA->NN = jetB;}
-	  if (dist < jetB->NN_dist) {jetB->NN_dist = dist; jetB->NN = jetA;}
-	}
+        for (jetB = (*RTile)->head; jetB != NULL; jetB = jetB->next) {
+          double dist = _bj_dist(jetA,jetB);
+          if (dist < jetA->NN_dist) {jetA->NN_dist = dist; jetA->NN = jetB;}
+          if (dist < jetB->NN_dist) {jetB->NN_dist = dist; jetB->NN = jetA;}
+        }
       }
     }
   }
@@ -3314,23 +3300,16 @@ void ClusterSequence::_minheap_faster_tiled_N2_cluster() {
     minheap.remove(jetA-head);
     int n_near_tiles = 0;
     _add_untagged_neighbours_to_tile_union(jetA->tile_index, 
-					   tile_union, n_near_tiles);
+                                           tile_union, n_near_tiles);
     if (jetB != NULL) {
       if (jetB->tile_index != jetA->tile_index) {
-	_add_untagged_neighbours_to_tile_union(jetB->tile_index,
-					       tile_union,n_near_tiles);
+        _add_untagged_neighbours_to_tile_union(jetB->tile_index,
+                                               tile_union,n_near_tiles);
       }
       if (oldB.tile_index != jetA->tile_index && 
-	  oldB.tile_index != jetB->tile_index) {
-	// GS: the line below generates a warning that oldB.tile_index
-	// may be used uninitialised. However, to reach this point, we
-	// ned jetB != NULL (see test a few lines above) and is jetB
-	// !=NULL, one would have gone through "oldB = *jetB before
-	// (see piece of code ~20 line above), so the index is
-	// initialised. We do not do anything to avoid the warning to
-	// avoid any potential speed impact.
-	_add_untagged_neighbours_to_tile_union(oldB.tile_index,
-					       tile_union,n_near_tiles);
+          oldB.tile_index != jetB->tile_index) {
+        _add_untagged_neighbours_to_tile_union(oldB.tile_index,
+                                               tile_union,n_near_tiles);
       }
       jetB->label_minheap_update_needed();
       jets_for_minheap.push_back(jetB);
@@ -3339,48 +3318,40 @@ void ClusterSequence::_minheap_faster_tiled_N2_cluster() {
       Tile * tile_ptr = &_tiles[tile_union[itile]];
       tile_ptr->tagged = false; // reset tag, since we're done with unions
       for (TiledJet * jetI = tile_ptr->head; jetI != NULL; jetI = jetI->next) {
-	// see if jetI had jetA or jetB as a NN -- if so recalculate the NN
-	if (jetI->NN == jetA || (jetI->NN == jetB && jetB != NULL)) {
-	  jetI->NN_dist = _R2;
-	  jetI->NN      = NULL;
-	  // label jetI as needing heap action...
-	  if (!jetI->minheap_update_needed()) {
-	    jetI->label_minheap_update_needed();
-	    jets_for_minheap.push_back(jetI);}
-	  // now go over tiles that are neighbours of I (include own tile)
-	  for (Tile ** near_tile  = tile_ptr->begin_tiles; 
-	               near_tile != tile_ptr->end_tiles; near_tile++) {
-	    // and then over the contents of that tile
-	    for (TiledJet * jetJ  = (*near_tile)->head; 
+        if (jetI->NN == jetA || (jetI->NN == jetB && jetB != NULL)) {
+          jetI->NN_dist = _R2;
+          jetI->NN      = NULL;
+          if (!jetI->minheap_update_needed()) {
+            jetI->label_minheap_update_needed();
+            jets_for_minheap.push_back(jetI);}
+          for (Tile ** near_tile  = tile_ptr->begin_tiles; 
+                       near_tile != tile_ptr->end_tiles; near_tile++) {
+            for (TiledJet * jetJ  = (*near_tile)->head; 
                             jetJ != NULL; jetJ = jetJ->next) {
-	      double dist = _bj_dist(jetI,jetJ);
-	      if (dist < jetI->NN_dist && jetJ != jetI) {
-		jetI->NN_dist = dist; jetI->NN = jetJ;
-	      }
-	    }
-	  }
-	}
-	// check whether new jetB is closer than jetI's current NN and
-	// if jetI is closer than jetB's current (evolving) nearest
-	// neighbour. Where relevant update things
-	if (jetB != NULL) {
-	  double dist = _bj_dist(jetI,jetB);
-	  if (dist < jetI->NN_dist) {
-	    if (jetI != jetB) {
-	      jetI->NN_dist = dist;
-	      jetI->NN = jetB;
-	      // label jetI as needing heap action...
-	      if (!jetI->minheap_update_needed()) {
-		jetI->label_minheap_update_needed();
-		jets_for_minheap.push_back(jetI);}
-	    }
-	  }
-	  if (dist < jetB->NN_dist) {
-	    if (jetI != jetB) {
-	      jetB->NN_dist = dist;
-	      jetB->NN      = jetI;}
-	  }
-	}
+              double dist = _bj_dist(jetI,jetJ);
+              if (dist < jetI->NN_dist && jetJ != jetI) {
+                jetI->NN_dist = dist; jetI->NN = jetJ;
+              }
+            }
+          }
+        }
+        if (jetB != NULL) {
+          double dist = _bj_dist(jetI,jetB);
+          if (dist < jetI->NN_dist) {
+            if (jetI != jetB) {
+              jetI->NN_dist = dist;
+              jetI->NN = jetB;
+              if (!jetI->minheap_update_needed()) {
+                jetI->label_minheap_update_needed();
+                jets_for_minheap.push_back(jetI);}
+            }
+          }
+          if (dist < jetB->NN_dist) {
+            if (jetI != jetB) {
+              jetB->NN_dist = dist;
+              jetB->NN      = jetI;}
+          }
+        }
       }
     }
     while (jets_for_minheap.size() > 0) {
@@ -6322,6 +6293,17 @@ void TilingExtent::_determine_rapidity_extent(const vector<PseudoJet> & particle
     if (ibin < 0) ibin = 0;
     if (ibin >= nbins) ibin = nbins - 1;
     counts[ibin]++;
+  }
+  if (_minrap > _maxrap) {
+    _minrap = -2.5;
+    _maxrap =  2.5;
+    for (unsigned i = 0; i < particles.size(); i++) {
+      double rap = particles[i].pz() > 0 ? _maxrap : _minrap;
+      ibin = int(rap+nrap); 
+      if (ibin < 0) ibin = 0;
+      if (ibin >= nbins) ibin = nbins - 1;
+      counts[ibin]++;
+    }
   }
   double max_in_bin = 0;
   for (ibin = 0; ibin < nbins; ibin++) {

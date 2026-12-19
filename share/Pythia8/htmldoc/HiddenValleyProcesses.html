@@ -12,7 +12,8 @@
   <li><a href="#section1">Production processes</a></li>
   <li><a href="#section2">Timelike showers</a></li>
   <li><a href="#section3">Hadronization</a></li>
-  <li><a href="#section4">Event information</a></li>
+  <li><a href="#section4">Fragmentation variations</a></li>
+  <li><a href="#section5">Event information</a></li>
 </ol>
 
  
@@ -1092,6 +1093,56 @@ Local rescaled parameters are also defined from the constants
 <code>StringFragmentation::CLOSEDM2MAX</code>. 
  
 <a name="section4"></a> 
+<h3>Fragmentation variations</h3> 
+ 
+The <a href="HadronizationVariations.html" target="page">hadronization variations</a> 
+of the fragmentation kinematics can also be applied to HV 
+fragmentation. The HV weights are stored separately from the standard 
+ones, in <code>weightsFragmentationHV</code> of the weight container, 
+but are listed together with all other weights. In the 
+<code>Info::weight(i)</code> and <code>Info::getGroupWeight(iG)</code> 
+access methods they follow the standard fragmentation weights. The flags 
+<code>VariationFrag:z</code> and <code>VariationFrag:pT</code> for 
+post-hoc reweighting, and the parameter 
+<code>VariationFrag:zHead</code>, apply also to HV fragmentation. 
+Post-hoc HV weights can be calculated with 
+<code>Pythia8Plugins/KinematicVariations.h</code>, constructed from 
+the <code>Settings</code> and <code>ParticleData</code> of the 
+generating <code>Pythia</code> object, cf. <code>main265</code>. 
+ 
+<a name="anchor54"></a>
+<p/><code>wvec&nbsp; </code><strong> HiddenValley:VariationFrag &nbsp;</strong> 
+ (<code>default = <strong>{}</strong></code>)<br/>
+Vector of uncertainty-variation strings defining groups of parameter 
+variations for HV string fragmentation, with the same format as 
+<code>VariationFrag:list</code>. Group names should be distinct from 
+those of <code>VariationFrag:list</code>. 
+   
+ 
+<p/> 
+The following keywords are recognised, where the nominal values are 
+those used in the HV fragmentation, i.e. after any rescaling 
+according to <code>HiddenValley:setabsigma</code>. 
+<ul> 
+<li><code>hvfrag:aLund</code> : value for the <i>a</i> parameter 
+of the HV Lund symmetric fragmentation function.</li> 
+<li><code>hvfrag:bLund</code> : value for the <i>b</i> parameter 
+of the HV Lund symmetric fragmentation function.</li> 
+<li><code>hvfrag:rFact1</code>, ..., <code>hvfrag:rFact8</code> : 
+value for the Bowler parameter of HV-quark flavour 1 to 8, i.e. the 
+components of <code>HiddenValley:rFact</code>.</li> 
+<li><code>hvfrag:ptSigma</code> : value for the width sigma of the HV 
+transverse momenta.</li> 
+</ul> 
+For example: 
+<pre> 
+    HiddenValley:VariationFrag = { 
+        hvKinVars hvfrag:ptsigma=0.3 hvfrag:alund=0.6, 
+        hvBowler hvfrag:rfact1=0.5 
+    } 
+</pre> 
+ 
+<a name="section5"></a> 
 <h3>Event information</h3> 
  
 For the <b>SU(N)</b> QCD-like scenarios, also the related HV colours 

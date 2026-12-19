@@ -102,15 +102,15 @@ public:
   // Initialize data members.
   bool init() override;
 
-  // Fragmentation function: top-level to determine parameters.
-  double zFrag( int idOld, int idNew = 0, double mT2 = 1.) override;
-
   // Parameters for stopping in the middle; for now hardcoded.
   virtual double stopMass()    override {return stopM;}
   virtual double stopNewFlav() override {return stopNF;}
   virtual double stopSmear()   override {return stopS;}
 
 private:
+
+  // Shape parameters of the fragmentation function, including Bowler.
+  void initShape(double mT2) override;
 
   // Initialization data, from preinit, Settings and ParticleData.
   int    setabsigma;

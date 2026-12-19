@@ -69,8 +69,8 @@ int main() {
   // Pointers to external LHAPDF6 and internal LHAGrid1 PDF packages,
   // for the same  NNPDF3.1 QCD+QED NNLOPDF set, the central member.
   PDFPtr extPDF = make_plugin&lt;PDF&gt;(&quot;libpythia8lhapdf6.so&quot;, &quot;LHAPDF6&quot;);
-  extPDF-&gt;init(2212, &quot;NNPDF31_nnlo_as_0118_luxqed&quot;, 0, &amp;logger);
   if (!extPDF) return 1;
+  extPDF-&gt;init(2212, &quot;NNPDF31_nnlo_as_0118_luxqed&quot;, 0, &amp;logger);
   PDFPtr intPDF = make_shared&lt;LHAGrid1&gt;
     ( 2212, &quot;20&quot;, &quot;../share/Pythia8/pdfdata/&quot;, &amp;logger);
 

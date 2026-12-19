@@ -786,7 +786,7 @@ void bind_Pythia8_HardDiffraction(std::function< pybind11::module &(std::string 
 		cl.def_readwrite("m3Threshold", &Pythia8::PhaseSpace::m3Threshold);
 		cl.def_readwrite("m4Threshold", &Pythia8::PhaseSpace::m4Threshold);
 		cl.def_readwrite("mTopMin", &Pythia8::PhaseSpace::mTopMin);
-		cl.def("init", (void (Pythia8::PhaseSpace::*)(bool, class std::shared_ptr<class Pythia8::SigmaProcess>)) &Pythia8::PhaseSpace::init, "C++: Pythia8::PhaseSpace::init(bool, class std::shared_ptr<class Pythia8::SigmaProcess>) --> void", pybind11::arg("isFirst"), pybind11::arg("sigmaProcessPtrIn"));
+		cl.def("init", (bool (Pythia8::PhaseSpace::*)(bool, class std::shared_ptr<class Pythia8::SigmaProcess>)) &Pythia8::PhaseSpace::init, "C++: Pythia8::PhaseSpace::init(bool, class std::shared_ptr<class Pythia8::SigmaProcess>) --> bool", pybind11::arg("isFirst"), pybind11::arg("sigmaProcessPtrIn"));
 		cl.def("updateBeamIDs", (void (Pythia8::PhaseSpace::*)()) &Pythia8::PhaseSpace::updateBeamIDs, "C++: Pythia8::PhaseSpace::updateBeamIDs() --> void");
 		cl.def("newECM", (void (Pythia8::PhaseSpace::*)(double)) &Pythia8::PhaseSpace::newECM, "C++: Pythia8::PhaseSpace::newECM(double) --> void", pybind11::arg("eCMin"));
 		cl.def("setLHAPtr", (void (Pythia8::PhaseSpace::*)(class std::shared_ptr<class Pythia8::LHAup>)) &Pythia8::PhaseSpace::setLHAPtr, "C++: Pythia8::PhaseSpace::setLHAPtr(class std::shared_ptr<class Pythia8::LHAup>) --> void", pybind11::arg("lhaUpPtrIn"));

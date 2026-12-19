@@ -23,6 +23,7 @@ class Merging;
 class WeightContainer;
 class StringFlav;
 class StringZ;
+class StringPT;
 
 //==========================================================================
 
@@ -361,6 +362,15 @@ public:
   friend class StringZ;
   friend class StringPT;
 
+  // Constructor, optionally for Hidden-Valley fragmentation, where the
+  // z-parameters are {aLund, bLund, rFact[0], ..., rFact[7]}.
+  WeightsFragmentation(bool isHVIn = false) : isHV(isHVIn) {
+    if (!isHV) return;
+    keyOrder = {{{"hvfrag:alund", ""}, {"hvfrag:blund", ""}}, {},
+                {{"hvfrag:ptsigma", ""}}};
+    for (int i = 1; i <= 8; ++i)
+      keyOrder[Z].push_back({"hvfrag:rfact" + to_string(i), ""});}
+
   // Destructor.
   ~WeightsFragmentation();
 
@@ -369,6 +379,9 @@ public:
 
   // Initialize the weights.
   void init() override;
+
+  // Initialize the Hidden-Valley weights, given the HV z and pT selectors.
+  void initHV(StringZ* zSelIn, StringPT* pTSelIn);
 
   // Clear the weights.
   void clear() override {
@@ -403,7 +416,11 @@ public:
 
   // Calculate kinematic weights.
   double zWeight(double aLund, double bLund, double rFactC, double rFactB,
-    int idOld, int idNew, double mT2, double z, double fPrel);
+    int idOld, int idNew, double mT2, double z, double fPrel) {
+    return zWeight({aLund, bLund, rFactC, rFactB}, idOld, idNew, mT2, z,
+      fPrel);}
+  double zWeight(const vector<double>& parms, int idOld, int idNew,
+    double mT2, double z, double fPrel);
   double pTWeight(double sigma, double pT2);
 
   // Vectors for weight group handling.
@@ -429,8 +446,11 @@ public:
 
 private:
 
+  // Flag for Hidden-Valley fragmentation weights.
+  bool isHV;
+
   // Ordering of the fragmentation weight keys.
-  const vector<vector< pair<string, string> > > keyOrder{
+  vector<vector< pair<string, string> > > keyOrder{
     {{"frag:alund", "StringZ:aLund"}, {"frag:blund", "StringZ:bLund"},
      {"frag:rfactc", "StringZ:rFactC"}, {"frag:rfactb", "StringZ:rFactB"}},
     {{"frag:xi", "StringFlav:ProbQQtoQ"}, {"frag:rho", "StringFlav:ProbStoUD"},
@@ -494,8 +514,9 @@ public:
   // Merging weights.
   WeightsMerging       weightsMerging{};
 
-  // Fragmentation weights.
+  // Fragmentation weights, standard and Hidden Valley.
   WeightsFragmentation weightsFragmentation{};
+  WeightsFragmentation weightsFragmentationHV{true};
 
   // Userhooks weights.
   WeightsBase          weightsUserHooks{};

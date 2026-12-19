@@ -694,7 +694,7 @@ public:
   // Do a veto on a hadron just before it is added to the final state.
   virtual bool doVetoFragmentation(Particle p, const StringEnd* nowEnd) {
     for ( int i = 0, N = hooks.size(); i < N; ++i )
-      if ( hooks[i]->canChangeFragPar()
+      if ( hooks[i]->canVetoFragmentation()
         && hooks[i]->doVetoFragmentation(p, nowEnd) ) return true;
     return false;
   }
@@ -702,7 +702,7 @@ public:
   virtual bool doVetoFragmentation(Particle p1, Particle p2,
     const StringEnd* e1, const StringEnd* e2) {
     for ( int i = 0, N = hooks.size(); i < N; ++i )
-      if ( hooks[i]->canChangeFragPar()
+      if ( hooks[i]->canVetoFragmentation()
         && hooks[i]->doVetoFragmentation(p1, p2, e1, e2) ) return true;
     return false;
   }
@@ -710,7 +710,7 @@ public:
   virtual bool doVetoFinalTwo(Particle p1, Particle p2,
     const StringEnd* e1, const StringEnd* e2) {
     for ( int i = 0, N = hooks.size(); i < N; ++i )
-      if ( hooks[i]->canChangeFragPar()
+      if ( hooks[i]->canVetoFragmentation()
         && hooks[i]->doVetoFinalTwo(p1, p2, e1, e2) ) return true;
     return false;
   }

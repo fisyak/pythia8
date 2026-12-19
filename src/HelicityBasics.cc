@@ -351,7 +351,7 @@ void HelicityParticle::normalize(vector< vector<complex> >& matrix) {
   for (unsigned int i = 0; i < matrix.size(); i++) {
     for (unsigned int j = 0; j < matrix.size(); j++) {
       if (trace != complex(0,0)) matrix[i][j] /= trace;
-      else matrix[i][j] = 1 / static_cast<double>(matrix.size());
+      else matrix[i][j] = i == j ? 1 / static_cast<double>(matrix.size()) : 0;
     }
   }
 
@@ -386,7 +386,7 @@ void HelicityParticle::pol(double hIn) {
   else h = 9;
   if (h < spinStates()) rho[h][h] = 1;
   else for (int i = 0; i < spinStates(); i++) rho[i][i] = 1.0 / spinStates();
-  polSave = h;
+  polSave = h == 9 ? 9 : hIn;
 
 }
 

@@ -76,6 +76,10 @@ const double PhaseSpace::SHATMINZ       = 1.;
 // Regularization for small pT2min in z = cos(theta) selection.
 const double PhaseSpace::PT2RATMINZ     = 0.0001;
 
+// Minimal mass of ttbar pair, absolute and relative to t masses.
+const double PhaseSpace::MHATMINTTBAR   = 200.;
+const double PhaseSpace::MHATEXTRATTBAR = 4.;
+
 // These numbers are hardwired empirical parameters,
 // intended to speed up the M-generator.
 const double PhaseSpace::WTCORRECTION[11] = { 1., 1., 1.,
@@ -85,7 +89,7 @@ const double PhaseSpace::WTCORRECTION[11] = { 1., 1., 1.,
 
 // Perform simple initialization and store pointers.
 
-void PhaseSpace::init(bool isFirst, SigmaProcessPtr sigmaProcessPtrIn) {
+bool PhaseSpace::init(bool isFirst, SigmaProcessPtr sigmaProcessPtrIn) {
 
   // Store input pointers for future use.
   sigmaProcessPtr = sigmaProcessPtrIn;
@@ -206,12 +210,19 @@ void PhaseSpace::init(bool isFirst, SigmaProcessPtr sigmaProcessPtrIn) {
   int codeTmp         = sigmaProcessPtr->code();
   doTopPair           = (codeTmp == 601 || codeTmp == 602 || codeTmp == 604);
   topThresholdModel   = (doTopPair) ? mode("TopThreshold:model") : 0;
+  if (topThresholdModel == 4
+    && (!beamAPtr->isHadron() || !beamBPtr->isHadron())) {
+    loggerPtr->ERROR_MSG("TopThreshold:model = 4 requires two hadron beams");
+    return false;
+  }
   topThresholdRegion  = (topThresholdModel > 1)
     ? parm("TopThreshold:thrRegion") : 0.;
   topThresholdShrink  = (topThresholdModel != 3) ? 1. : max( 0.,
     1. - parm("TopThreshold:tWidthGreen") / particleDataPtr->mWidth(6) );
   topThresholdMassSel = mode("TopThreshold:massSel");
   mTopMin             = particleDataPtr->mMin(6);
+  if (doTopPair) mHatGlobalMin = max( max(mHatGlobalMin, MHATMINTTBAR),
+    2. * mTopMin + MHATEXTRATTBAR);
 
   // Default event-specific kinematics properties.
   x1H             = 1.;
@@ -241,6 +252,7 @@ void PhaseSpace::init(bool isFirst, SigmaProcessPtr sigmaProcessPtrIn) {
   newSigmaMx      = false;
   biasWt          = 1.;
 
+  return true;
 }
 
 //--------------------------------------------------------------------------
@@ -1325,6 +1337,11 @@ void PhaseSpace::selectTau(int iTau, double tauVal, bool is2) {
   else if (iTau == 5) tau = tauResB + widResB
     * tan( aLowB + (aUppB - aLowB) * tauVal);
 
+  // Special top threshold energy setup for generic case.
+  sH = tau * s;
+  mHat = sqrt(sH);
+  if (doTopPair) selectTopThreshold();
+
   // Phase space weight in tau.
   intTau0 = log( tauMax / tauMin);
   intTau1 = (tauMax - tauMin) / (tauMax * tauMin);
@@ -1345,13 +1362,6 @@ void PhaseSpace::selectTau(int iTau, double tauVal, bool is2) {
     invWtTau += (tauCoef[nTau - 1] / intTau6)
       * tau / max( LEPTONTAUMIN, 1. - tau);
   wtTau = 1. / invWtTau;
-
-  // Calculate sHat.
-  sH = tau * s;
-  mHat = sqrt(sH);
-
-  // Special top threshold energy setup for generic case.
-  if (doTopPair) selectTopThreshold();
 
   // Calculate absolute momentum of outgoing partons.
   if (is2) {
@@ -1773,6 +1783,15 @@ void PhaseSpace::solveSys( int n, int bin[8], double vec[8],
 // Save properties for event reweighting and recalculate top masses.
 
 void PhaseSpace::selectTopThreshold() {
+
+  // Redefinition of top peak to delta function in top model 4.
+  if (topThresholdModel == 4 && mHat < m3 + m4) {
+    double eThrIn  = mHat - m3 - m4;
+    double eThrOut = sigmaProcessPtr->findTopRes(eThrIn);
+    mHat += eThrOut - eThrIn;
+    sH    = mHat * mHat;
+    tau   = sH / s;
+  }
 
   // Save already calculated quantities.
   eThreshold  = mHat - m3 - m4;
@@ -4232,6 +4251,16 @@ bool PhaseSpaceLHA::trialKin( bool, bool repeatSame ) {
   // Set x scales.
   x1H = lhaUpPtr->x1();
   x2H = lhaUpPtr->x2();
+
+  // Propagate info on xGamma values if written in LHE files.
+  if ( lhaUpPtr->hasExternalX1Gamma() ) {
+    beamAPtr->xGamma(lhaUpPtr->x1ResolvedGamma() );
+    beamAPtr->setXGammaExt(true);
+  }
+  if ( lhaUpPtr->hasExternalX2Gamma() ) {
+    beamBPtr->xGamma(lhaUpPtr->x2ResolvedGamma() );
+    beamBPtr->setXGammaExt(true);
+  }
 
   // Done.
   return true;

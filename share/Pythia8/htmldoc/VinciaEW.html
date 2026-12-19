@@ -41,12 +41,12 @@ handling of QED corrections in MPI systems.)
    
 <br/><code>option </code><strong> 1</strong> : Dipole QED showers. Partially coherent, based on 
 maximally screening dipole pairs. Spin-dependent antenna terms can be 
-switched on/off using <code>Vincia:QEDfullKernels</code>, see below. 
+switched on/off using <code>Vincia:useSpinsQED</code>, see below. 
    
 <br/><code>option </code><strong> 2</strong> : Multipole QED showers. Fully coherent but 
 computationally slower than the dipole approximation. Spin-dependent 
 antenna terms can be switched on/off using 
-<code>Vincia:QEDfullKernels</code>, see below. 
+<code>Vincia:useSpinsQED</code>, see below. 
    
 <br/><code>option </code><strong> 3</strong> : Dipole QED + Weak showers. All electroweak 
 branchings are enabled, comprising emissions, splittings, and 
@@ -198,8 +198,9 @@ splitting in the shower.
 <a name="anchor16"></a>
 <p/><code>mode&nbsp; </code><strong> Vincia:kineMapEWFinal &nbsp;</strong> 
  (<code>default = <strong>3</strong></code>; <code>minimum = 1</code>; <code>maximum = 3</code>)<br/>
-Kinematics Map for EW emissions (See <a href="#kinematics">section on 
-kinematics.</a>) 
+Kinematics map for EW emissions (see the description of 
+<code>Vincia:kineMapFFemit</code> in the section on kinematics and 
+recoils on the <a href="Vincia.html" target="page">main VINCIA page</a>). 
 <br/><code>option </code><strong> 1</strong> : The Ariadne angle.   
 <br/><code>option </code><strong> 2</strong> : Longitudinal (dipole) map.   
 <br/><code>option </code><strong> 3</strong> : The Kosower map.   
@@ -245,52 +246,99 @@ Determines the value of $Q_\mathrm{EW}$ used with
    
  
 <a name="anchor20"></a>
-<p/><code>flag&nbsp; </code><strong> Vincia:EWoverlapVeto &nbsp;</strong> 
- (<code>default = <strong>off</strong></code>)<br/>
-Settings to prevent double counting that may appear when running the 
-QCD and EW showers. For example, configurations with 2 jets and 1 
-vector boson may be reached by either an EW emission from pure QCD 
-processes or from QCD emissions from V + j processes. If set to true, 
-hard EW emissions off QCD processes and hard QCD emissions off EW 
-processes are vetoed, as determined by the kT algorithm to prevent 
-overlap in all regions of phase space. Note that the current 
-implementation of the overlap veto does not take interleaved resonance 
-decays into account. This switch should therefore only be set to 
-<code>on</code> in conjunction with <code>Vincia:interleaveResDec = 
-off</code>. 
-   
- 
-<a name="anchor21"></a>
-<p/><code>parm&nbsp; </code><strong> Vincia:EWoverlapVetoDeltaR &nbsp;</strong> 
- (<code>default = <strong>0.6</strong></code>; <code>minimum = 0.1</code>)<br/>
-The deltaR parameter used in the kT clustering for the overlap veto 
-algorithm used to avoid double counting. 
-   
- 
-<a name="anchor22"></a>
 <p/><code>flag&nbsp; </code><strong> Vincia:BWstrongOrdering &nbsp;</strong> 
  (<code>default = <strong>off</strong></code>)<br/>
 Controls the treatment of resonance production with Breit-Wigner 
-generated off-shellness larger than the current shower scale. 
-If set to "off", resonances with such offshellness are immediately decayed. 
+generated off-shellness larger than the current shower scale. If set 
+to "off", resonances with such offshellness are immediately decayed. 
 If set to 'on', the branching that produces the resonance is vetoed. 
    
  
+<h4>EW/QCD Overlap Veto</h4> 
+ 
+<p>Settings to prevent double counting that may appear when running 
+the QCD and EW showers. For example, configurations with 2 jets and 1 
+vector boson may be reached by either an EW emission from pure QCD 
+processes or from QCD emissions from V + j processes.</p> 
+ 
+<a name="anchor21"></a>
+<p/><code>flag&nbsp; </code><strong> Vincia:EWoverlapVeto &nbsp;</strong> 
+ (<code>default = <strong>off</strong></code>)<br/>
+If set to true, hard EW emissions off QCD processes and hard QCD 
+emissions off EW processes are vetoed, as determined by the kT 
+algorithm to prevent overlap in all regions of phase space.  I.e., 
+after each EW branching, the overlap veto compares the kT scale of 
+that branching to the smallest kT scale among the QCD clusterings of 
+the same post-branching state, each of which represents an alternative 
+history in which the same state was reached by a QCD branching.  Note 
+that the current implementation of the overlap veto does not take 
+interleaved resonance decays into account. This switch should 
+therefore only be set to <code>on</code> in conjunction with 
+<code>Vincia:interleaveResDec = off</code>. 
+   
+ 
+<a name="anchor22"></a>
+<p/><code>parm&nbsp; </code><strong> Vincia:EWoverlapVetoDeltaR &nbsp;</strong> 
+ (<code>default = <strong>0.6</strong></code>; <code>minimum = 0.1</code>)<br/>
+  The <i>R</i> parameter used in the <i>kT</i> clustering for the 
+  overlap veto. For a pair of final-state particles <i>i</i> and 
+  <i>j</i>, the measure is 
+  <i>min[ k<sub>T,i</sub><sup>2</sup>, k<sub>T,j</sub><sup>2</sup> ] 
+  * (&Delta;R<sub>ij</sub>)<sup>2</sup> / R<sup>2</sup></i>, 
+  with &Delta;R defined using rapidity rather than pseudorapidity, 
+  while for a clustering with an incoming parton it is 
+  <i>k<sub>T</sub><sup>2</sup></i> of the final-state particle. 
+  Here <i>k<sub>T,i</sub><sup>2</sup> = p<sub>T,i</sub><sup>2</sup> 
+  + |m<sub>i</sub><sup>2</sup> + m<sub>j</sub><sup>2</sup> - 
+  m<sub>I</sub><sup>2</sup>|</i>, with <i>p<sub>T,i</sub></i> the 
+  transverse momentum with respect to the beam axis and <i>I</i> the 
+  clustered (mother) particle. This parameter thus determines the 
+  relative weight given to final- and initial-state clusterings. 
+   
+ 
 <a name="anchor23"></a>
+<p/><code>flag&nbsp; </code><strong> Vincia:EWoverlapVetoMinQQbar &nbsp;</strong> 
+ (<code>default = <strong>on</strong></code>)<br/>
+  <br/><code>option </code><strong> on</strong> : Only QCD 
+  clusterings that leave a state with a valid tree-level Born topology 
+  are considered: if the state contains any colour-singlet particles 
+  (e.g., EW bosons or leptons, including incoming ones) that do not 
+  couple to pure glue, at least one quark-antiquark pair (with incoming 
+  quarks counted as outgoing antiquarks) must remain after the 
+  clustering. Specifically, if the state contains only a single 
+  quark-antiquark pair, gluon-splitting and quark-conversion clusterings are 
+  skipped when considering the possible QCD clustering histories. 
+  Gluon emissions and initial-state gluon 
+  splittings are never restricted, as they do not change the number of 
+  quark-antiquark pairs. Colour singlets that should be allowed to 
+  couple to pure glue (e.g., gg&rarr;H) are specified by the VINCIA-wide 
+  setting <code>Vincia:gluonCoupledSinglets</code>, see the 
+  <a href="Vincia.html" target="page">main VINCIA page</a>. Decay products of 
+  colour-singlet resonances are attributed to (the top copy of) the 
+  decaying resonance, e.g., the photons from a Higgs decay are treated as 
+  a Higgs boson. 
+     
+  <br/><code>option </code><strong> off</strong> : The overlap veto considers all QCD clusterings, 
+  with no attempt to determine if the clustered states correspond to 
+  physical matrix elements or not. 
+     
+   
+ 
+<h4> Overestimates for Electroweak Branchings</h4> 
+ 
+<a name="anchor24"></a>
 <p/><code>parm&nbsp; </code><strong> Vincia:EWheadroomF &nbsp;</strong> 
  (<code>default = <strong>1.1</strong></code>; <code>minimum = 1.</code>; <code>maximum = 2.</code>)<br/>
 Multiplicative factor to increase overestimate function for final 
 state electroweak branchings. 
    
  
-<a name="anchor24"></a>
+<a name="anchor25"></a>
 <p/><code>parm&nbsp; </code><strong> Vincia:EWheadroomI &nbsp;</strong> 
  (<code>default = <strong>3</strong></code>; <code>minimum = 1.</code>; <code>maximum = 5.</code>)<br/>
 Multiplicative factor to increase overestimate function for initial 
 state electroweak branchings. 
    
- 
-<h4> Overestimate Determination for Electroweak Branchings</h4> 
  
 <p>As there are such a very large number of electroweak branchings, 
 the technical problem of determining the overestimate function (used 

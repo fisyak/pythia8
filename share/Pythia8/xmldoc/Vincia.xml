@@ -491,6 +491,27 @@ implies, e.g., that the decay of a resonance which has <ei>m = m0 &pm;
 )</ei>.</option> 
 </modepick> 
  
+<h3>Colour Singlets Coupling to Pure Glue</h3> 
+ 
+<mvec name="Vincia:gluonCoupledSinglets" default="{25}"> 
+List of (absolute values of) particle IDs of colour-singlet particles 
+that can couple to pure glue via effective (e.g., loop-induced) 
+vertices, such as <ei>gg &rarr; H</ei> in the Higgs effective field 
+theory (HEFT). States in which all colour singlets are in this list do 
+not require a quark-antiquark pair to correspond to a valid tree-level 
+Born topology. This is used by the EW/QCD overlap veto, see 
+<code>Vincia:EWoverlapVetoMinQQbar</code> on the 
+<aloc href="VinciaEW">VINCIA QED/EW</aloc> page, and in the history 
+construction for <aloc href="VinciaMerging">VINCIA merging</aloc>. 
+The default is the SM Higgs boson. BSM colour singlets with effective 
+gluon couplings may be added, and an empty list, <code>{}</code>, means 
+that no colour singlet couples to pure glue. Note that adding a particle 
+allows all pure-glue states for it; e.g., adding the Z boson to describe 
+loop-induced <ei>gg &rarr; ZZ</ei> would also allow 
+<ei>gg &rarr; Z</ei> (+ jets), which vanishes by the Landau-Yang 
+theorem. 
+</mvec> 
+ 
 <h3>Further Shower Settings</h3> 
  
 <ul> 

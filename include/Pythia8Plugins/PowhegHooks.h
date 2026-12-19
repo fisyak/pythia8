@@ -276,7 +276,8 @@ public:
 
       // If all necessary arguments have been given, then directly calculate.
       // POWHEG ISR and FSR, need i and j.
-      if ((pTdefMode == 0 || pTdefMode == 1) && i > 0 && j > 0) {
+      if ((pTdefMode == 0 || pTdefMode == 1 || pTdefMode < 0)
+        && i > 0 && j > 0) {
         pTemt = pTpowheg(e, i, j, (pTdefMode == 0) ? false : FSR);
 
       // Pythia ISR, need i, j and r.
@@ -309,7 +310,7 @@ public:
           if (QEDvetoMode==0 && e[jNow].colType() == 0) continue;
 
           // POWHEG.
-          if (pTdefMode == 0 || pTdefMode == 1) {
+          if (pTdefMode == 0 || pTdefMode == 1 || pTdefMode < 0) {
 
             // ISR - only done once as just kinematical pT.
             if (!FSR) {

@@ -130,19 +130,20 @@ supported, as we believe that the user should be fully aware and in
 control of what the hard process in the event is. 
  
 <h4>VBF and HEFT</h4> 
+ 
 Following the idea that the user needs to specify the event topology exactly, 
-the following two switches can be used to further refine the process: 
+the following switch can be used to indicate merging for VBF type topologies: 
 <a name="anchor1"></a>
 <p/><code>flag&nbsp; </code><strong> Vincia:MergeVBF &nbsp;</strong> 
  (<code>default = <strong>off</strong></code>)<br/>
 Experimental switch to enable merging in VBF processes. 
    
-<a name="anchor2"></a>
-<p/><code>flag&nbsp; </code><strong> Vincia:MergeHEFT &nbsp;</strong> 
- (<code>default = <strong>off</strong></code>)<br/>
-Experimental switch to consider HEFT couplings in the history 
-construction. 
-   
+ 
+Whether or not to consider clustering histories involving ggH couplings 
+(and/or effective couplings of other colour-singlet particles to pure 
+glue) is determined by a single Vincia-wide list of ID codes of colour 
+singlets that should be allowed to couple to pure glue, 
+<code>Vincia:gluonCoupledSinglets</code>, see the <a href="Vincia.html" target="page">main VINCIA page</a>. 
  
 <a name="section2"></a> 
 <h3>Merging Scale</h3> 
@@ -184,14 +185,14 @@ an experimental  feature as it has yet to be validated. The
 following settings are therefore mainly intended for expert users, for 
 instance in the context of getting started on performing such validations. 
  
-<a name="anchor3"></a>
+<a name="anchor2"></a>
 <p/><code>flag&nbsp; </code><strong> Vincia:MergeInResSystems &nbsp;</strong> 
  (<code>default = <strong>off</strong></code>)<br/>
 Switch to enable merging of additional jets in resonance 
 decay systems. Currenly handles colour-singlet resonances only. 
    
  
-<a name="anchor4"></a>
+<a name="anchor3"></a>
 <p/><code>mode&nbsp; </code><strong> Vincia:MergeNJetMaxRes &nbsp;</strong> 
  (<code>default = <strong>0</strong></code>; <code>minimum = 0</code>)<br/>
 Analogue to <code>Merging:nJetMax</code>, to communicate the maximum 
@@ -200,7 +201,7 @@ decay system by the matrix-element generator. Only used if
 <code>Vincia:MergeInResSystems = on</code>. 
    
  
-<a name="anchor5"></a>
+<a name="anchor4"></a>
 <p/><code>mode&nbsp; </code><strong> Vincia:MergeNResSys &nbsp;</strong> 
  (<code>default = <strong>0</strong></code>; <code>minimum = 0</code>)<br/>
 The number of resonance systems allowed to produce jets if 
@@ -215,7 +216,7 @@ event file by the matrix element generator. We do note that the sector
 merging heavily relies on this information and that attaching 
 resonances to leptons is ambiguous for general processes. 
  
-<a name="anchor6"></a>
+<a name="anchor5"></a>
 <p/><code>flag&nbsp; </code><strong> Vincia:InsertResInMerging &nbsp;</strong> 
  (<code>default = <strong>off</strong></code>)<br/>
 If set to <code>on</code>, Vincia tries to attach resonances to 

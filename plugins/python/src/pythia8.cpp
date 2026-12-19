@@ -76,7 +76,7 @@ void bind_Pythia8_PythiaParallel(std::function< pybind11::module &(std::string c
 void bind_Pythia8_HINucleusModel(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_Pythia8_HISubCollisionModel(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_Pythia8_HIInfo(std::function< pybind11::module &(std::string const &namespace_) > &M);
-void bind_Pythia8Plugins_aMCatNLOHooks(std::function< pybind11::module &(std::string const &namespace_) > &M);
+void bind_Pythia8Plugins_ColourReconnectionHooks(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_Pythia8Plugins_JetMatchingHooks(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_Pythia8Plugins_KinematicVariations(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_Pythia8Plugins_LHAHelaconia(std::function< pybind11::module &(std::string const &namespace_) > &M);
@@ -84,7 +84,7 @@ void bind_Pythia8Plugins_ProgressLog(std::function< pybind11::module &(std::stri
 
 
 PYBIND11_MODULE(pythia8, root_module) {
-	root_module.doc() = "* Documentation through the built-in help function in Python provides\n  the relevant mappings between the Python interface and the C++\n  code. For documentation on the purpose of the code, see the user\n  HTML manual and Doxygen.\n* Templated C++ types are returned as native Python types,\n  e.g. vectors are returned as lists, etc. Similarly, native Python\n  types can be passed as arguments and are converted to their\n  equivalent C++ templates.\n* No difference is made between passing by reference or pointer;\n  methods in C++ which take a pointer as an argument in Python simply\n  take the object, e.g. foo(Vec4*) and foo(Vec4&) are the same in the\n  Python interface.\n* All operators defined in C++, e.g. Vec4*double are available. Note\n  that reverse operators are not, e.g. double*Vec4.\n* Classes with defined [] operators are iterable, using standard\n  Python iteration, e.g. for prt in pythia.event.\n* Classes with a << operator can be printed via the built-in print\n  function in Python. Note this means that a string representation via\n  str is also available for these classes in Python.\n* Derived classes in Python can be passed back to PYTHIA, and should\n  be available for all classes. See main10.py for a direct Python\n  translation of the C++ main10.cc example which uses a derived class\n  from the UserHooks class to veto events.\n* The constant Pythia::info member is available as\n  Pythia::infoPython. Note, this creates a new instance of the Info\n  class, and so needs to be called each time the information might be\n  updated.\n";
+	root_module.doc() = "* Documentation through the built-in help function in Python provides\n  the relevant mappings between the Python interface and the C++\n  code. For documentation on the purpose of the code, see the user\n  HTML manual and Doxygen.\n* Templated C++ types are returned as native Python types,\n  e.g. vectors are returned as lists, etc. Similarly, native Python\n  types can be passed as arguments and are converted to their\n  equivalent C++ templates.\n* No difference is made between passing by reference or pointer;\n  methods in C++ which take a pointer as an argument in Python simply\n  take the object, e.g. foo(Vec4*) and foo(Vec4&) are the same in the\n  Python interface.\n* All operators defined in C++, e.g. Vec4*double are available. Note\n  that reverse operators are not, e.g. double*Vec4.\n* Classes with defined [] operators are iterable, using standard\n  Python iteration, e.g. for prt in pythia.event.\n* Classes with a << operator can be printed via the built-in print\n  function in Python. Note this means that a string representation via\n  str is also available for these classes in Python.\n* Derived classes in Python can be passed back to PYTHIA, and should\n  be available for all classes. See main903.py for a direct Python\n  translation of the C++ main242.cc example which uses a derived class\n  from the UserHooks class to veto events.\n* The constant Pythia::info member is available as\n  Pythia::infoPython. Note, this creates a new instance of the Info\n  class, and so needs to be called each time the information might be\n  updated.\n";
 
 	std::map <std::string, pybind11::module> modules;
 	ModuleGetter M = [&](std::string const &namespace_) -> pybind11::module & {
@@ -177,7 +177,7 @@ PYBIND11_MODULE(pythia8, root_module) {
 	bind_Pythia8_HINucleusModel(M);
 	bind_Pythia8_HISubCollisionModel(M);
 	bind_Pythia8_HIInfo(M);
-	bind_Pythia8Plugins_aMCatNLOHooks(M);
+	bind_Pythia8Plugins_ColourReconnectionHooks(M);
 	bind_Pythia8Plugins_JetMatchingHooks(M);
 	bind_Pythia8Plugins_KinematicVariations(M);
 	bind_Pythia8Plugins_LHAHelaconia(M);

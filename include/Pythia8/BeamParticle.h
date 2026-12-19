@@ -147,12 +147,12 @@ public:
     idVal(), nVal(), idSave(), iSkipSave(), nValLeft(), xqgTot(), xqVal(),
     xqgSea(), xqCompSum(), doISR(), doMPI(), doND(), isResolvedGamma(),
     hasResGammaInBeam(), isResUnres(), hasVMDstateInBeam(), initGammaBeam(),
-    pTminISR(), pTminMPI(), pT2gm2qqbar(), iGamVal(), iPosVal(), gammaMode(),
-    xGm(), Q2gm(), kTgamma(), phiGamma(), cPowerCache(-100), xsCache(-1),
-    resCache(), resolved(), nInit(0), hasJunctionBeam(), junCol(), nJuncs(),
-    nAjuncs(), nDiffJuncs(), allowBeamJunctions(), Q2ValFracSav(-1.),
-    uValInt(), dValInt(), idVal1(), idVal2(), idVal3(), zRel(), pxRel(),
-    pyRel() { }
+    hasXGammaExternal(), pTminISR(), pTminMPI(), pT2gm2qqbar(), iGamVal(),
+    iPosVal(), gammaMode(), xGm(), Q2gm(), kTgamma(), phiGamma(),
+    cPowerCache(-100), xsCache(-1), resCache(), resolved(), nInit(0),
+    hasJunctionBeam(), junCol(), nJuncs(), nAjuncs(), nDiffJuncs(),
+    allowBeamJunctions(), Q2ValFracSav(-1.), uValInt(), dValInt(), idVal1(),
+    idVal2(), idVal3(), zRel(), pxRel(), pyRel() { }
 
   // Initialize data on a beam particle and save pointers.
   void init( int idIn, double pzIn, double eIn, double mIn,
@@ -211,6 +211,7 @@ public:
   bool isGamma()      const {return isGammaBeam;}
   bool hasResGamma()  const {return hasResGammaInBeam;}
   bool hasVMDstate()  const {return hasVMDstateInBeam;}
+  bool hasXGammaExt() const {return hasXGammaExternal;}
 
   // Maximum x remaining after previous MPI and ISR, plus safety margin.
   double xMax(int iSkip = -1);
@@ -304,7 +305,8 @@ public:
     isResolvedGamma = (gammaMode == 1) ? true : false;}
 
   // Reset variables related to photon beam inside a lepton.
-  void resetGammaInLepton() {xGm = 1.; kTgamma = 0.; phiGamma = 0.;}
+  void resetGammaInBeam() {xGm = 1.; kTgamma = 0.; phiGamma = 0.;
+    hasXGammaExternal = false; }
 
   // Add a resolved parton to list.
   int append( int iPos, int idIn, double x, int companion = -1)
@@ -385,8 +387,9 @@ public:
   void setGammaMode(int gammaModeIn);
   int  getGammaMode() const           { return gammaMode; }
   bool isResolvedUnresolved() const   { return isResUnres; }
-  void initGammaInBeam()              { initGammaBeam = true; }
   bool gammaInBeam() const            { return initGammaBeam; }
+  void initGammaInBeam()              { initGammaBeam = true; }
+  void setXGammaExt(bool hasExtXgm)   { hasXGammaExternal = hasExtXgm; }
 
   // Set state of VMD inside gamma.
   void setVMDstate(bool isVMDIn, int idIn, double mIn, double scaleIn,
@@ -508,7 +511,7 @@ private:
 
   // Variables related to photon beams (also inside lepton).
   bool   doISR, doMPI, doND, isResolvedGamma, hasResGammaInBeam,
-         isResUnres, hasVMDstateInBeam, initGammaBeam;
+         isResUnres, hasVMDstateInBeam, initGammaBeam, hasXGammaExternal;
   double pTminISR, pTminMPI, pT2gm2qqbar;
   int    iGamVal, iPosVal, gammaMode;
 

@@ -60,7 +60,7 @@
 	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
 #endif
 
-// Pythia8::Sigma0Process file:Pythia8/SigmaProcess.h line:408
+// Pythia8::Sigma0Process file:Pythia8/SigmaProcess.h line:411
 struct PyCallBack_Pythia8_Sigma0Process : public Pythia8::Sigma0Process {
 	using Pythia8::Sigma0Process::Sigma0Process;
 
@@ -662,6 +662,19 @@ struct PyCallBack_Pythia8_Sigma0Process : public Pythia8::Sigma0Process {
 		}
 		return SigmaProcess::gmZmode();
 	}
+	double findTopRes(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Sigma0Process *>(this), "findTopRes");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return SigmaProcess::findTopRes(a0);
+	}
 	bool setupForME() override {
 		pybind11::gil_scoped_acquire gil;
 		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Sigma0Process *>(this), "setupForME");
@@ -742,7 +755,7 @@ struct PyCallBack_Pythia8_Sigma0Process : public Pythia8::Sigma0Process {
 	}
 };
 
-// Pythia8::Sigma1Process file:Pythia8/SigmaProcess.h line:446
+// Pythia8::Sigma1Process file:Pythia8/SigmaProcess.h line:449
 struct PyCallBack_Pythia8_Sigma1Process : public Pythia8::Sigma1Process {
 	using Pythia8::Sigma1Process::Sigma1Process;
 
@@ -1370,6 +1383,19 @@ struct PyCallBack_Pythia8_Sigma1Process : public Pythia8::Sigma1Process {
 		}
 		return SigmaProcess::setIdInDiff(a0, a1);
 	}
+	double findTopRes(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Sigma1Process *>(this), "findTopRes");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return SigmaProcess::findTopRes(a0);
+	}
 	void onInitInfoPtr() override {
 		pybind11::gil_scoped_acquire gil;
 		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Sigma1Process *>(this), "onInitInfoPtr");
@@ -1437,7 +1463,7 @@ struct PyCallBack_Pythia8_Sigma1Process : public Pythia8::Sigma1Process {
 	}
 };
 
-// Pythia8::Sigma2Process file:Pythia8/SigmaProcess.h line:486
+// Pythia8::Sigma2Process file:Pythia8/SigmaProcess.h line:489
 struct PyCallBack_Pythia8_Sigma2Process : public Pythia8::Sigma2Process {
 	using Pythia8::Sigma2Process::Sigma2Process;
 
@@ -2078,6 +2104,19 @@ struct PyCallBack_Pythia8_Sigma2Process : public Pythia8::Sigma2Process {
 		}
 		return SigmaProcess::setIdInDiff(a0, a1);
 	}
+	double findTopRes(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Sigma2Process *>(this), "findTopRes");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return SigmaProcess::findTopRes(a0);
+	}
 	void onInitInfoPtr() override {
 		pybind11::gil_scoped_acquire gil;
 		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Sigma2Process *>(this), "onInitInfoPtr");
@@ -2145,7 +2184,7 @@ struct PyCallBack_Pythia8_Sigma2Process : public Pythia8::Sigma2Process {
 	}
 };
 
-// Pythia8::Sigma3Process file:Pythia8/SigmaProcess.h line:552
+// Pythia8::Sigma3Process file:Pythia8/SigmaProcess.h line:555
 struct PyCallBack_Pythia8_Sigma3Process : public Pythia8::Sigma3Process {
 	using Pythia8::Sigma3Process::Sigma3Process;
 
@@ -2773,6 +2812,19 @@ struct PyCallBack_Pythia8_Sigma3Process : public Pythia8::Sigma3Process {
 		}
 		return SigmaProcess::setIdInDiff(a0, a1);
 	}
+	double findTopRes(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Sigma3Process *>(this), "findTopRes");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return SigmaProcess::findTopRes(a0);
+	}
 	void onInitInfoPtr() override {
 		pybind11::gil_scoped_acquire gil;
 		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Sigma3Process *>(this), "onInitInfoPtr");
@@ -2840,7 +2892,7 @@ struct PyCallBack_Pythia8_Sigma3Process : public Pythia8::Sigma3Process {
 	}
 };
 
-// Pythia8::SigmaLHAProcess file:Pythia8/SigmaProcess.h line:597
+// Pythia8::SigmaLHAProcess file:Pythia8/SigmaProcess.h line:600
 struct PyCallBack_Pythia8_SigmaLHAProcess : public Pythia8::SigmaLHAProcess {
 	using Pythia8::SigmaLHAProcess::SigmaLHAProcess;
 
@@ -3442,6 +3494,19 @@ struct PyCallBack_Pythia8_SigmaLHAProcess : public Pythia8::SigmaLHAProcess {
 		}
 		return SigmaProcess::setIdInDiff(a0, a1);
 	}
+	double findTopRes(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::SigmaLHAProcess *>(this), "findTopRes");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return SigmaProcess::findTopRes(a0);
+	}
 	bool setupForME() override {
 		pybind11::gil_scoped_acquire gil;
 		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::SigmaLHAProcess *>(this), "setupForME");
@@ -3524,7 +3589,7 @@ struct PyCallBack_Pythia8_SigmaLHAProcess : public Pythia8::SigmaLHAProcess {
 
 void bind_Pythia8_SigmaProcess(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
-	{ // Pythia8::Sigma0Process file:Pythia8/SigmaProcess.h line:408
+	{ // Pythia8::Sigma0Process file:Pythia8/SigmaProcess.h line:411
 		pybind11::class_<Pythia8::Sigma0Process, std::shared_ptr<Pythia8::Sigma0Process>, PyCallBack_Pythia8_Sigma0Process, Pythia8::SigmaProcess> cl(M("Pythia8"), "Sigma0Process", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::Sigma0Process(); }, [](){ return new PyCallBack_Pythia8_Sigma0Process(); } ) );
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_Sigma0Process const &o){ return new PyCallBack_Pythia8_Sigma0Process(o); } ) );
@@ -3537,7 +3602,7 @@ void bind_Pythia8_SigmaProcess(std::function< pybind11::module &(std::string con
 		cl.def("setIdInDiff", (void (Pythia8::Sigma0Process::*)(int, int)) &Pythia8::Sigma0Process::setIdInDiff, "C++: Pythia8::Sigma0Process::setIdInDiff(int, int) --> void", pybind11::arg("idAin"), pybind11::arg("idBin"));
 		cl.def("assign", (class Pythia8::Sigma0Process & (Pythia8::Sigma0Process::*)(const class Pythia8::Sigma0Process &)) &Pythia8::Sigma0Process::operator=, "C++: Pythia8::Sigma0Process::operator=(const class Pythia8::Sigma0Process &) --> class Pythia8::Sigma0Process &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::Sigma1Process file:Pythia8/SigmaProcess.h line:446
+	{ // Pythia8::Sigma1Process file:Pythia8/SigmaProcess.h line:449
 		pybind11::class_<Pythia8::Sigma1Process, std::shared_ptr<Pythia8::Sigma1Process>, PyCallBack_Pythia8_Sigma1Process, Pythia8::SigmaProcess> cl(M("Pythia8"), "Sigma1Process", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::Sigma1Process(); }, [](){ return new PyCallBack_Pythia8_Sigma1Process(); } ) );
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_Sigma1Process const &o){ return new PyCallBack_Pythia8_Sigma1Process(o); } ) );
@@ -3552,7 +3617,7 @@ void bind_Pythia8_SigmaProcess(std::function< pybind11::module &(std::string con
 		cl.def("setupForME", (bool (Pythia8::Sigma1Process::*)()) &Pythia8::Sigma1Process::setupForME, "C++: Pythia8::Sigma1Process::setupForME() --> bool");
 		cl.def("assign", (class Pythia8::Sigma1Process & (Pythia8::Sigma1Process::*)(const class Pythia8::Sigma1Process &)) &Pythia8::Sigma1Process::operator=, "C++: Pythia8::Sigma1Process::operator=(const class Pythia8::Sigma1Process &) --> class Pythia8::Sigma1Process &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::Sigma2Process file:Pythia8/SigmaProcess.h line:486
+	{ // Pythia8::Sigma2Process file:Pythia8/SigmaProcess.h line:489
 		pybind11::class_<Pythia8::Sigma2Process, std::shared_ptr<Pythia8::Sigma2Process>, PyCallBack_Pythia8_Sigma2Process, Pythia8::SigmaProcess> cl(M("Pythia8"), "Sigma2Process", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::Sigma2Process(); }, [](){ return new PyCallBack_Pythia8_Sigma2Process(); } ) );
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_Sigma2Process const &o){ return new PyCallBack_Pythia8_Sigma2Process(o); } ) );
@@ -3587,7 +3652,7 @@ void bind_Pythia8_SigmaProcess(std::function< pybind11::module &(std::string con
 		cl.def("setupForME", (bool (Pythia8::Sigma2Process::*)()) &Pythia8::Sigma2Process::setupForME, "C++: Pythia8::Sigma2Process::setupForME() --> bool");
 		cl.def("assign", (class Pythia8::Sigma2Process & (Pythia8::Sigma2Process::*)(const class Pythia8::Sigma2Process &)) &Pythia8::Sigma2Process::operator=, "C++: Pythia8::Sigma2Process::operator=(const class Pythia8::Sigma2Process &) --> class Pythia8::Sigma2Process &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::Sigma3Process file:Pythia8/SigmaProcess.h line:552
+	{ // Pythia8::Sigma3Process file:Pythia8/SigmaProcess.h line:555
 		pybind11::class_<Pythia8::Sigma3Process, std::shared_ptr<Pythia8::Sigma3Process>, PyCallBack_Pythia8_Sigma3Process, Pythia8::SigmaProcess> cl(M("Pythia8"), "Sigma3Process", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::Sigma3Process(); }, [](){ return new PyCallBack_Pythia8_Sigma3Process(); } ) );
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_Sigma3Process const &o){ return new PyCallBack_Pythia8_Sigma3Process(o); } ) );
@@ -3611,7 +3676,7 @@ void bind_Pythia8_SigmaProcess(std::function< pybind11::module &(std::string con
 		cl.def("setupForME", (bool (Pythia8::Sigma3Process::*)()) &Pythia8::Sigma3Process::setupForME, "C++: Pythia8::Sigma3Process::setupForME() --> bool");
 		cl.def("assign", (class Pythia8::Sigma3Process & (Pythia8::Sigma3Process::*)(const class Pythia8::Sigma3Process &)) &Pythia8::Sigma3Process::operator=, "C++: Pythia8::Sigma3Process::operator=(const class Pythia8::Sigma3Process &) --> class Pythia8::Sigma3Process &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::SigmaLHAProcess file:Pythia8/SigmaProcess.h line:597
+	{ // Pythia8::SigmaLHAProcess file:Pythia8/SigmaProcess.h line:600
 		pybind11::class_<Pythia8::SigmaLHAProcess, std::shared_ptr<Pythia8::SigmaLHAProcess>, PyCallBack_Pythia8_SigmaLHAProcess, Pythia8::SigmaProcess> cl(M("Pythia8"), "SigmaLHAProcess", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::SigmaLHAProcess(); }, [](){ return new PyCallBack_Pythia8_SigmaLHAProcess(); } ) );
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_SigmaLHAProcess const &o){ return new PyCallBack_Pythia8_SigmaLHAProcess(o); } ) );

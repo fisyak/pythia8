@@ -104,6 +104,7 @@ bool HadronLevel::init( TimeShowerPtr timesDecPtrIn, RHadronsPtr rHadronsPtrIn,
   // Set the fragmentation weights container.
   if (wvec("VariationFrag:list").size() != 0)
     wgtsPtr = &infoPtr->weightContainerPtr->weightsFragmentation;
+  else wgtsPtr = nullptr;
 
   // Initialize auxiliary administrative class.
   colConfig.init(infoPtr, &flavSel);

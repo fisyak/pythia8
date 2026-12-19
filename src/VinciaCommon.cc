@@ -69,7 +69,8 @@ bool VinciaColour::colourise(int iSys, Event& event) {
 
   // Do not recolour decaying resonances (as they will already have
   // been coloured when they were produced).
-  int colRes(0), acolRes(0);
+  int colRes(0);
+  int acolRes(0);
   if (partonSystemsPtr->hasInRes(iSys)) {
     int iRes = partonSystemsPtr->getInRes(iSys);
     colRes  = event[iRes].col();
@@ -82,12 +83,13 @@ bool VinciaColour::colourise(int iSys, Event& event) {
 
     // Example: if startTag is 220-229, nextTagBase is 230.
     int nextTagBase = 10*int((startTag/10)+1);
-    for (int i = 0; i<partonSystemsPtr->sizeAll(iSys); ++i) {
+    for (int i = 0; i < partonSystemsPtr->sizeAll(iSys); ++i) {
       int i1 = partonSystemsPtr->getAll(iSys, i);
       if (i1 <= 0) continue;
       Particle* partonPtr = &event[i1];
       if (partonPtr->colType() == 0) continue;
-      int col, acol;
+      int col;
+      int acol;
 
       // Cross initial-state colours.
       if (i < partonSystemsPtr->sizeAll(iSys)
@@ -138,7 +140,7 @@ bool VinciaColour::colourise(int iSys, Event& event) {
 
     // Check if these assignments would produce any singlet gluons
     accept = true;
-    for (int i = 0; i<partonSystemsPtr->sizeAll(iSys); ++i) {
+    for (int i = 0; i < partonSystemsPtr->sizeAll(iSys); ++i) {
       int i1 = partonSystemsPtr->getAll(iSys, i);
       Particle* partonPtr = &event[i1];
       if (partonPtr->colType() != 2) continue;
@@ -301,7 +303,7 @@ vector<int> VinciaColour::colourSort(vector<Particle*> partons) {
         // Octet: continue chain and erase this octet from list.
         else {
           // Erase this endpoint from list.
-          for (int i = 0; i<(int)iOct.size(); ++i) {
+          for (int i = 0; i < int(iOct.size()); ++i) {
             if (iOct[i] == iNext) {
               iOct.erase(iOct.begin()+i);
               break;
@@ -474,7 +476,10 @@ double Resolution::q2evol(VinciaClustering& clus) {
   // 2 -> 3 branchings.
   if (clus.is2to3()) {
     // Fetch invariants.
-    double sAB = 0., sar = 0., srb = 0., sab = 0.;
+    double sAB = 0.;
+    double sar = 0.;
+    double srb = 0.;
+    double sab = 0.;
     if (clus.invariants.size() >= 4) {
       sAB = clus.invariants.at(0);
       sar = clus.invariants.at(1);
@@ -486,13 +491,16 @@ double Resolution::q2evol(VinciaClustering& clus) {
       return -1.;
     }
     // Fetch masses.
-    double ma2 = 0., mr2 = 0., mb2 = 0.;
+    double ma2 = 0.;
+    double mr2 = 0.;
+    double mb2 = 0.;
     if (clus.mDau.size() >= 3) {
       ma2 = pow2(clus.mDau.at(0));
       mr2 = pow2(clus.mDau.at(1));
       mb2 = pow2(clus.mDau.at(2));
     }
-    double mA2 = 0., mB2 = 0.;
+    double mA2 = 0.;
+    double mB2 = 0.;
     if (clus.mMot.size() >= 2) {
       mA2 = pow2(clus.mMot.at(0));
       mB2 = pow2(clus.mMot.at(1));
@@ -755,7 +763,7 @@ VinciaClustering Resolution::getMinSector(
 
   // Loop over all clusterings and save one with minimal resolution.
   VinciaClustering clusMin;
-  for (int iClu(0); iClu<(int)clusterings.size(); ++iClu) {
+  for (int iClu = 0; iClu < int(clusterings.size()); ++iClu) {
     VinciaClustering* clus = &clusterings.at(iClu);
     q2sector(*clus);
     if (verbose >= VinciaConstants::DEBUG)
@@ -906,7 +914,8 @@ bool VinciaClustering::init() {
   double mb = mDau[2];
 
   // Calculate sAB and masses of mothers according to configuration.
-  double mA = -1., mB = -1.;
+  double mA  = -1.;
+  double mB  = -1.;
   double sAB = -1.;
   if (isFSR) {
     // Final-final gluon splitting.
@@ -1095,7 +1104,7 @@ bool VinciaCommon::init() {
   nMotDau       = 0;
   nUnmatchedMass.resize(2);
   nEPcons.resize(2);
-  for (int i = 0; i<2; i++) {
+  for (int i = 0; i < 2; i++) {
     nUnmatchedMass[i] = 0;
     nEPcons[i]        = 0;
   }
@@ -1497,7 +1506,8 @@ double VinciaCommon::getShowerStartingScale(int iSys, const Event& event,
     // Ask Pythia about 2 -> 2 scale.
     } else if (iFS.size() == 2) {
       int factorScale2 = settingsPtr->mode("SigmaProcess:factorScale2");
-      double mT21 = event[iFS[0]].mT2(), mT22 = event[iFS[1]].mT2();
+      double mT21 = event[iFS[0]].mT2();
+      double mT22 = event[iFS[1]].mT2();
       double sHat = m2(event[iFS[0]], event[iFS[1]]);
       double tHat = m2(event[3], event[iFS[0]]);
       if (factorScale2 == 1) q2facSav = min(mT21, mT22);
@@ -1511,8 +1521,9 @@ double VinciaCommon::getShowerStartingScale(int iSys, const Event& event,
     // Ask Pythia about 2 -> 3 scale.
     } else if (iFS.size() == 3) {
       int factorScale3 = settingsPtr->mode("SigmaProcess:factorScale3");
-      double mT21 = event[iFS[0]].mT2(), mT22 = event[iFS[1]].mT2(),
-        mT23 = event[iFS[2]].mT2();
+      double mT21 = event[iFS[0]].mT2();
+      double mT22 = event[iFS[1]].mT2();
+      double mT23 = event[iFS[2]].mT2();
       double mT2min1 = min(mT21, min(mT22, mT23));
       double mT2min2 = max(max(min(mT21, mT22), min(mT21, mT23)),
         min(mT22, mT23));
@@ -1546,7 +1557,7 @@ vector<VinciaClustering> VinciaCommon::findClusterings(
 
   // Dummy flavour map.
   map<int, int> nFlavsBorn;
-  for (int i(-6); i <= 6; ++i) {
+  for (int i = -6; i <= 6; ++i) {
     if (i == 0) nFlavsBorn[21] = 0;
     nFlavsBorn[i] = 0;
   }
@@ -1732,7 +1743,7 @@ bool VinciaCommon::clus3to2(const VinciaClustering& clus,
   // Find clustered momenta.
   vector<Vec4> momNow;
   vector<Vec4> momClus;
-  for (int iPtcl(0); iPtcl<(int)state.size(); ++iPtcl)
+  for (int iPtcl = 0; iPtcl < int(state.size()); ++iPtcl)
     momNow.push_back(state.at(iPtcl).p());
   if (!getMomenta3to2(momNow, momClus, clus)) {
     loggerPtr->ERROR_MSG("failed to cluster momenta");
@@ -1755,7 +1766,7 @@ bool VinciaCommon::clus3to2(const VinciaClustering& clus,
 
   // Set list of clustered particles with new momenta.
   int iOffset = 0;
-  for (int iPtcl(0); iPtcl<(int)momNow.size(); ++iPtcl) {
+  for (int iPtcl = 0; iPtcl < int(momNow.size()); ++iPtcl) {
     if (iPtcl == ij) {
       iOffset = 1;
       continue;
@@ -1818,7 +1829,7 @@ bool VinciaCommon::clus3to2(const VinciaClustering& clus, const Event& event,
   vector<Vec4> momNow;
   vector<Vec4> momClus;
   int iEvtOff = 3;
-  for (int iPtcl(iEvtOff); iPtcl<event.size(); ++iPtcl)
+  for (int iPtcl = iEvtOff; iPtcl < event.size(); ++iPtcl)
     momNow.push_back(event[iPtcl].p());
   if (!getMomenta3to2(momNow, momClus, clus, iEvtOff)) {
     loggerPtr->ERROR_MSG("failed to cluster momenta");
@@ -1841,7 +1852,7 @@ bool VinciaCommon::clus3to2(const VinciaClustering& clus, const Event& event,
 
   // Set list of clustered particles with new momenta.
   int iOffset = 0;
-  for (int iPtcl(0); iPtcl<(int)momNow.size(); ++iPtcl) {
+  for (int iPtcl = 0; iPtcl < int(momNow.size()); ++iPtcl) {
     if (iPtcl == ijEvt-iEvtOff) {
       iOffset = 1;
       continue;
@@ -2042,7 +2053,7 @@ vector<VinciaClustering> VinciaCommon::findClusterings(
     if (verbose >= VinciaConstants::DEBUG) {
       printOut(__METHOD_NAME__, "Will not resolve Born.");
     }
-    for (int i(-6); i <= 6; ++i) {
+    for (int i = -6; i <= 6; ++i) {
       if (i == 0) nFlavsBorn[21] = 0;
       nFlavsBorn[i] = 0;
     }
@@ -2057,11 +2068,11 @@ vector<VinciaClustering> VinciaCommon::findClusterings(
   map<int, vector<int>> flav2inds;
   vector<int> hels;
   map<int, int> nFlavs;
-  for (int i(-6); i <= 6; ++i) {
+  for (int i = -6; i <= 6; ++i) {
     if (i == 0) nFlavs[21] = 0;
     nFlavs[i] = 0;
   }
-  for (int iPtcl(0); iPtcl<(int)state.size(); ++iPtcl) {
+  for (int iPtcl = 0; iPtcl < int(state.size()); ++iPtcl) {
     Particle thisPtcl = state[iPtcl];
     if (!thisPtcl.isFinal()) {
       // Initial-state colour treated as anticolour.
@@ -2090,7 +2101,7 @@ vector<VinciaClustering> VinciaCommon::findClusterings(
   }
 
   // Loop through all 3 -> 2 clusterings.
-  for (int ij(0); ij<(int)state.size(); ++ij) {
+  for (int ij = 0; ij < int(state.size()); ++ij) {
     // Gluon emission.
     if (state[ij].isGluon() && state[ij].isFinal()) {
       // Check if we are allowed to cluster this gluon.
@@ -2186,7 +2197,7 @@ vector<VinciaClustering> VinciaCommon::findClusterings(
 
         // Loop over all same-flavour (anti)quarks.
         vector<int> aList = flav2inds[state[ij].id()];
-        for (int ifa = 0; ifa < (int)aList.size(); ++ifa) {
+        for (int ifa = 0; ifa < int(aList.size()); ++ifa) {
           // Get flavour partner.
           int ia = aList[ifa];
 
@@ -2266,7 +2277,7 @@ vector<VinciaClustering> VinciaCommon::findClusterings(
       // Loop over all same-flavour (anti)quarks.
       vector<int> aList;
       aList = flav2inds[-state[ij].id()];
-      for (int ifa = 0; ifa < (int)aList.size(); ++ifa) {
+      for (int ifa = 0; ifa < int(aList.size()); ++ifa) {
         // Get flavour partner.
         int ia = aList[ifa];
 
@@ -2707,7 +2718,7 @@ bool VinciaCommon::map3to2RF(vector<Vec4>& pClu, const vector<Vec4>& pIn,
   // 6) Boost recoilers and save clustered momenta.
   Vec4 recSumAfter(0., 0., 0., 0.);
   pClu.clear();
-  for (int ip(0); ip<(int)pIn.size(); ++ip) {
+  for (int ip = 0; ip < int(pIn.size()); ++ip) {
     if (ip == r) continue;
     if (ip == a) pClu.push_back(pA);
     else if (ip == b) pClu.push_back(pK);
@@ -2853,7 +2864,7 @@ bool VinciaCommon::map3to2II(vector<Vec4>& pClu, const vector<Vec4>& pIn,
   // Adjust recoiling momenta.
   if (doBoost) {
     Vec4 pSum(0., 0., 0., 0.);
-    for (int i(0); i<(int)pClu.size(); ++i) {
+    for (int i = 0; i < int(pClu.size()); ++i) {
       if (i != a && i != r && i != b) {
         pClu[i].bstback(pInSum);
         pClu[i].bst(pCluSum);
@@ -2863,7 +2874,7 @@ bool VinciaCommon::map3to2II(vector<Vec4>& pClu, const vector<Vec4>& pIn,
   }
   // Otherwise stay in the current frame. Adjust clustered momenta.
   else {
-    for (int i = 0; i<(int)pClu.size(); ++i) {
+    for (int i = 0; i < int(pClu.size()); ++i) {
       if (i == a || i == b) {
         pClu[i].bstback(pCluSum);
         pClu[i].bst(pInSum);
@@ -3421,6 +3432,8 @@ bool VinciaCommon::map2to3RF(vector<Vec4>& pThree, vector<Vec4> pTwo,
 //--------------------------------------------------------------------------
 
 // 1->2 decay map for (already offshell) resonance decay.
+// Note that (theta,phi) are defined relative to the helicity axis of the
+// decaying resonance (i.e., its direction of motion).
 
 bool VinciaCommon::map1to2RF(vector<Vec4>& pNew, Vec4 pRes, double m1,
   double m2, double theta, double phi) {
@@ -3447,9 +3460,17 @@ bool VinciaCommon::map1to2RF(vector<Vec4>& pNew, Vec4 pRes, double m1,
   Vec4 p1(0, 0, pz, E1);
   Vec4 p2(0, 0, -pz, E2);
 
-  // Rotate.
+  // First rotate by the input (theta, phi) with respect to the initial z axis.
   p1.rot(theta, phi);
   p2.rot(theta, phi);
+
+  // Then rotate so z axis becomes the direction of motion of the resonance.
+  // This is because in the helicity-dependent terms
+  //   r0 + r1 cos(theta) + r2 cos^2(theta)
+  // theta is defined with respect to the helicity axis of the resonance,
+  // (i.e., its direction of motion), not the initial (arbitrary) z axis.
+  p1.rot(pRes.theta(), pRes.phi());
+  p2.rot(pRes.theta(), pRes.phi());
 
   // Boost to lab frame.
   p1.bst(pRes);
@@ -3645,9 +3666,9 @@ bool VinciaCommon::map2to3IImassive(vector<Vec4>& pNew, vector<Vec4>& pRec,
     if (verbose >= Logger::REPORT) {
       cout << scientific << " sab (" << sab << ") fracdiff = ydiff = "
            << abs(sabNew-sab)/sab << endl << " Old momenta are" << endl;
-      for (int i = 0; i<2; i++) cout << "    " << pOld[i];
+      for (int i = 0; i < 2; i++) cout << "    " << pOld[i];
       cout << " New momenta are" << endl;
-      for (int i = 0; i<3; i++) cout << "    " << pNew[i];
+      for (int i = 0; i < 3; i++) cout << "    " << pNew[i];
     }
   } else if (abs(sajNew - saj)/sab > MILLI) {
     loggerPtr->WARNING_MSG("inconsistent invariant(s)",
@@ -3656,9 +3677,9 @@ bool VinciaCommon::map2to3IImassive(vector<Vec4>& pNew, vector<Vec4>& pRec,
       cout << scientific << " saj (" << saj << ") fracdiff = "
            << abs(sajNew-saj)/saj << " ydiff = "
            << abs(sajNew-saj)/sab << endl << " Old momenta are" << endl;
-      for (int i = 0; i<2; i++) cout << "    " << pOld[i];
+      for (int i = 0; i < 2; i++) cout << "    " << pOld[i];
       cout << " New momenta are" << endl;
-      for (int i = 0; i<3; i++) cout << "    " << pNew[i];
+      for (int i = 0; i < 3; i++) cout << "    " << pNew[i];
     }
   } else if (abs(sjbNew - sjb)/sab > MILLI) {
     loggerPtr->WARNING_MSG("inconsistent invariant(s)",
@@ -3667,9 +3688,9 @@ bool VinciaCommon::map2to3IImassive(vector<Vec4>& pNew, vector<Vec4>& pRec,
       cout << scientific << " sjb (" << sjb << ") fracdiff = "
            << abs(sjbNew-sjb)/sjb << " ydiff = " << abs(sjbNew-sjb)/sab
            << endl << " Old momenta are" << endl;
-      for (int i = 0; i<2; i++) cout << "    " << pOld[i];
+      for (int i = 0; i < 2; i++) cout << "    " << pOld[i];
       cout << " New momenta are" << endl;
-      for (int i = 0; i<3; i++) cout << "    " << pNew[i];
+      for (int i = 0; i < 3; i++) cout << "    " << pNew[i];
     }
   }
 
@@ -3679,14 +3700,14 @@ bool VinciaCommon::map2to3IImassive(vector<Vec4>& pNew, vector<Vec4>& pRec,
   Vec4 pSum = pOld[0] + pOld[1];
   Vec4 pRecSumBefore(0., 0., 0., 0.);
   Vec4 pRecSumAfter(0., 0., 0., 0.);
-  for (int i = 0; i<(int)pRec.size(); i++) {
+  for (int i = 0; i < int(pRec.size()); i++) {
     pRecSumBefore += pRec[i];
     pRec[i].bstback(pSum);
   }
 
   // Now boost from E,0,0,0 to E',px',py',pz'.
   Vec4 pPrime = pNew[0] + pNew[2] - pNew[1];
-  for (int i = 0; i<(int)pRec.size(); i++) {
+  for (int i = 0; i < int(pRec.size()); i++) {
     pRec[i].bst(pPrime, pPrime.mCalc());
     pRecSumAfter += pRec[i];
   }
@@ -3780,9 +3801,9 @@ bool VinciaCommon::map2to3IImassless(vector<Vec4>& pNew, vector<Vec4>& pRec,
       cout << scientific << " sab (" << sab << ") fracdiff = ydiff = "
            << abs(sabNew - sab)/sab << endl
            << " Old momenta are" << endl;
-      for (int i = 0; i<2; i++) cout << "    " << pOld[i];
+      for (int i = 0; i < 2; i++) cout << "    " << pOld[i];
       cout << " New momenta are" << endl;
-      for (int i = 0; i<3; i++) cout << "    " << pNew[i];
+      for (int i = 0; i < 3; i++) cout << "    " << pNew[i];
     }
   } else if (abs(sajNew - saj)/sab > MILLI) {
     loggerPtr->WARNING_MSG("inconsistent invariant(s)",
@@ -3791,9 +3812,9 @@ bool VinciaCommon::map2to3IImassless(vector<Vec4>& pNew, vector<Vec4>& pRec,
       cout << scientific << " saj (" << saj << ") fracdiff = "
            << abs(sajNew-saj)/saj << " ydiff = "<< abs(sajNew - saj)/sab
            << endl << " Old momenta are" << endl;
-      for (int i = 0; i<2; i++) cout << "    " << pOld[i];
+      for (int i = 0; i < 2; i++) cout << "    " << pOld[i];
       cout << " New momenta are" << endl;
-      for (int i = 0; i<3; i++) cout << "    " << pNew[i];
+      for (int i = 0; i < 3; i++) cout << "    " << pNew[i];
     }
   } else if ( abs(sjbNew-sjb)/sab > MILLI) {
     loggerPtr->WARNING_MSG("inconsistent invariant(s)",
@@ -3802,9 +3823,9 @@ bool VinciaCommon::map2to3IImassless(vector<Vec4>& pNew, vector<Vec4>& pRec,
       cout << scientific << " sjb (" << sjb << ") fracdiff = "
            << abs(sjbNew-sjb)/sjb << " ydiff = "<< abs(sjbNew - sjb)/sab
            << endl << " Old momenta are" << endl;
-      for (int i = 0; i<2; i++) cout << "    " << pOld[i];
+      for (int i = 0; i < 2; i++) cout << "    " << pOld[i];
       cout << " New momenta are" << endl;
-      for (int i = 0; i<3; i++) cout << "    " << pNew[i];
+      for (int i = 0; i < 3; i++) cout << "    " << pNew[i];
     }
   }
 
@@ -3812,11 +3833,11 @@ bool VinciaCommon::map2to3IImassless(vector<Vec4>& pNew, vector<Vec4>& pRec,
   // of initial guys => E,0,0,pz. Boost in center-of-mass frame AB
   // E,0,0,0.
   Vec4 pSum = pOld[0] + pOld[1];
-  for (int i = 0; i<(int)pRec.size(); i++) pRec[i].bstback(pSum);
+  for (int i = 0; i < int(pRec.size()); i++) pRec[i].bstback(pSum);
 
   // Now boost from E,0,0,0 to E',px',py',pz' and return.
   Vec4 pPrime = pNew[0] + pNew[2] - pNew[1];
-  for (int i = 0; i<(int)pRec.size(); i++) pRec[i].bst(pPrime);
+  for (int i = 0; i < int(pRec.size()); i++) pRec[i].bst(pPrime);
   return true;
 
 }
@@ -3842,7 +3863,7 @@ bool VinciaCommon::map2to3IFlocal(vector<Vec4>& pNew, const vector<Vec4>& pOld,
          << "    mK = " << sqrt(mK2) << " mj = " << sqrt(mj2)
          << " mk = " << sqrt(mk2) << endl
          << " Given momenta are" << endl;
-    for (int i = 0; i<2; i++) cout << "    " << pOld[i];
+    for (int i = 0; i < 2; i++) cout << "    " << pOld[i];
   }
 
   // Check invariants.
@@ -3902,9 +3923,9 @@ bool VinciaCommon::map2to3IFlocal(vector<Vec4>& pNew, const vector<Vec4>& pOld,
       cout << scientific << " sak (" << sak << ") diff = "
            << abs(sakNew-sak)/sak << endl
            << " Old momenta are" << endl;
-      for (int i = 0; i<2; i++) cout << "    " << pOld[i];
+      for (int i = 0; i < 2; i++) cout << "    " << pOld[i];
       cout << " New momenta are" << endl;
-      for (int i = 0; i<3; i++) cout << "    " << pNew[i];
+      for (int i = 0; i < 3; i++) cout << "    " << pNew[i];
       cout <<"Masses:    mK2 = " << mK2 << " mj2 = " << mj2
            << " mk2 = " << mk2 << endl;
     }
@@ -3915,9 +3936,9 @@ bool VinciaCommon::map2to3IFlocal(vector<Vec4>& pNew, const vector<Vec4>& pOld,
       cout << scientific << " saj (" << saj << ") diff = ";
       cout << abs(sajNew-saj)/saj << endl;
       cout << " Old momenta are" << endl;
-      for (int i = 0; i<2; i++) cout << "    " << pOld[i];
+      for (int i = 0; i < 2; i++) cout << "    " << pOld[i];
       cout << " New momenta are" << endl;
-      for (int i = 0; i<3; i++) cout << "    " << pNew[i];
+      for (int i = 0; i < 3; i++) cout << "    " << pNew[i];
       cout <<"Masses:    mK2 = " << mK2 << " mj2 = " << mj2
            << " mk2 = " << mk2 << endl;
     }
@@ -3928,9 +3949,9 @@ bool VinciaCommon::map2to3IFlocal(vector<Vec4>& pNew, const vector<Vec4>& pOld,
       cout << scientific << " sjk (" << sjk << ") diff = ";
       cout << abs(sjkNew-sjk)/sjk << endl;
       cout << " Old momenta are" << endl;
-      for (int i = 0; i<2; i++) cout << "    " << pOld[i];
+      for (int i = 0; i < 2; i++) cout << "    " << pOld[i];
       cout << " New momenta are" << endl;
-      for (int i = 0; i<3; i++) cout << "    " << pNew[i];
+      for (int i = 0; i < 3; i++) cout << "    " << pNew[i];
       cout <<"Masses:    mK2 = " << mK2 << " mj2 = " << mj2
            << " mk2 = " << mk2 << endl;
     }
@@ -4046,7 +4067,7 @@ bool VinciaCommon::map2to3IFglobal(vector<Vec4>& pNew,
       // Find column max.
       double eleMax = abs(A[i][i]);
       int rowMax = i;
-      for (int k = i+1; k<n; k++) {
+      for (int k = i+1; k < n; k++) {
         if (abs(A[k][i]) > eleMax) {
           eleMax = A[k][i];
           rowMax = k;
@@ -4090,7 +4111,7 @@ bool VinciaCommon::map2to3IFglobal(vector<Vec4>& pNew,
     vector<double> vNew(5, 0);
     for (int i = 0; i < n; i++) {
       vNew[i] = v[i];
-      for (int j = 0; j<n; j++) {
+      for (int j = 0; j < n; j++) {
         vNew[i] -= A[i][j]*f[j];
       }
     }
@@ -4099,7 +4120,7 @@ bool VinciaCommon::map2to3IFglobal(vector<Vec4>& pNew,
     bool resetToRandom = false;
 
     // Check for nans.
-    for (int i = 0; i<n; i++) {
+    for (int i = 0; i < n; i++) {
       if (isnan(vNew[i])) {resetToRandom = true;}
     }
 
@@ -4123,14 +4144,14 @@ bool VinciaCommon::map2to3IFglobal(vector<Vec4>& pNew,
       v = vStart;
 
       // Randomly vary variables.
-      for (int i = 0; i<n; i++) {
+      for (int i = 0; i < n; i++) {
         v[i] *= (2*rndmPtr->flat() - 1);
       }
     }
     else {
       // Compute current error.
       eps = 0;
-      for (int i = 0; i<n; i++) {
+      for (int i = 0; i < n; i++) {
         if (abs(vNew[i] - v[i])/abs(v[i]) > eps) {
           eps = abs(vNew[i] - v[i])/abs(v[i]);
         }
@@ -4197,7 +4218,7 @@ bool VinciaCommon::map2to3IFglobal(vector<Vec4>& pNew,
   double qAa = pA*pa;
 
   // Perform boost.
-  for (int i = 0; i<3; i++) {
+  for (int i = 0; i < 3; i++) {
     Vec4 p = pNew[i];
     pNew[i] += pB*((pa*p)/qaB) - pa*((pB*p)/qaB) + pA*((pB*p)/qAB)
       - pB*((pA*p)/qAB) + pB*(qAa*(pB*p)/(qAB*qaB));
@@ -4211,7 +4232,7 @@ bool VinciaCommon::map2to3IFglobal(vector<Vec4>& pNew,
   }
 
   // Perform boost on the rest of the system and return.
-  for (int i = 0; i<(int)pRec.size(); i++) {
+  for (int i = 0; i < int(pRec.size()); i++) {
     Vec4 p = pRec[i];
     pRec[i] += pB*((pa*p)/qaB) - pa*((pB*p)/qaB) + pA*((pB*p)/qAB)
       - pB*((pA*p)/qAB) + pB*(qAa*(pB*p)/(qAB*qaB));
@@ -4324,7 +4345,7 @@ bool VinciaCommon::mapToMassless(int iSys, Event& event, bool makeNewCopies) {
     // Note, a decaying resonance is not copied to preserve structure
     // of production and decay. Copy outgoing partons (use status code
     // 52).
-    for (int i = 0; i<partonSystemsPtr->sizeOut(iSys); ++i)
+    for (int i = 0; i < partonSystemsPtr->sizeOut(iSys); ++i)
       event.copy(partonSystemsPtr->getOut(iSys, i), 52);
   } // End if new copies requested.
 
@@ -4390,7 +4411,8 @@ bool VinciaCommon::mapToMassless(int iSys, Event& event, bool makeNewCopies) {
     double sCM = m2(pSysOrg);
     bool isInCM = ( pow2(pSysOrg.pAbs())/sCM < 1e-10 );
     if (!isInCM)
-      for (int i = 0; i<(int)momenta.size(); ++i) momenta[i].bstback(pSysOrg);
+      for (int i = 0; i < int(momenta.size()); ++i)
+        momenta[i].bstback(pSysOrg);
 
     // Define vector for computing CM energy of modified system.
     Vec4 pSysNew;
@@ -4435,7 +4457,7 @@ bool VinciaCommon::mapToMassless(int iSys, Event& event, bool makeNewCopies) {
     Vec4 delta = pSysOrg - pSysNew;
     if (delta.e()/sqrt(sCM) < NANO && delta.pAbs()/sqrt(sCM) < NANO) {
       // Update event record (masses already updated above).
-      for (int i = 0; i < (int)momenta.size(); ++i)
+      for (int i = 0; i < int(momenta.size()); ++i)
         event[partonSystemsPtr->getOut(iSys, i)].p(momenta[i]);
       if (verbose >= VinciaConstants::DEBUG)
         printOut(__METHOD_NAME__, "No further rescalings needed.");
@@ -4449,7 +4471,7 @@ bool VinciaCommon::mapToMassless(int iSys, Event& event, bool makeNewCopies) {
     if (verbose >= VinciaConstants::DEBUG && pow2(scaleFac-1.0) > NANO)
       printOut(__METHOD_NAME__, "Rescaling 4-vectors to restore eCM");
     Vec4 pSysNewB;
-    for (int i = 0; i < (int)momenta.size(); ++i) {
+    for (int i = 0; i < int(momenta.size()); ++i) {
       momenta[i].rescale4(scaleFac);
       pSysNewB += momenta[i];
     }
@@ -4460,7 +4482,7 @@ bool VinciaCommon::mapToMassless(int iSys, Event& event, bool makeNewCopies) {
       printOut(__METHOD_NAME__, "Boosting back to CM frame");
     }
     // Then boost to CM frame (preserves CM energy).
-    for (int i = 0; i<(int)momenta.size(); ++i) {
+    for (int i = 0; i < int(momenta.size()); ++i) {
       // Boost to new CM frame
       momenta[i].bstback(pSysNewB);
       // If required, also boost back to frame of input system
@@ -4474,7 +4496,7 @@ bool VinciaCommon::mapToMassless(int iSys, Event& event, bool makeNewCopies) {
     // Verbose output: final configuration.
     if (verbose >= VinciaConstants::DEBUG) {
       cout << "Final configuration:" << endl;
-      for (int i = 0; i < (int)momenta.size(); ++i)
+      for (int i = 0; i < int(momenta.size()); ++i)
         cout << "  " << i << " " << momenta[i];
     }
 
@@ -4499,7 +4521,7 @@ vector<Particle> VinciaCommon::makeParticleList(const int iSys,
   if (partonSystemsPtr->hasInAB(iSys)) {
     int iA = partonSystemsPtr->getInA(iSys);
     int iB = partonSystemsPtr->getInB(iSys);
-    for (int j = 0; j < (int)iOld.size(); ++j) {
+    for (int j = 0; j < int(iOld.size()); ++j) {
       // Exclude any partons in old state that should be replaced.
       if (iOld[j] == iA) iA = -1;
       if (iOld[j] == iB) iB = -1;
@@ -4509,7 +4531,7 @@ vector<Particle> VinciaCommon::makeParticleList(const int iSys,
     if (iB >= 0) state.push_back(event[iB]);
   } else if (partonSystemsPtr->hasInRes(iSys)) {
     int iRes = partonSystemsPtr->getInRes(iSys);
-    for (int j = 0; j < (int)iOld.size(); ++j) {
+    for (int j = 0; j < int(iOld.size()); ++j) {
       // Exclude any partons in old state that should be replaced.
       if (iOld[j] == iRes){
         iRes = -1;
@@ -4525,7 +4547,7 @@ vector<Particle> VinciaCommon::makeParticleList(const int iSys,
     if (iMot > 0) state.push_back(iMot);
   }
   // Add any post-branching incoming particles.
-  for (int j = 0; j < (int)pNew.size(); ++j) {
+  for (int j = 0; j < int(pNew.size()); ++j) {
     if (!pNew[j].isFinal()) state.push_back(pNew[j]);
   }
 
@@ -4537,7 +4559,7 @@ vector<Particle> VinciaCommon::makeParticleList(const int iSys,
   for (int i = 0; i < partonSystemsPtr->sizeOut(iSys); ++i) {
     int i1 = partonSystemsPtr->getOut(iSys, i);
     // Do not add any that are marked as branched.
-    for (int j = 0; j < (int)iOld.size(); ++j) {
+    for (int j = 0; j < int(iOld.size()); ++j) {
       if (iOld[j] == i1){
         i1 = -1;
         break;
@@ -4546,7 +4568,7 @@ vector<Particle> VinciaCommon::makeParticleList(const int iSys,
     if (i1 >= 0) state.push_back(event[i1]);
   }
   // Add any post-branching outgoing partons.
-  for (int j = 0; j<(int)pNew.size(); ++j)
+  for (int j = 0; j < int(pNew.size()); ++j)
     if (pNew[j].isFinal()) state.push_back(pNew[j]);
 
   // Return the state.
@@ -4849,7 +4871,7 @@ void VinciaCommon::list(const vector<Particle>& state, string title,
     title = "- " + title + "  ";
     int nDashes = 25 - title.size();
     if (nDashes > 0)
-      for (int i(0); i<nDashes; ++i) title += "-";
+      for (int i = 0; i < nDashes; ++i) title += "-";
   }
   cout << " --------  Particle List " << title << "----------";
   cout << "----------------------";
@@ -4857,7 +4879,7 @@ void VinciaCommon::list(const vector<Particle>& state, string title,
   cout << "   ind          id      colours"
        << setw(14) << "px" << setw(10) << "py" << setw(10) << "pz"
        << setw(10) << "e" << setw(11) << "m" << endl;
-  for (int i(0); i<(int)state.size(); ++i)
+  for (int i = 0; i < int(state.size()); ++i)
     cout << " " << num2str(i, 5) << " " << num2str(state[i].id(), 9)
          << "    "
          << num2str(state[i].col(), 4) << " " << num2str(state[i].acol(), 4)
@@ -4896,7 +4918,7 @@ void VinciaCommon::list(const vector<VinciaClustering>& clusterings,
     title = "- " + title + "  ";
     int nDashes = 25 - title.size();
     if (nDashes > 0)
-      for (int i(0); i<nDashes; ++i) title += "-";
+      for (int i = 0; i < nDashes; ++i) title += "-";
   }
   cout << " --------  Clusterings Summary " << title << "----";
   cout << "-------------------";
@@ -4909,7 +4931,7 @@ void VinciaCommon::list(const vector<VinciaClustering>& clusterings,
   cout << "    -> II clusterings: " << setw(2) << nII << endl;
   cout << endl;
   cout << "  Clusterings:" << endl;
-  for (int i(0); i<nTot; ++i) {
+  for (int i = 0; i < nTot; ++i) {
     VinciaClustering c = clusterings.at(i);
     cout << "    Sector " << i << ": " << num2str(c.dau1, 3) << " "
          << num2str(c.dau2, 3) << " " << num2str(c.dau3, 3)

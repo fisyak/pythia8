@@ -5,7 +5,7 @@
 
 // Function definitions (not found in the header) for the PDF, LHAPDF,
 // LHAGrid1, GRV94L, CTEQ5L,  MSTWpdf, CTEQ6pdf, ProtonPoint, GRVpiL, PomFix,
-// PomH1FitAB, // PomH1Jets, PomHISASD, Lepton, LeptonPoint, NeutrinoPoint,
+// PomH1FitAB, PomH1Jets, PomHISASD, Lepton, LeptonPoint, NeutrinoPoint,
 // CJKL, Lepton2gamma, GammaPoint, EPAexternal, nPDF, Isopsin, EPS09,
 // EPPS16 and EPPS21 classes.
 
@@ -448,6 +448,8 @@ void LHAGrid1::init(string pdfWord, string pdfdataPath, Logger* loggerPtr) {
     + "SU21proton.dat";
   else if (pdfSet == 25) dataFile = pdfdataPath
     + "PDF4LHC21_mc_0000.dat";
+  else if (pdfSet == 26) dataFile = pdfdataPath
+    + "NNPDF31_nnlo_as_0118_0000.dat";
 
   // Pomeron PDFs, currently the GKG18 sets.
   else if (pdfSet == 112) dataFile = pdfdataPath
@@ -2211,13 +2213,48 @@ double ProtonPoint::phiFunc(double x, double Q) {
 
 //==========================================================================
 
+// Photon flux from leptons accounting for non-logarithmic correction,
+// S. Frixione, M. L. Mangano, P. Nason and G. Ridolfi, Phys. Lett. B 319,
+// 339 (1993). Applicaple with the EPAexternal flux.
+
+// Constants:
+const double Lepton2gammaNL::ALPHAEM = 0.007297353080;
+
+//--------------------------------------------------------------------------
+
+// Update the virtuality-dependent flux.
+
+void Lepton2gammaNL::xfUpdate(int , double x, double Q2 ) {
+
+  // Update values
+  xg     = 0.;
+  xu     = 0.;
+  xd     = 0.;
+  xubar  = 0.;
+  xdbar  = 0.;
+  xs     = 0.;
+  xsbar  = 0.;
+  xc     = 0.;
+  xcbar  = 0.;
+  xb     = 0.;
+  xbbar  = 0.;
+  xgamma = 0.5 * ALPHAEM / M_PI * ( (1. + pow2(1. - x)) / Q2
+         - 2. * m2lepton * pow2(x) / pow2(Q2));
+
+  // idSav = 9 to indicate that all flavours reset.
+  idSav = 9;
+
+}
+
+//==========================================================================
+
 // Unresolved proton: equivalent photon spectrum  according
 // to the approximation by Drees and Zeppenfeld,
 // Phys.Rev. D39 (1989) 2536.
 // Note that the reference provides the Q^2 integrated flux.
 
 // Constants:
-const double Proton2gammaDZ::ALPHAEM = 0.00729735080;
+const double Proton2gammaDZ::ALPHAEM = 0.007297353080;
 const double Proton2gammaDZ::Q20     = 0.71;
 
 //--------------------------------------------------------------------------
@@ -2260,6 +2297,51 @@ double Proton2gammaDZ::fluxQ2dependence(double Q2) {
 
 //==========================================================================
 
+// Unresolved proton: equivalent photon spectrum accounting for
+// proton mass, form factor and magnetic moment. For further details
+// see: https://jyx.jyu.fi/jyx/Record/jyx_123456789_84037
+
+// Constants:
+const double Proton2gammaEPA::ALPHAEM = 0.007297353080;
+const double Proton2gammaEPA::Q20     = 0.71;
+const double Proton2gammaEPA::MUP     = 2.79;
+
+//--------------------------------------------------------------------------
+
+// Gives a generic Q2-dependent equivalent photon spectrum
+// with the dipole form factor and proton magnetic moment.
+
+void Proton2gammaEPA::xfUpdate(int , double x, double Q2 ) {
+
+  // Proton's magnetic momenent, form factor and photon spectrum.
+  double mup2     = pow2(MUP);
+  double FQ4      = 1. / pow4( 1 + Q2 / Q20 );
+  double tau      = Q2 / (4. * m2proton);
+  double coupling = 0.5 * ALPHAEM / M_PI * FQ4;
+  double fgm      = coupling * ( pow2(x) / Q2 ) * ( 2. * (1. + mup2*tau )
+    / (1. + tau) * ( (1 - x)/pow2(x) - m2proton / Q2 ) + mup2);
+
+  // Update values
+  xg     = 0.;
+  xu     = 0.;
+  xd     = 0.;
+  xubar  = 0.;
+  xdbar  = 0.;
+  xs     = 0.;
+  xsbar  = 0.;
+  xc     = 0.;
+  xcbar  = 0.;
+  xb     = 0.;
+  xbbar  = 0.;
+  xgamma = fgm;
+
+  // idSav = 9 to indicate that all flavours reset.
+  idSav = 9;
+
+}
+
+//==========================================================================
+
 // Unresolved nucleus: equivalent photon approximation
 // for impact parameter integrated flux according to standard
 // form introduced in J.D. Jackson, Classical Electrodynamics,
@@ -2267,7 +2349,7 @@ double Proton2gammaDZ::fluxQ2dependence(double Q2) {
 
 // Constants:
 
-const double Nucleus2gamma::ALPHAEM = 0.00729735080;
+const double Nucleus2gamma::ALPHAEM = 0.007297353080;
 
 // Read in flux parameters.
 
@@ -3634,7 +3716,6 @@ void EPAexternal::init() {
 
   // Approximation suited for lepton beams.
   if (approxMode == 1) {
-
     // Derive kinematics.
     Q2min = 2. * m2 * pow2(xMin) / ( 1. - xMin - m2s
           + sqrt(1. - m2s) * sqrt( pow2(1. - xMin) - m2s) );

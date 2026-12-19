@@ -11,6 +11,7 @@
   <li><a href="#section0">Types of photon processes</a></li>
   <li><a href="#section1">Resolved photon</a></li>
   <li><a href="#section2">Photons from lepton or hadron beams</a></li>
+  <li><a href="#section3">Photoproduction with externally generated events</a></li>
 </ol>
 
  
@@ -362,6 +363,22 @@ collisions, the MPI framework is initialized with several
 values of <i>W</i> from <code>Photon:Wmin</code> to 
 <code>Photon:Wmax</code>. The parameter values are then interpolated 
 for the sampled <i>W</i>. 
+</p> 
+ 
+<a name="section3"></a> 
+<h3>Photoproduction with externally generated events</h3> 
+ 
+<p> 
+It is also possible to shower and hadronize both direct and resolved 
+photoproduction events generated externally. This requires to set 
+flag <code>PDF:beamA2gamma = on </code> or <code>PDF:beamB2gamma = on </code>, 
+depending on which of the beam is emitting the photon. The default fluxes 
+include sampling of the intermediate photon virtuality. If an another type of 
+flux is applied to generate the events, the user should explicitly provide 
+it as demonstrated in the example <code>main344.cc</code>. 
+In case of resolved photons the current implementation relies on tag 
+<code>#xPhotonInBeam1/2</code> in the LHA event files to fix intermediate 
+photon momentum. 
 </p> 
  
 </body>

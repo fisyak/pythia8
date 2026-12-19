@@ -275,9 +275,9 @@ public:
   // Fragmentation weights container.
   WeightsFragmentation* wgtsPtr{};
 
-  // Initialize flavour and shape parameters.
+  // Initialize flavour and shape parameters; shape overloaded for HV.
   void initFlav(int idOld, int idNew);
-  void initShape(double mT2);
+  virtual void initShape(double mT2);
   void initFunc(double a, double b, double c, double z, double zMax,
     double fPrel, double head);
 

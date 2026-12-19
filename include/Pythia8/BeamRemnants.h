@@ -65,7 +65,8 @@ private:
 
   // Constants: could only be changed in the code itself.
   static const bool   ALLOWCOLOURTWICE, CORRECTMISMATCH;
-  static const int    NTRYCOLMATCH, NTRYKINMATCH;
+  static const int    NTRYCOLMATCH, NTRYKINMATCH, NTRYKTSAMPLE,
+                      NTRYKTSAMPLEJOINT;
 
   // Initialization data, read from Settings.
   bool   doPrimordialKT, allowRescatter, doRescatterRestoreY, doReconnect;
@@ -102,6 +103,12 @@ private:
 
   // Do the kinematics of the collision subsystems and two beam remnants.
   bool setKinematics( Event& event);
+
+  // Sample Gaussian kicks and remnant fractions within the allowed region.
+  bool samplePrimordialKT( Event& event, const vector<double>& sHatSys,
+    const vector<double>& kTwidth, const vector<double>& kTcomp,
+    double kTcompSumA, double kTcompSumB, bool constrainRemnants,
+    double xSum[2], double w2Beam[2]);
 
   // Special beam remnant kinematics when only one remnant system added.
   // This is the case e.g for Deeply Inelastic Scattering and photon

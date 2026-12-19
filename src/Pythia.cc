@@ -24,7 +24,7 @@ namespace Pythia8 {
 
 // The current Pythia (sub)version number, to agree with XML version.
 const double Pythia::VERSIONNUMBERHEAD = PYTHIA_VERSION;
-const double Pythia::VERSIONNUMBERCODE = 8.318;
+const double Pythia::VERSIONNUMBERCODE = 8.319;
 
 //--------------------------------------------------------------------------
 
@@ -560,6 +560,10 @@ bool Pythia::init() {
   lhaUpPtr  = beamSetup.lhaUpPtr;
   if (doLHA) processLevel.setLHAPtr( lhaUpPtr);
 
+  // Process level is off when no beams in Les Houches input.
+  if (doLHA && (beamSetup.idA == 0 || beamSetup.idB == 0))
+    doProcessLevel = false;
+
   // Done if only new LHA file.
   if (beamSetup.skipInit) {
     isInit = true;
@@ -604,7 +608,10 @@ bool Pythia::init() {
     registerPhysicsBase(*stringInteractionsPtr);
 
   }
-  stringInteractionsPtr->init();
+  if (!stringInteractionsPtr->init()) {
+    logger.ABORT_MSG("could not initialise string interactions");
+    return false;
+  }
 
   // Back to common initialization. Reset error counters.
   nErrEvent = 0;
@@ -1843,12 +1850,12 @@ void Pythia::banner() {
        << " consisting of:                       |  | \n"
        << " |  |                                        "
        << "                                      |  | \n"
-       << " |  |   Javira Altmann, Christian Bierlich, N"
-       << "aomi Cooke, Nishita Desai,            |  | \n"
-       << " |  |   Ilkka Helenius, Philip Ilten, Joni La"
-       << "ulainen, Leif Lonnblad,               |  | \n"
-       << " |  |   Stephen Mrenna, Christian Preuss, Tor"
-       << "bjorn Sjostrand, and Peter Skands.    |  | \n"
+       << " |  |   Christian Bierlich, Naomi Cooke, Ilkk"
+       << "a Helenius, Philip Ilten,             |  | \n"
+       << " |  |   Albi Kerbizi, Joni Laulainen, Leif Lo"
+       << "nnblad, Stephen Mrenna,               |  | \n"
+       << " |  |   Christian Preuss, Torbjorn Sjostrand,"
+       << " Peter Skands, and Manuel Szewc.      |  | \n"
        << " |  |                                        "
        << "                                      |  | \n"
        << " |  |   The complete list of authors, includi"
@@ -1860,7 +1867,7 @@ void Pythia::banner() {
        << " |  |                                        "
        << "                                      |  | \n"
        << " |  |   The main program reference is C. Bier"
-       << "lich et al,                           |  | \n"
+       << "lich et al.,                          |  | \n"
        << " |  |   'A comprehensive guide to the physics"
        << " and usage of Pythia 8.3',            |  | \n"
        << " |  |   SciPost Phys. Codebases 8-r8.3 (2022)"

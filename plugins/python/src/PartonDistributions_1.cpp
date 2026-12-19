@@ -2419,7 +2419,403 @@ struct PyCallBack_Pythia8_Lepton2gamma : public Pythia8::Lepton2gamma {
 	}
 };
 
-// Pythia8::GammaPoint file:Pythia8/PartonDistributions.h line:914
+// Pythia8::Lepton2gammaNL file:Pythia8/PartonDistributions.h line:916
+struct PyCallBack_Pythia8_Lepton2gammaNL : public Pythia8::Lepton2gammaNL {
+	using Pythia8::Lepton2gammaNL::Lepton2gammaNL;
+
+	bool init(int a0, std::string a1, int a2, class Pythia8::Logger * a3) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "init");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return PDF::init(a0, a1, a2, a3);
+	}
+	void setBeamID(int a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "setBeamID");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		return PDF::setBeamID(a0);
+	}
+	void setExtrapolate(bool a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "setExtrapolate");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		return PDF::setExtrapolate(a0);
+	}
+	bool insideBounds(double a0, double a1) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "insideBounds");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return PDF::insideBounds(a0, a1);
+	}
+	double alphaS(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "alphaS");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::alphaS(a0);
+	}
+	double mQuarkPDF(int a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "mQuarkPDF");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::mQuarkPDF(a0);
+	}
+	int nMembers() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "nMembers");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<int>::value) {
+				static pybind11::detail::override_caster_t<int> caster;
+				return pybind11::detail::cast_ref<int>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<int>(std::move(o));
+		}
+		return PDF::nMembers();
+	}
+	void calcPDFEnvelope(int a0, double a1, double a2, int a3) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "calcPDFEnvelope");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3);
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		return PDF::calcPDFEnvelope(a0, a1, a2, a3);
+	}
+	void calcPDFEnvelope(struct std::pair<int, int> a0, struct std::pair<double, double> a1, double a2, int a3) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "calcPDFEnvelope");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3);
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		return PDF::calcPDFEnvelope(a0, a1, a2, a3);
+	}
+	struct Pythia8::PDF::PDFEnvelope getPDFEnvelope() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "getPDFEnvelope");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<struct Pythia8::PDF::PDFEnvelope>::value) {
+				static pybind11::detail::override_caster_t<struct Pythia8::PDF::PDFEnvelope> caster;
+				return pybind11::detail::cast_ref<struct Pythia8::PDF::PDFEnvelope>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<struct Pythia8::PDF::PDFEnvelope>(std::move(o));
+		}
+		return PDF::getPDFEnvelope();
+	}
+	double gammaPDFxDependence(int a0, double a1) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "gammaPDFxDependence");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::gammaPDFxDependence(a0, a1);
+	}
+	double gammaPDFRefScale(int a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "gammaPDFRefScale");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::gammaPDFRefScale(a0);
+	}
+	int sampleGammaValFlavor(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "sampleGammaValFlavor");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<int>::value) {
+				static pybind11::detail::override_caster_t<int> caster;
+				return pybind11::detail::cast_ref<int>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<int>(std::move(o));
+		}
+		return PDF::sampleGammaValFlavor(a0);
+	}
+	double xfIntegratedTotal(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "xfIntegratedTotal");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::xfIntegratedTotal(a0);
+	}
+	double xGamma() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "xGamma");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::xGamma();
+	}
+	void xPom(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "xPom");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		return PDF::xPom(a0);
+	}
+	double xfFlux(int a0, double a1, double a2) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "xfFlux");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::xfFlux(a0, a1, a2);
+	}
+	double xfApprox(int a0, double a1, double a2) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "xfApprox");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::xfApprox(a0, a1, a2);
+	}
+	double xfGamma(int a0, double a1, double a2) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "xfGamma");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::xfGamma(a0, a1, a2);
+	}
+	double intFluxApprox() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "intFluxApprox");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::intFluxApprox();
+	}
+	bool hasApproxGammaFlux() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "hasApproxGammaFlux");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return PDF::hasApproxGammaFlux();
+	}
+	double getXmin() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "getXmin");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::getXmin();
+	}
+	double getXhadr() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "getXhadr");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::getXhadr();
+	}
+	double sampleXgamma(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "sampleXgamma");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::sampleXgamma(a0);
+	}
+	double sampleQ2gamma(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "sampleQ2gamma");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::sampleQ2gamma(a0);
+	}
+	double fluxQ2dependence(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "fluxQ2dependence");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::fluxQ2dependence(a0);
+	}
+	double xfMax(int a0, double a1, double a2) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "xfMax");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::xfMax(a0, a1, a2);
+	}
+	double xfSame(int a0, double a1, double a2) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "xfSame");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::xfSame(a0, a1, a2);
+	}
+	void setVMDscale(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "setVMDscale");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		return PDF::setVMDscale(a0);
+	}
+	void xfUpdate(int a0, double a1, double a2) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Lepton2gammaNL *>(this), "xfUpdate");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		pybind11::pybind11_fail("Tried to call pure virtual function \"PDF::xfUpdate\"");
+	}
+};
+
+// Pythia8::GammaPoint file:Pythia8/PartonDistributions.h line:939
 struct PyCallBack_Pythia8_GammaPoint : public Pythia8::GammaPoint {
 	using Pythia8::GammaPoint::GammaPoint;
 
@@ -2815,7 +3211,7 @@ struct PyCallBack_Pythia8_GammaPoint : public Pythia8::GammaPoint {
 	}
 };
 
-// Pythia8::Proton2gammaDZ file:Pythia8/PartonDistributions.h line:934
+// Pythia8::Proton2gammaDZ file:Pythia8/PartonDistributions.h line:959
 struct PyCallBack_Pythia8_Proton2gammaDZ : public Pythia8::Proton2gammaDZ {
 	using Pythia8::Proton2gammaDZ::Proton2gammaDZ;
 
@@ -3211,7 +3607,403 @@ struct PyCallBack_Pythia8_Proton2gammaDZ : public Pythia8::Proton2gammaDZ {
 	}
 };
 
-// Pythia8::Nucleus2gamma file:Pythia8/PartonDistributions.h line:959
+// Pythia8::Proton2gammaEPA file:Pythia8/PartonDistributions.h line:983
+struct PyCallBack_Pythia8_Proton2gammaEPA : public Pythia8::Proton2gammaEPA {
+	using Pythia8::Proton2gammaEPA::Proton2gammaEPA;
+
+	bool init(int a0, std::string a1, int a2, class Pythia8::Logger * a3) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "init");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return PDF::init(a0, a1, a2, a3);
+	}
+	void setBeamID(int a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "setBeamID");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		return PDF::setBeamID(a0);
+	}
+	void setExtrapolate(bool a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "setExtrapolate");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		return PDF::setExtrapolate(a0);
+	}
+	bool insideBounds(double a0, double a1) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "insideBounds");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return PDF::insideBounds(a0, a1);
+	}
+	double alphaS(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "alphaS");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::alphaS(a0);
+	}
+	double mQuarkPDF(int a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "mQuarkPDF");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::mQuarkPDF(a0);
+	}
+	int nMembers() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "nMembers");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<int>::value) {
+				static pybind11::detail::override_caster_t<int> caster;
+				return pybind11::detail::cast_ref<int>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<int>(std::move(o));
+		}
+		return PDF::nMembers();
+	}
+	void calcPDFEnvelope(int a0, double a1, double a2, int a3) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "calcPDFEnvelope");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3);
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		return PDF::calcPDFEnvelope(a0, a1, a2, a3);
+	}
+	void calcPDFEnvelope(struct std::pair<int, int> a0, struct std::pair<double, double> a1, double a2, int a3) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "calcPDFEnvelope");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3);
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		return PDF::calcPDFEnvelope(a0, a1, a2, a3);
+	}
+	struct Pythia8::PDF::PDFEnvelope getPDFEnvelope() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "getPDFEnvelope");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<struct Pythia8::PDF::PDFEnvelope>::value) {
+				static pybind11::detail::override_caster_t<struct Pythia8::PDF::PDFEnvelope> caster;
+				return pybind11::detail::cast_ref<struct Pythia8::PDF::PDFEnvelope>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<struct Pythia8::PDF::PDFEnvelope>(std::move(o));
+		}
+		return PDF::getPDFEnvelope();
+	}
+	double gammaPDFxDependence(int a0, double a1) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "gammaPDFxDependence");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::gammaPDFxDependence(a0, a1);
+	}
+	double gammaPDFRefScale(int a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "gammaPDFRefScale");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::gammaPDFRefScale(a0);
+	}
+	int sampleGammaValFlavor(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "sampleGammaValFlavor");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<int>::value) {
+				static pybind11::detail::override_caster_t<int> caster;
+				return pybind11::detail::cast_ref<int>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<int>(std::move(o));
+		}
+		return PDF::sampleGammaValFlavor(a0);
+	}
+	double xfIntegratedTotal(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "xfIntegratedTotal");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::xfIntegratedTotal(a0);
+	}
+	double xGamma() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "xGamma");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::xGamma();
+	}
+	void xPom(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "xPom");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		return PDF::xPom(a0);
+	}
+	double xfFlux(int a0, double a1, double a2) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "xfFlux");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::xfFlux(a0, a1, a2);
+	}
+	double xfApprox(int a0, double a1, double a2) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "xfApprox");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::xfApprox(a0, a1, a2);
+	}
+	double xfGamma(int a0, double a1, double a2) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "xfGamma");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::xfGamma(a0, a1, a2);
+	}
+	double intFluxApprox() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "intFluxApprox");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::intFluxApprox();
+	}
+	bool hasApproxGammaFlux() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "hasApproxGammaFlux");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
+				static pybind11::detail::override_caster_t<bool> caster;
+				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<bool>(std::move(o));
+		}
+		return PDF::hasApproxGammaFlux();
+	}
+	double getXmin() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "getXmin");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::getXmin();
+	}
+	double getXhadr() override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "getXhadr");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>();
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::getXhadr();
+	}
+	double sampleXgamma(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "sampleXgamma");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::sampleXgamma(a0);
+	}
+	double sampleQ2gamma(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "sampleQ2gamma");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::sampleQ2gamma(a0);
+	}
+	double fluxQ2dependence(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "fluxQ2dependence");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::fluxQ2dependence(a0);
+	}
+	double xfMax(int a0, double a1, double a2) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "xfMax");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::xfMax(a0, a1, a2);
+	}
+	double xfSame(int a0, double a1, double a2) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "xfSame");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return PDF::xfSame(a0, a1, a2);
+	}
+	void setVMDscale(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "setVMDscale");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		return PDF::setVMDscale(a0);
+	}
+	void xfUpdate(int a0, double a1, double a2) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Proton2gammaEPA *>(this), "xfUpdate");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		pybind11::pybind11_fail("Tried to call pure virtual function \"PDF::xfUpdate\"");
+	}
+};
+
+// Pythia8::Nucleus2gamma file:Pythia8/PartonDistributions.h line:1009
 struct PyCallBack_Pythia8_Nucleus2gamma : public Pythia8::Nucleus2gamma {
 	using Pythia8::Nucleus2gamma::Nucleus2gamma;
 
@@ -3607,7 +4399,7 @@ struct PyCallBack_Pythia8_Nucleus2gamma : public Pythia8::Nucleus2gamma {
 	}
 };
 
-// Pythia8::EPAexternal file:Pythia8/PartonDistributions.h line:991
+// Pythia8::EPAexternal file:Pythia8/PartonDistributions.h line:1041
 struct PyCallBack_Pythia8_EPAexternal : public Pythia8::EPAexternal {
 	using Pythia8::EPAexternal::EPAexternal;
 
@@ -4003,415 +4795,6 @@ struct PyCallBack_Pythia8_EPAexternal : public Pythia8::EPAexternal {
 	}
 };
 
-// Pythia8::nPDF file:Pythia8/PartonDistributions.h line:1062
-struct PyCallBack_Pythia8_nPDF : public Pythia8::nPDF {
-	using Pythia8::nPDF::nPDF;
-
-	void xfUpdate(int a0, double a1, double a2) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "xfUpdate");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return nPDF::xfUpdate(a0, a1, a2);
-	}
-	void rUpdate(int a0, double a1, double a2) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "rUpdate");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		pybind11::pybind11_fail("Tried to call pure virtual function \"nPDF::rUpdate\"");
-	}
-	bool init(int a0, std::string a1, int a2, class Pythia8::Logger * a3) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "init");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return PDF::init(a0, a1, a2, a3);
-	}
-	void setBeamID(int a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "setBeamID");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return PDF::setBeamID(a0);
-	}
-	void setExtrapolate(bool a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "setExtrapolate");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return PDF::setExtrapolate(a0);
-	}
-	bool insideBounds(double a0, double a1) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "insideBounds");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return PDF::insideBounds(a0, a1);
-	}
-	double alphaS(double a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "alphaS");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return PDF::alphaS(a0);
-	}
-	double mQuarkPDF(int a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "mQuarkPDF");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return PDF::mQuarkPDF(a0);
-	}
-	int nMembers() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "nMembers");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<int>::value) {
-				static pybind11::detail::override_caster_t<int> caster;
-				return pybind11::detail::cast_ref<int>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<int>(std::move(o));
-		}
-		return PDF::nMembers();
-	}
-	void calcPDFEnvelope(int a0, double a1, double a2, int a3) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "calcPDFEnvelope");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return PDF::calcPDFEnvelope(a0, a1, a2, a3);
-	}
-	void calcPDFEnvelope(struct std::pair<int, int> a0, struct std::pair<double, double> a1, double a2, int a3) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "calcPDFEnvelope");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2, a3);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return PDF::calcPDFEnvelope(a0, a1, a2, a3);
-	}
-	struct Pythia8::PDF::PDFEnvelope getPDFEnvelope() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "getPDFEnvelope");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<struct Pythia8::PDF::PDFEnvelope>::value) {
-				static pybind11::detail::override_caster_t<struct Pythia8::PDF::PDFEnvelope> caster;
-				return pybind11::detail::cast_ref<struct Pythia8::PDF::PDFEnvelope>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<struct Pythia8::PDF::PDFEnvelope>(std::move(o));
-		}
-		return PDF::getPDFEnvelope();
-	}
-	double gammaPDFxDependence(int a0, double a1) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "gammaPDFxDependence");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return PDF::gammaPDFxDependence(a0, a1);
-	}
-	double gammaPDFRefScale(int a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "gammaPDFRefScale");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return PDF::gammaPDFRefScale(a0);
-	}
-	int sampleGammaValFlavor(double a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "sampleGammaValFlavor");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<int>::value) {
-				static pybind11::detail::override_caster_t<int> caster;
-				return pybind11::detail::cast_ref<int>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<int>(std::move(o));
-		}
-		return PDF::sampleGammaValFlavor(a0);
-	}
-	double xfIntegratedTotal(double a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "xfIntegratedTotal");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return PDF::xfIntegratedTotal(a0);
-	}
-	double xGamma() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "xGamma");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return PDF::xGamma();
-	}
-	void xPom(double a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "xPom");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return PDF::xPom(a0);
-	}
-	double xfFlux(int a0, double a1, double a2) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "xfFlux");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return PDF::xfFlux(a0, a1, a2);
-	}
-	double xfApprox(int a0, double a1, double a2) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "xfApprox");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return PDF::xfApprox(a0, a1, a2);
-	}
-	double xfGamma(int a0, double a1, double a2) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "xfGamma");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return PDF::xfGamma(a0, a1, a2);
-	}
-	double intFluxApprox() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "intFluxApprox");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return PDF::intFluxApprox();
-	}
-	bool hasApproxGammaFlux() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "hasApproxGammaFlux");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<bool>::value) {
-				static pybind11::detail::override_caster_t<bool> caster;
-				return pybind11::detail::cast_ref<bool>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<bool>(std::move(o));
-		}
-		return PDF::hasApproxGammaFlux();
-	}
-	double getXmin() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "getXmin");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return PDF::getXmin();
-	}
-	double getXhadr() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "getXhadr");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return PDF::getXhadr();
-	}
-	double sampleXgamma(double a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "sampleXgamma");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return PDF::sampleXgamma(a0);
-	}
-	double sampleQ2gamma(double a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "sampleQ2gamma");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return PDF::sampleQ2gamma(a0);
-	}
-	double fluxQ2dependence(double a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "fluxQ2dependence");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return PDF::fluxQ2dependence(a0);
-	}
-	double xfMax(int a0, double a1, double a2) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "xfMax");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return PDF::xfMax(a0, a1, a2);
-	}
-	double xfSame(int a0, double a1, double a2) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "xfSame");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return PDF::xfSame(a0, a1, a2);
-	}
-	void setVMDscale(double a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::nPDF *>(this), "setVMDscale");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return PDF::setVMDscale(a0);
-	}
-};
-
 void bind_Pythia8_PartonDistributions_1(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
 	{ // Pythia8::PomHISASD file:Pythia8/PartonDistributions.h line:687
@@ -4482,7 +4865,15 @@ void bind_Pythia8_PartonDistributions_1(std::function< pybind11::module &(std::s
 		cl.def("sampleQ2gamma", (double (Pythia8::Lepton2gamma::*)(double)) &Pythia8::Lepton2gamma::sampleQ2gamma, "C++: Pythia8::Lepton2gamma::sampleQ2gamma(double) --> double", pybind11::arg("Q2min"));
 		cl.def("assign", (class Pythia8::Lepton2gamma & (Pythia8::Lepton2gamma::*)(const class Pythia8::Lepton2gamma &)) &Pythia8::Lepton2gamma::operator=, "C++: Pythia8::Lepton2gamma::operator=(const class Pythia8::Lepton2gamma &) --> class Pythia8::Lepton2gamma &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::GammaPoint file:Pythia8/PartonDistributions.h line:914
+	{ // Pythia8::Lepton2gammaNL file:Pythia8/PartonDistributions.h line:916
+		pybind11::class_<Pythia8::Lepton2gammaNL, std::shared_ptr<Pythia8::Lepton2gammaNL>, PyCallBack_Pythia8_Lepton2gammaNL, Pythia8::PDF> cl(M("Pythia8"), "Lepton2gammaNL", "");
+		cl.def( pybind11::init<int, double>(), pybind11::arg("idBeamIn"), pybind11::arg("m2leptonIn") );
+
+		cl.def( pybind11::init( [](PyCallBack_Pythia8_Lepton2gammaNL const &o){ return new PyCallBack_Pythia8_Lepton2gammaNL(o); } ) );
+		cl.def( pybind11::init( [](Pythia8::Lepton2gammaNL const &o){ return new Pythia8::Lepton2gammaNL(o); } ) );
+		cl.def("assign", (class Pythia8::Lepton2gammaNL & (Pythia8::Lepton2gammaNL::*)(const class Pythia8::Lepton2gammaNL &)) &Pythia8::Lepton2gammaNL::operator=, "C++: Pythia8::Lepton2gammaNL::operator=(const class Pythia8::Lepton2gammaNL &) --> class Pythia8::Lepton2gammaNL &", pybind11::return_value_policy::reference, pybind11::arg(""));
+	}
+	{ // Pythia8::GammaPoint file:Pythia8/PartonDistributions.h line:939
 		pybind11::class_<Pythia8::GammaPoint, std::shared_ptr<Pythia8::GammaPoint>, PyCallBack_Pythia8_GammaPoint, Pythia8::PDF> cl(M("Pythia8"), "GammaPoint", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::GammaPoint(); }, [](){ return new PyCallBack_Pythia8_GammaPoint(); } ), "doc");
 		cl.def( pybind11::init<int>(), pybind11::arg("idBeamIn") );
@@ -4491,7 +4882,7 @@ void bind_Pythia8_PartonDistributions_1(std::function< pybind11::module &(std::s
 		cl.def( pybind11::init( [](Pythia8::GammaPoint const &o){ return new Pythia8::GammaPoint(o); } ) );
 		cl.def("assign", (class Pythia8::GammaPoint & (Pythia8::GammaPoint::*)(const class Pythia8::GammaPoint &)) &Pythia8::GammaPoint::operator=, "C++: Pythia8::GammaPoint::operator=(const class Pythia8::GammaPoint &) --> class Pythia8::GammaPoint &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::Proton2gammaDZ file:Pythia8/PartonDistributions.h line:934
+	{ // Pythia8::Proton2gammaDZ file:Pythia8/PartonDistributions.h line:959
 		pybind11::class_<Pythia8::Proton2gammaDZ, std::shared_ptr<Pythia8::Proton2gammaDZ>, PyCallBack_Pythia8_Proton2gammaDZ, Pythia8::PDF> cl(M("Pythia8"), "Proton2gammaDZ", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::Proton2gammaDZ(); }, [](){ return new PyCallBack_Pythia8_Proton2gammaDZ(); } ), "doc");
 		cl.def( pybind11::init<int>(), pybind11::arg("idBeamIn") );
@@ -4500,7 +4891,17 @@ void bind_Pythia8_PartonDistributions_1(std::function< pybind11::module &(std::s
 		cl.def( pybind11::init( [](Pythia8::Proton2gammaDZ const &o){ return new Pythia8::Proton2gammaDZ(o); } ) );
 		cl.def("assign", (class Pythia8::Proton2gammaDZ & (Pythia8::Proton2gammaDZ::*)(const class Pythia8::Proton2gammaDZ &)) &Pythia8::Proton2gammaDZ::operator=, "C++: Pythia8::Proton2gammaDZ::operator=(const class Pythia8::Proton2gammaDZ &) --> class Pythia8::Proton2gammaDZ &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::Nucleus2gamma file:Pythia8/PartonDistributions.h line:959
+	{ // Pythia8::Proton2gammaEPA file:Pythia8/PartonDistributions.h line:983
+		pybind11::class_<Pythia8::Proton2gammaEPA, std::shared_ptr<Pythia8::Proton2gammaEPA>, PyCallBack_Pythia8_Proton2gammaEPA, Pythia8::PDF> cl(M("Pythia8"), "Proton2gammaEPA", "");
+		cl.def( pybind11::init( [](){ return new Pythia8::Proton2gammaEPA(); }, [](){ return new PyCallBack_Pythia8_Proton2gammaEPA(); } ), "doc");
+		cl.def( pybind11::init( [](int const & a0){ return new Pythia8::Proton2gammaEPA(a0); }, [](int const & a0){ return new PyCallBack_Pythia8_Proton2gammaEPA(a0); } ), "doc");
+		cl.def( pybind11::init<int, double>(), pybind11::arg("idBeamIn"), pybind11::arg("m2protonIn") );
+
+		cl.def( pybind11::init( [](PyCallBack_Pythia8_Proton2gammaEPA const &o){ return new PyCallBack_Pythia8_Proton2gammaEPA(o); } ) );
+		cl.def( pybind11::init( [](Pythia8::Proton2gammaEPA const &o){ return new Pythia8::Proton2gammaEPA(o); } ) );
+		cl.def("assign", (class Pythia8::Proton2gammaEPA & (Pythia8::Proton2gammaEPA::*)(const class Pythia8::Proton2gammaEPA &)) &Pythia8::Proton2gammaEPA::operator=, "C++: Pythia8::Proton2gammaEPA::operator=(const class Pythia8::Proton2gammaEPA &) --> class Pythia8::Proton2gammaEPA &", pybind11::return_value_policy::reference, pybind11::arg(""));
+	}
+	{ // Pythia8::Nucleus2gamma file:Pythia8/PartonDistributions.h line:1009
 		pybind11::class_<Pythia8::Nucleus2gamma, std::shared_ptr<Pythia8::Nucleus2gamma>, PyCallBack_Pythia8_Nucleus2gamma, Pythia8::PDF> cl(M("Pythia8"), "Nucleus2gamma", "");
 		cl.def( pybind11::init<int, double, double>(), pybind11::arg("idBeamIn"), pybind11::arg("bMinIn"), pybind11::arg("mNucleonIn") );
 
@@ -4508,7 +4909,7 @@ void bind_Pythia8_PartonDistributions_1(std::function< pybind11::module &(std::s
 		cl.def( pybind11::init( [](Pythia8::Nucleus2gamma const &o){ return new Pythia8::Nucleus2gamma(o); } ) );
 		cl.def("assign", (class Pythia8::Nucleus2gamma & (Pythia8::Nucleus2gamma::*)(const class Pythia8::Nucleus2gamma &)) &Pythia8::Nucleus2gamma::operator=, "C++: Pythia8::Nucleus2gamma::operator=(const class Pythia8::Nucleus2gamma &) --> class Pythia8::Nucleus2gamma &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::EPAexternal file:Pythia8/PartonDistributions.h line:991
+	{ // Pythia8::EPAexternal file:Pythia8/PartonDistributions.h line:1041
 		pybind11::class_<Pythia8::EPAexternal, std::shared_ptr<Pythia8::EPAexternal>, PyCallBack_Pythia8_EPAexternal, Pythia8::PDF> cl(M("Pythia8"), "EPAexternal", "");
 		cl.def( pybind11::init( [](int const & a0, double const & a1, class std::shared_ptr<class Pythia8::PDF> const & a2, class std::shared_ptr<class Pythia8::PDF> const & a3, class Pythia8::Info * a4){ return new Pythia8::EPAexternal(a0, a1, a2, a3, a4); }, [](int const & a0, double const & a1, class std::shared_ptr<class Pythia8::PDF> const & a2, class std::shared_ptr<class Pythia8::PDF> const & a3, class Pythia8::Info * a4){ return new PyCallBack_Pythia8_EPAexternal(a0, a1, a2, a3, a4); } ), "doc");
 		cl.def( pybind11::init<int, double, class std::shared_ptr<class Pythia8::PDF>, class std::shared_ptr<class Pythia8::PDF>, class Pythia8::Info *, class Pythia8::Logger *>(), pybind11::arg("idBeamIn"), pybind11::arg("m2In"), pybind11::arg("gammaFluxPtrIn"), pybind11::arg("gammaPDFPtrIn"), pybind11::arg("infoPtrIn"), pybind11::arg("loggerPtrIn") );
@@ -4527,30 +4928,5 @@ void bind_Pythia8_PartonDistributions_1(std::function< pybind11::module &(std::s
 		cl.def("sampleXgamma", (double (Pythia8::EPAexternal::*)(double)) &Pythia8::EPAexternal::sampleXgamma, "C++: Pythia8::EPAexternal::sampleXgamma(double) --> double", pybind11::arg("xMinIn"));
 		cl.def("sampleQ2gamma", (double (Pythia8::EPAexternal::*)(double)) &Pythia8::EPAexternal::sampleQ2gamma, "C++: Pythia8::EPAexternal::sampleQ2gamma(double) --> double", pybind11::arg("Q2minIn"));
 		cl.def("assign", (class Pythia8::EPAexternal & (Pythia8::EPAexternal::*)(const class Pythia8::EPAexternal &)) &Pythia8::EPAexternal::operator=, "C++: Pythia8::EPAexternal::operator=(const class Pythia8::EPAexternal &) --> class Pythia8::EPAexternal &", pybind11::return_value_policy::reference, pybind11::arg(""));
-	}
-	{ // Pythia8::nPDF file:Pythia8/PartonDistributions.h line:1062
-		pybind11::class_<Pythia8::nPDF, std::shared_ptr<Pythia8::nPDF>, PyCallBack_Pythia8_nPDF, Pythia8::PDF> cl(M("Pythia8"), "nPDF", "");
-		cl.def( pybind11::init( [](){ return new PyCallBack_Pythia8_nPDF(); } ), "doc");
-		cl.def( pybind11::init( [](int const & a0){ return new PyCallBack_Pythia8_nPDF(a0); } ), "doc");
-		cl.def( pybind11::init<int, class std::shared_ptr<class Pythia8::PDF>>(), pybind11::arg("idBeamIn"), pybind11::arg("protonPDFPtrIn") );
-
-		cl.def(pybind11::init<PyCallBack_Pythia8_nPDF const &>());
-		cl.def_readwrite("ruv", &Pythia8::nPDF::ruv);
-		cl.def_readwrite("rdv", &Pythia8::nPDF::rdv);
-		cl.def_readwrite("ru", &Pythia8::nPDF::ru);
-		cl.def_readwrite("rd", &Pythia8::nPDF::rd);
-		cl.def_readwrite("rs", &Pythia8::nPDF::rs);
-		cl.def_readwrite("rc", &Pythia8::nPDF::rc);
-		cl.def_readwrite("rb", &Pythia8::nPDF::rb);
-		cl.def_readwrite("rg", &Pythia8::nPDF::rg);
-		cl.def("xfUpdate", (void (Pythia8::nPDF::*)(int, double, double)) &Pythia8::nPDF::xfUpdate, "C++: Pythia8::nPDF::xfUpdate(int, double, double) --> void", pybind11::arg("id"), pybind11::arg("x"), pybind11::arg("Q2"));
-		cl.def("rUpdate", (void (Pythia8::nPDF::*)(int, double, double)) &Pythia8::nPDF::rUpdate, "C++: Pythia8::nPDF::rUpdate(int, double, double) --> void", pybind11::arg(""), pybind11::arg(""), pybind11::arg(""));
-		cl.def("initNPDF", [](Pythia8::nPDF &o, int const & a0) -> void { return o.initNPDF(a0); }, "", pybind11::arg("idBeamIn"));
-		cl.def("initNPDF", (void (Pythia8::nPDF::*)(int, class std::shared_ptr<class Pythia8::PDF>)) &Pythia8::nPDF::initNPDF, "C++: Pythia8::nPDF::initNPDF(int, class std::shared_ptr<class Pythia8::PDF>) --> void", pybind11::arg("idBeamIn"), pybind11::arg("protonPDFPtrIn"));
-		cl.def("getA", (int (Pythia8::nPDF::*)()) &Pythia8::nPDF::getA, "C++: Pythia8::nPDF::getA() --> int");
-		cl.def("getZ", (int (Pythia8::nPDF::*)()) &Pythia8::nPDF::getZ, "C++: Pythia8::nPDF::getZ() --> int");
-		cl.def("setMode", (void (Pythia8::nPDF::*)(double)) &Pythia8::nPDF::setMode, "C++: Pythia8::nPDF::setMode(double) --> void", pybind11::arg("zaIn"));
-		cl.def("resetMode", (void (Pythia8::nPDF::*)()) &Pythia8::nPDF::resetMode, "C++: Pythia8::nPDF::resetMode() --> void");
-		cl.def("assign", (class Pythia8::nPDF & (Pythia8::nPDF::*)(const class Pythia8::nPDF &)) &Pythia8::nPDF::operator=, "C++: Pythia8::nPDF::operator=(const class Pythia8::nPDF &) --> class Pythia8::nPDF &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
 }

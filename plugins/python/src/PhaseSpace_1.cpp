@@ -62,7 +62,7 @@
 	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
 #endif
 
-// Pythia8::PhaseSpaceLHA file:Pythia8/PhaseSpace.h line:610
+// Pythia8::PhaseSpaceLHA file:Pythia8/PhaseSpace.h line:611
 struct PyCallBack_Pythia8_PhaseSpaceLHA : public Pythia8::PhaseSpaceLHA {
 	using Pythia8::PhaseSpaceLHA::PhaseSpaceLHA;
 
@@ -891,6 +891,19 @@ struct PyCallBack_Pythia8_Sigma2gg2QQbar3S11g : public Pythia8::Sigma2gg2QQbar3S
 		}
 		return SigmaProcess::setIdInDiff(a0, a1);
 	}
+	double findTopRes(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Sigma2gg2QQbar3S11g *>(this), "findTopRes");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return SigmaProcess::findTopRes(a0);
+	}
 	void onInitInfoPtr() override {
 		pybind11::gil_scoped_acquire gil;
 		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Sigma2gg2QQbar3S11g *>(this), "onInitInfoPtr");
@@ -1598,6 +1611,19 @@ struct PyCallBack_Pythia8_Sigma2gg2QQbar3S11gm : public Pythia8::Sigma2gg2QQbar3
 			return pybind11::detail::cast_safe<void>(std::move(o));
 		}
 		return SigmaProcess::setIdInDiff(a0, a1);
+	}
+	double findTopRes(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Sigma2gg2QQbar3S11gm *>(this), "findTopRes");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return SigmaProcess::findTopRes(a0);
 	}
 	void onInitInfoPtr() override {
 		pybind11::gil_scoped_acquire gil;
@@ -2333,6 +2359,19 @@ struct PyCallBack_Pythia8_Sigma2gg2QQbar3PJ1g : public Pythia8::Sigma2gg2QQbar3P
 		}
 		return SigmaProcess::setIdInDiff(a0, a1);
 	}
+	double findTopRes(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Sigma2gg2QQbar3PJ1g *>(this), "findTopRes");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return SigmaProcess::findTopRes(a0);
+	}
 	void onInitInfoPtr() override {
 		pybind11::gil_scoped_acquire gil;
 		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::Sigma2gg2QQbar3PJ1g *>(this), "onInitInfoPtr");
@@ -2402,7 +2441,7 @@ struct PyCallBack_Pythia8_Sigma2gg2QQbar3PJ1g : public Pythia8::Sigma2gg2QQbar3P
 
 void bind_Pythia8_PhaseSpace_1(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
-	{ // Pythia8::PhaseSpaceLHA file:Pythia8/PhaseSpace.h line:610
+	{ // Pythia8::PhaseSpaceLHA file:Pythia8/PhaseSpace.h line:611
 		pybind11::class_<Pythia8::PhaseSpaceLHA, std::shared_ptr<Pythia8::PhaseSpaceLHA>, PyCallBack_Pythia8_PhaseSpaceLHA, Pythia8::PhaseSpace> cl(M("Pythia8"), "PhaseSpaceLHA", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::PhaseSpaceLHA(); }, [](){ return new PyCallBack_Pythia8_PhaseSpaceLHA(); } ) );
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_PhaseSpaceLHA const &o){ return new PyCallBack_Pythia8_PhaseSpaceLHA(o); } ) );
@@ -2414,7 +2453,7 @@ void bind_Pythia8_PhaseSpace_1(std::function< pybind11::module &(std::string con
 		cl.def("sigmaSumSigned", (double (Pythia8::PhaseSpaceLHA::*)() const) &Pythia8::PhaseSpaceLHA::sigmaSumSigned, "C++: Pythia8::PhaseSpaceLHA::sigmaSumSigned() const --> double");
 		cl.def("assign", (class Pythia8::PhaseSpaceLHA & (Pythia8::PhaseSpaceLHA::*)(const class Pythia8::PhaseSpaceLHA &)) &Pythia8::PhaseSpaceLHA::operator=, "C++: Pythia8::PhaseSpaceLHA::operator=(const class Pythia8::PhaseSpaceLHA &) --> class Pythia8::PhaseSpaceLHA &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::Rambo file:Pythia8/PhaseSpace.h line:652
+	{ // Pythia8::Rambo file:Pythia8/PhaseSpace.h line:653
 		pybind11::class_<Pythia8::Rambo, std::shared_ptr<Pythia8::Rambo>> cl(M("Pythia8"), "Rambo", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::Rambo(); } ) );
 		cl.def( pybind11::init<class Pythia8::Rndm *>(), pybind11::arg("rndmPtrIn") );

@@ -88,16 +88,16 @@ the built-in print function in Python. Note this means that a string
 representation via <code>str</code> is also available for these 
 classes in Python.</li> 
 <li>Derived classes in Python can be passed back to PYTHIA, and should 
-be available for all classes. See <code>main293.py</code> for a direct 
+be available for all classes. See <code>main903.py</code> for a direct 
 Python translation of the C++ <code>main242.cc</code> example which 
 uses a derived class from the <code>UserHooks</code> class to veto 
 events.</li> 
 <li>Events can be generated in parallel using 
 <code>PythiaParallel</code> and providing an analysis function written 
-in Python. This is demonstrated in <code>main292.py</code>.</li> 
+in Python. This is demonstrated in <code>main902.py</code>.</li> 
 <li>Events can be generated in batch using Awkward arrays, see below 
-for more details as well as <code>main247.py</code> and 
-<code>main248.py</code>.</li> 
+for more details as well as <code>main907.py</code> and 
+<code>main908.py</code>.</li> 
 <li>The constant <code>Pythia::info</code> member is available as 
 <code>Pythia::infoPython</code>. Note, this creates a new instance of 
 the <code>Info</code> class, and so needs to be called each time the 
@@ -123,13 +123,14 @@ the HepMC3 standard is so widely used to interace between particle
 physics tools, a pure Python implementation of the 
 <code>Pythia8ToFilteredHepMC3</code> class is available through the 
 Python interface.An example of how to use the tool is given in 
-<code>examples/main299.py</code>. 
+<code>examples/main909.py</code>. 
 <pre> 
 convert = pythia8.Pythia8ToFilteredHepMC3() 
 event = convert.hepmc3.GenEvent() 
 convert.fill_next_event(event, pythia = pythia) 
 </pre> 
-Here, <code>hepmc3</code> is the Python module providing the HepMC backend. This class uses either the 
+Here, <code>hepmc3</code> is the Python module providing the HepMC backend. 
+This class uses either the 
 <a href="https://pypi.org/project/pyhepmc/"><code>pyhepmc</code></a> or 
 <a href="https://pypi.org/project/HepMC3/"><code>HepMC3</code></a> 
 Python packages as this HepMC3 backend. The preferred backend can be 
@@ -184,7 +185,7 @@ option is to batch translate events to Python using the
 library</a>. In this way, the event translation is all done in a 
 single C++ call for a group of events, rather than on a per particle 
 basis. An example on how to generate events with the Awkward interface 
-are given in <code>main297.py</code>. 
+are given in <code>main907.py</code>. 
  
 <p/> 
 For this batch interface to work, your Python version must be greater 
@@ -224,7 +225,7 @@ than <code>1</code>. This is the same as <code>"skip"</code> but event
 generation will terminate after <code>fac*nEvents</code> attempts have 
 been made to generate an event and an exception will be thrown.</li> 
 </ul> 
-Some examples are given in <code>main298.py</code>. 
+Some examples are given in <code>main908.py</code>. 
  
 <p/> 
 There are two other features for batch generation. First, 
@@ -249,7 +250,7 @@ This allows for analyses to be performed on the event record with
 slicing. Some examples can be found in the <a 
 href="https://awkward-array.org/doc/main/getting-started/jagged-ragged-awkward-arrays.html" 
 target="_top"> Awkward array documentation</a>, as well as in 
-<code>main297.py</code>. 
+<code>main907.py</code>. 
  
 <p/> 
 Limited event-level information is available through the batch interface. 
@@ -285,7 +286,7 @@ generate the Python interface.
 The <code>Vistas</code> class of the Python interface provides an interactive 
 tool to visualize Pythia events using the Hep Software Foundation (HSF) 
 <a href="https://hepsoftwarefoundation.org/phoenix/">Phoenix</a> event 
-display viewer. The <code>main300.py</code> example demonstrates how to 
+display viewer. The <code>main910.py</code> example demonstrates how to 
 use this visualization class. Once an event has been generated, 
 the following will then launch a web-browser display of the event. 
 <pre> 
@@ -293,8 +294,8 @@ the following will then launch a web-browser display of the event.
     viewer.display() 
 </pre> 
 An interactive Jupyter tutorial on how to explore these visualized events is 
-available through the 
-<a href="https://gitlab.com/mcgen-ct/tutorials/-/blob/main/pythia/vistas.ipynb"> 
+available through the <a 
+href="https://gitlab.com/mcgen-ct/tutorials/-/blob/main/pythia/vistas.ipynb"> 
   MCgen repository</a>. 
  
 <a name="section3"></a> 

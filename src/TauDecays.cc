@@ -387,17 +387,19 @@ bool TauDecays::externalMechanism(Event &event) {
   } else if (tauExt == 1) {
     if (mediator.pol() == 9) mediator.pol(event[mediator.iTopCopyId()].pol());
     if (mediator.pol() == 9) return false;
-    particles[1] = mediator;
-    if (abs(mediator.id()) == 22)
-      hardME = hmeGamma2TwoFermions.initChannel(particles);
-    else if (abs(mediator.id()) == 23 || abs(mediator.id()) == 32)
-      hardME = hmeZ2TwoFermions.initChannel(particles);
-    else if (abs(mediator.id()) == 24 || abs(mediator.id()) == 34)
-      hardME = hmeW2TwoFermions.initChannel(particles);
-    else if (abs(mediator.id()) == 25 || abs(mediator.id()) == 35 ||
-             abs(mediator.id()) == 36 || abs(mediator.id()) == 37)
-      hardME = hmeHiggs2TwoFermions.initChannel(particles);
+    // Select the matrix element before modifying the particles.
+    HelicityMatrixElement* hme = nullptr;
+    int idAbs = abs(mediator.id());
+    if (idAbs == 22) hme = &hmeGamma2TwoFermions;
+    else if (idAbs == 23 || idAbs == 32) hme = &hmeZ2TwoFermions;
+    else if (idAbs == 24 || idAbs == 34) hme = &hmeW2TwoFermions;
+    else if (idAbs == 25 || idAbs == 35 || idAbs == 36 || idAbs == 37)
+      hme = &hmeHiggs2TwoFermions;
     else return false;
+    // Replace the incoming particles with the mediator.
+    particles.erase(particles.begin());
+    particles[0] = mediator;
+    hardME = hme->initChannel(particles);
 
   // Unknown mechanism.
   } else return false;

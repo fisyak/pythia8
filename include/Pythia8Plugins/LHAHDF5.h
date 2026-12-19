@@ -224,6 +224,8 @@ bool LHAupH5::setEvent(int idProc) {
   particles = !isOldFormat ? lheEvts2Sav.mkEvent(nRead)
     : lheEvtsSav.mkEvent(nRead);
 
+  if( particles.size() < 3 ) return false;
+
   // Set particles.
   int nPtcls = 0;
   for (int iPtcl(0); iPtcl<int(particles.size()); ++iPtcl) {

@@ -45,6 +45,17 @@ public:
     pythia.init();
   }
 
+  // Constructor for Hidden-Valley fragmentation, given the settings and
+  // particle data of the Pythia object used to generate the events. The
+  // z parameters are then {aLund, bLund, rFact[0], ..., rFact[7]}.
+  KinematicVariations(Settings &settings, ParticleData &particleData) :
+    pythia(settings, particleData, false),
+    wgtsPtr(&pythia.info.weightContainerPtr->weightsFragmentationHV) {
+    pythia.settings.flag("ProcessLevel:all", false);
+    pythia.settings.flag("Print:quiet", true);
+    pythia.init();
+  }
+
   // Write string breaks.
   string write(const vector<int>& breaks) {
     string out = "{";
@@ -62,14 +73,22 @@ public:
     return weight(aLund, bLund, rFactC, rFactB, zIntBreaks, zDblBreaks) *
       weight(sigma, pTBreaks);
   }
+  double weight(const vector<double>& zParms, double sigma,
+    const vector<int>& zIntBreaks, const vector<double>& zDblBreaks,
+    const vector<double>& pTBreaks) {
+    return weight(zParms, zIntBreaks, zDblBreaks) * weight(sigma, pTBreaks);
+  }
 
   // Calculate just the z weight.
   double weight(double aLund, double bLund, double rFactC, double rFactB,
     const vector<int>& zIntBreaks, const vector<double>& zDblBreaks) {
+    return weight({aLund, bLund, rFactC, rFactB}, zIntBreaks, zDblBreaks);
+  }
+  double weight(const vector<double>& zParms,
+    const vector<int>& zIntBreaks, const vector<double>& zDblBreaks) {
     double wgt = 1.;
     for (int iBrk = 0; iBrk < int(zIntBreaks.size()/2); ++iBrk) {
-      wgt *= pythia.info.weightContainerPtr
-        ->weightsFragmentation.zWeight(aLund, bLund, rFactC, rFactB,
+      wgt *= wgtsPtr->zWeight(zParms,
           zIntBreaks[2*iBrk + 0], zIntBreaks[2*iBrk + 1],
           zDblBreaks[3*iBrk + 0], zDblBreaks[3*iBrk + 1],
           zDblBreaks[3*iBrk + 2]);
@@ -81,8 +100,7 @@ public:
   double weight(double sigma, const vector<double>& pTBreaks) {
     double wgt = 1.;
     for (int iBrk = 0; iBrk < int(pTBreaks.size()); ++iBrk)
-      wgt *= pythia.info.weightContainerPtr
-        ->weightsFragmentation.pTWeight(sigma, pTBreaks[iBrk]);
+      wgt *= wgtsPtr->pTWeight(sigma, pTBreaks[iBrk]);
     return wgt;
   }
 
@@ -90,6 +108,10 @@ private:
 
   // Pythia object.
   Pythia pythia;
+
+  // Fragmentation weights used, standard or Hidden Valley.
+  WeightsFragmentation* wgtsPtr{
+    &pythia.info.weightContainerPtr->weightsFragmentation};
 
 };
 

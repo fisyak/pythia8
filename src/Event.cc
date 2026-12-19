@@ -74,7 +74,7 @@ double Particle::y(double mCut) const {
 double Particle::y(double mCut, RotBstMatrix& M) const {
   Vec4 pCopy = pSave;
   pCopy.rotbst(M);
-  double mTmin = max( mCut, sqrt( m2() + pCopy.pT2()) );
+  double mTmin = sqrt(max( pow2(mCut),  m2() + pCopy.pT2()) );
   double eMin  = sqrt( pow2(mTmin) + pow2(pCopy.pz()) );
   double temp = log( ( eMin + abs(pCopy.pz()) ) / mTmin );
   return (pCopy.pz() > 0.) ? temp : -temp;

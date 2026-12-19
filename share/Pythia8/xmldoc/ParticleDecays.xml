@@ -158,12 +158,13 @@ mechanism can be determined either using <code>internal</code> matrix
 elements or <code>external</code> SPINUP information provided in the 
 event, e.g. via Les Houches Event Files (LHEF). The SPINUP digit is 
 interpreted as the particle helicity state in the lab frame: 
-<ei>-1</ei> and <ei>1</ei> are longitudinal and <ei>0</ei> is 
-transverse. Other values are not valid. For internal determination any 
-<ei>tau</ei> pair or single <ei>tau</ei> from the processes of the 
-previous list can be handeled. For external determination of a single 
-uncorrelated <ei>tau</ei>, its helicity state is set to its SPINUP 
-information. When the SPINUP for the <ei>tau</ei> is not valid, 
+<ei>-1</ei> and <ei>1</ei> are negative and positive helicity, 
+transverse for a vector boson, and <ei>0</ei> is longitudinal for a 
+massive vector boson. Other values are not valid. For internal 
+determination any <ei>tau</ei> pair or single <ei>tau</ei> from the 
+processes of the previous list can be handeled. For external determination 
+of a single uncorrelated <ei>tau</ei>, its helicity state is set to its 
+SPINUP information. When the SPINUP for the <ei>tau</ei> is not valid, 
 e.g. when FSR is applied, the SPINUP for the first copy of that 
 <ei>tau</ei> is used instead unless also invalid. While Pythia does 
 not internally produce events with polarized beams, beam polarization 

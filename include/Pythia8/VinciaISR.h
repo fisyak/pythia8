@@ -922,7 +922,7 @@ public:
   void addRescue(int iTrial) {nShouldRescue[iTrial]++;}
   int getNshouldRescue(int iTrial) {return nShouldRescue[iTrial];}
   void resetRescue() {
-    for (int i=0; i<(int)nShouldRescue.size(); i++) nShouldRescue[i] = 0;}
+    for (int i = 0; i < int(nShouldRescue.size()); i++) nShouldRescue[i] = 0;}
 
   // Function to return number of trial generators for this antenna.
   int nTrialGenerators() const {return trialGenPtrsSav.size();}
@@ -1164,14 +1164,14 @@ public:
 
   // Evolution windows, phase space region boundaries.
   int getRegion(double q) {
-    for (int i=1; i<(int)regMinScalesSav.size(); i++)
+    for (int i = 1; i < int(regMinScalesSav.size()); i++)
       if (q < regMinScalesSav[i]) return i-1;
-    return (int)regMinScalesSav.size() - 1;}
+    return int(regMinScalesSav.size()) - 1;}
 
   // Evolution window, phase space region boundaries.
   double getQmin(int iRegion) {
     iRegion = max(0,iRegion);
-    iRegion = min(iRegion,(int)regMinScalesSav.size()-1);
+    iRegion = min(iRegion,int(regMinScalesSav.size())-1);
     return regMinScalesSav[iRegion];}
 
   // Number of active flavors.
@@ -1202,7 +1202,7 @@ public:
   // Function to ask if a system is hard.
   bool isSysHard(int iSys) {
     if (!isInit) return false;
-    if ((int)isHardSys.size() <= iSys) return false;
+    if (int(isHardSys.size()) <= iSys) return false;
     return isHardSys[iSys];}
 
   // Return a vector of the masses.
@@ -1213,9 +1213,9 @@ public:
   // Get number of branchings in a system (return -1 if no such system).
   int getNbranch(int iSys = -1) {
     int n = 0;
-    if (iSys < 0) for (int i = 0; i < (int)nBranchISR.size(); ++i)
+    if (iSys < 0) for (int i = 0; i < int(nBranchISR.size()); ++i)
                     n += nBranchISR[iSys];
-    else if (iSys < (int)nBranchISR.size()) n = nBranchISR[iSys];
+    else if (iSys < int(nBranchISR.size())) n = nBranchISR[iSys];
     else n = -1;
     return n;}
 

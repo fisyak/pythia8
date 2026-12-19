@@ -410,19 +410,6 @@ struct PyCallBack_Pythia8_HVStringZ : public Pythia8::HVStringZ {
 		}
 		return HVStringZ::init();
 	}
-	double zFrag(int a0, int a1, double a2) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::HVStringZ *>(this), "zFrag");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
-			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
-				static pybind11::detail::override_caster_t<double> caster;
-				return pybind11::detail::cast_ref<double>(std::move(o), caster);
-			}
-			return pybind11::detail::cast_safe<double>(std::move(o));
-		}
-		return HVStringZ::zFrag(a0, a1, a2);
-	}
 	double stopMass() override {
 		pybind11::gil_scoped_acquire gil;
 		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::HVStringZ *>(this), "stopMass");
@@ -461,6 +448,19 @@ struct PyCallBack_Pythia8_HVStringZ : public Pythia8::HVStringZ {
 			return pybind11::detail::cast_safe<double>(std::move(o));
 		}
 		return HVStringZ::stopSmear();
+	}
+	double zFrag(int a0, int a1, double a2) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::HVStringZ *>(this), "zFrag");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1, a2);
+			if (pybind11::detail::cast_is_temporary_value_reference<double>::value) {
+				static pybind11::detail::override_caster_t<double> caster;
+				return pybind11::detail::cast_ref<double>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<double>(std::move(o));
+		}
+		return StringZ::zFrag(a0, a1, a2);
 	}
 	double zLund(double a0, double a1, double a2, double a3) override {
 		pybind11::gil_scoped_acquire gil;
@@ -526,6 +526,19 @@ struct PyCallBack_Pythia8_HVStringZ : public Pythia8::HVStringZ {
 			return pybind11::detail::cast_safe<double>(std::move(o));
 		}
 		return StringZ::bAreaLund();
+	}
+	void initShape(double a0) override {
+		pybind11::gil_scoped_acquire gil;
+		pybind11::function overload = pybind11::get_overload(static_cast<const Pythia8::HVStringZ *>(this), "initShape");
+		if (overload) {
+			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
+			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
+				static pybind11::detail::override_caster_t<void> caster;
+				return pybind11::detail::cast_ref<void>(std::move(o), caster);
+			}
+			return pybind11::detail::cast_safe<void>(std::move(o));
+		}
+		return StringZ::initShape(a0);
 	}
 	void onInitInfoPtr() override {
 		pybind11::gil_scoped_acquire gil;
@@ -862,9 +875,6 @@ void bind_Pythia8_HiddenValleyFragmentation(std::function< pybind11::module &(st
 		cl.def( pybind11::init( [](Pythia8::HVStringZ const &o){ return new Pythia8::HVStringZ(o); } ) );
 		cl.def("preinit", (void (Pythia8::HVStringZ::*)(int, double, double)) &Pythia8::HVStringZ::preinit, "C++: Pythia8::HVStringZ::preinit(int, double, double) --> void", pybind11::arg("setabsigmaIn"), pybind11::arg("rescalebsigmaIn"), pybind11::arg("mVecRatioIn"));
 		cl.def("init", (bool (Pythia8::HVStringZ::*)()) &Pythia8::HVStringZ::init, "C++: Pythia8::HVStringZ::init() --> bool");
-		cl.def("zFrag", [](Pythia8::HVStringZ &o, int const & a0) -> double { return o.zFrag(a0); }, "", pybind11::arg("idOld"));
-		cl.def("zFrag", [](Pythia8::HVStringZ &o, int const & a0, int const & a1) -> double { return o.zFrag(a0, a1); }, "", pybind11::arg("idOld"), pybind11::arg("idNew"));
-		cl.def("zFrag", (double (Pythia8::HVStringZ::*)(int, int, double)) &Pythia8::HVStringZ::zFrag, "C++: Pythia8::HVStringZ::zFrag(int, int, double) --> double", pybind11::arg("idOld"), pybind11::arg("idNew"), pybind11::arg("mT2"));
 		cl.def("stopMass", (double (Pythia8::HVStringZ::*)()) &Pythia8::HVStringZ::stopMass, "C++: Pythia8::HVStringZ::stopMass() --> double");
 		cl.def("stopNewFlav", (double (Pythia8::HVStringZ::*)()) &Pythia8::HVStringZ::stopNewFlav, "C++: Pythia8::HVStringZ::stopNewFlav() --> double");
 		cl.def("stopSmear", (double (Pythia8::HVStringZ::*)()) &Pythia8::HVStringZ::stopSmear, "C++: Pythia8::HVStringZ::stopSmear() --> double");

@@ -1383,7 +1383,7 @@ private:
   HelicitySampler helSampler;
 
   // Matching settings.
-  bool matchingFullColour, matchingScaleIsAbs, useInternalMEs;
+  bool matchingFullColour, matchingScaleIsAbs, useInternalMEs, sectorShower;
   int  modeMECs;
   int  matchingRegOrder, matchingRegShape;
   int  maxMECs2to1, maxMECs2to2, maxMECs2toN, maxMECsResDec, maxMECsMPI;

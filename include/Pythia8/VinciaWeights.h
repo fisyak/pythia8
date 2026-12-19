@@ -35,7 +35,7 @@ public:
 
   // Reset all internal values;
   void clear() override {
-    for (size_t i=0; i < weightValues.size(); ++i) weightValues[i] = 1.;}
+    for (size_t i = 0; i < weightValues.size(); ++i) weightValues[i] = 1.;}
 
   // Access the weight labels.
   string weightLabel(int iWeightIn = 0) {

@@ -68,12 +68,12 @@ void ColourFlow::addChain(int charge, int flavStart, int flavEnd,
     if (abs(flavStart) != 21 && abs(flavEnd) != 21) {
 
       // Loop over all existing pseudochains.
-      for (int index=1; index<baseIndex; ++index) {
+      for (int index = 1; index < baseIndex; ++index) {
         int chainsIndexNew = baseIndex + index;
 
         // Insert in all possible ways.
         vector<int> newIndices;
-        for(int icharge=0; icharge<4; ++icharge) {
+        for(int icharge = 0; icharge < 4; ++icharge) {
           int oldIndex = index*4+icharge;
           addChain(oldIndex,chainsIndexNew,iChain,newIndices);
         }
@@ -109,11 +109,11 @@ void ColourFlow::addChain(int charge, int flavStart, int flavEnd,
     if (abs(flavStart) != abs(flavEnd) && iChain > 1
       && usedIndices.size() > 1) {
       // Loop over all existing chains.
-      for (int iChainOld(0); iChainOld<iChain; ++iChainOld) {
+      for (int iChainOld = 0; iChainOld < iChain; ++iChainOld) {
         int baseIndexOld = pow(2, iChainOld);
         // Insert into new pseudochains in all possible ways.
         vector<int> newIndices;
-        for (int iNew(1); iNew<(int)usedIndices.size(); ++iNew) {
+        for (int iNew = 1; iNew < int(usedIndices.size()); ++iNew) {
           int oldIndex = usedIndices.at(iNew);
           // Don't add a chain to a pseudochain that already contains it.
           bool skip = false;
@@ -308,7 +308,7 @@ void ColourFlow::print(bool printpsch) {
       << tab << "  Negative charge pseudochains: " << countMinus << "\n";
   if (printpsch) {
     cout << tab << "  All pseudochains: \n";
-    for(auto it = pseudochains.begin(); it!= pseudochains.end(); ++it) {
+    for(auto it = pseudochains.begin(); it != pseudochains.end(); ++it) {
       cout<<tab<<"    Index = "<< it->first;
       auto kit = it->second.begin();
       auto kitEnd = it->second.end();
@@ -316,11 +316,11 @@ void ColourFlow::print(bool printpsch) {
           << " hasInitial = "<< kit->hasInitial
           << " nOrderings = "<< it->second.size()
           << " Chains: ";
-      for( ; kit!=kitEnd; ++kit) {
+      for( ; kit != kitEnd; ++kit) {
         cout << "(";
         auto jit=kit->chainlist.begin();
         auto jitEnd=kit->chainlist.end();
-        for( ; jit!=jitEnd; ++jit) cout<<" "<< *jit;
+        for( ; jit != jitEnd; ++jit) cout<<" "<< *jit;
         cout << " ) ";
       }
       cout << "\n";
@@ -331,7 +331,8 @@ void ColourFlow::print(bool printpsch) {
   int nResChains = 0;
   stringstream ss;
   for(auto itRes = resChains.begin(); itRes != resChains.end(); ++itRes) {
-    int nIdentical((itRes->second).size()), nChainsNow(0);
+    int nIdentical((itRes->second).size());
+    int nChainsNow(0);
     for(auto psch = itRes->second.begin(); psch != itRes->second.end();
         ++psch) nChainsNow += psch->chainlist.size();
     nResChains += nChainsNow;
@@ -461,7 +462,7 @@ void ColourFlow::addChain(int oldIndex, int chainsIndex, int iChain,
 // Remove all chains in a pseudochain from list of unassigned chains.
 
 void ColourFlow::selectPseudochain(vector<int>& psch) {
-  for(auto it = psch.begin() ; it!= psch.end(); ++it) selectChain(*it);}
+  for(auto it = psch.begin() ; it != psch.end(); ++it) selectChain(*it);}
 
 //--------------------------------------------------------------------------
 
@@ -471,7 +472,7 @@ void ColourFlow::selectChain(int iChain) {
   if (chainToIndices.find(iChain)!= chainToIndices.end()) {
     // Remove any pseudochains that this chain is involved in.
     vector<int>::iterator it = chainToIndices[iChain].begin();
-    for( ; it!= chainToIndices[iChain].end(); ++it) {
+    for( ; it != chainToIndices[iChain].end(); ++it) {
       if (pseudochains.find(*it)!=pseudochains.end()) {
         int nRm = int(pseudochains[*it].size());
         // Update counters.
@@ -501,7 +502,7 @@ void ColourFlow::addResonances(vector<int>& idsIn,
   }
 
   // Loop over idsIn.
-  for(unsigned int iid=0; iid<idsIn.size(); iid++) {
+  for(unsigned int iid = 0; iid < idsIn.size(); iid++) {
     int idNow = idsIn.at(iid);
     // Count how many times we have seen this id.
     if (idCounter[cIndex].find(idNow)==idCounter[cIndex].end()) {
@@ -585,7 +586,7 @@ void HistoryNode::setClusterList(shared_ptr<VinciaMergingHooks>
   }
 
   // Loop over all chains.
-  for (int iChain(0); iChain<(int)clusterableChains.size(); ++iChain) {
+  for (int iChain = 0; iChain < int(clusterableChains.size()); ++iChain) {
     // For VBF, need one quark pair per line.
     int nMinQQbarNow = doVBF ? 1 : nMinQQbar;
 
@@ -597,10 +598,11 @@ void HistoryNode::setClusterList(shared_ptr<VinciaMergingHooks>
 
     // Find candidate clusterings and qqbar pairs.
     vector<VinciaClustering> candidates;
-    int nQ(0), nQbar(0);
+    int nQ(0);
+    int nQbar(0);
 
     // Count quarks and antiquarks in this chain.
-    for (int iPtcl(0); iPtcl<(int)clusChain.size(); ++iPtcl) {
+    for (int iPtcl = 0; iPtcl < int(clusChain.size()); ++iPtcl) {
       if (state[clusChain.at(iPtcl)].isQuark()) {
         int colType = state[clusChain.at(iPtcl)].colType();
         if (!state[clusChain.at(iPtcl)].isFinal()) colType *=-1;
@@ -623,11 +625,11 @@ void HistoryNode::setClusterList(shared_ptr<VinciaMergingHooks>
     }
 
     // Loop over particles in current chain.
-    for (int iPtcl(0); iPtcl<(int)clusChain.size(); ++iPtcl) {
+    for (int iPtcl = 0; iPtcl < int(clusChain.size()); ++iPtcl) {
       // Fetch daughters of this clustering.
       int dau1 = (iPtcl == 0 ? clusChain.back() : clusChain[iPtcl-1]);
       int dau2 = clusChain[iPtcl];
-      int dau3 = (iPtcl == (int)(clusChain.size()-1) ?
+      int dau3 = (iPtcl == int(clusChain.size()-1) ?
         clusChain.front() : clusChain[iPtcl+1]);
 
       if (verboseIn >= VinciaConstants::DEBUG) {
@@ -741,7 +743,7 @@ void HistoryNode::setClusterList(shared_ptr<VinciaMergingHooks>
 
     // Now loop over candidate clusterings.
     for (auto itClus = candidates.begin();
-      itClus!=candidates.end(); ++itClus) {
+      itClus != candidates.end(); ++itClus) {
 
       int dau1 = itClus->dau1;
       int dau2 = itClus->dau2;
@@ -771,7 +773,7 @@ void HistoryNode::setClusterList(shared_ptr<VinciaMergingHooks>
 
       // Loop over all histories for this post-branching state
       // and save corresponding clusterings.
-      for (int iHist(0); iHist<(int)clusterings.size(); ++iHist) {
+      for (int iHist = 0; iHist < int(clusterings.size()); ++iHist) {
         // Fetch information about antenna function.
         bool isFSR = clusterings.at(iHist).isFSR;
         enum AntFunType antFunType = clusterings.at(iHist).antFunType;
@@ -988,7 +990,7 @@ bool HistoryNode::doClustering(VinciaClustering& clus, Event& clusEvent,
   sysToOut[0] = pair<int,int>(0,0);
 
   int iOffset = 3;
-  for (int iPart=1; iPart!=state.size(); ++iPart) {
+  for (int iPart = 1; iPart != state.size(); ++iPart) {
     Particle p;
     if (iPart==ijEvt) {
       ++iOffset;
@@ -1019,7 +1021,7 @@ bool HistoryNode::doClustering(VinciaClustering& clus, Event& clusEvent,
   // Update daughter indices for resonances.
   if (sysToOut.size() > 1) {
     // Particle 6 is the first that can have a resonance as parent.
-    for (int iPart(6); iPart<clusEvent.size(); ++iPart) {
+    for (int iPart = 6; iPart < clusEvent.size(); ++iPart) {
       int iMotherOld = clusEvent[iPart].mother1();
       int iMotherNew = oldToNewIndices[iMotherOld];
       if (clusEvent[iMotherNew].isResonance()) {
@@ -1031,7 +1033,7 @@ bool HistoryNode::doClustering(VinciaClustering& clus, Event& clusEvent,
     }
   }
   if (verboseIn >= VinciaConstants::DEBUG) {
-    printOut(__METHOD_NAME__, "Found " + num2str((int)sysToOut.size(),2)
+    printOut(__METHOD_NAME__, "Found " + num2str(int(sysToOut.size()),2)
       + " systems:");
     auto it = sysToOut.begin();
     for ( ; it != sysToOut.end(); ++it)
@@ -1062,7 +1064,7 @@ bool HistoryNode::doClustering(VinciaClustering& clus, Event& clusEvent,
   }
 
   // Update daughters.
-  for (int iPart(1); iPart<clusEvent.size(); ++iPart) {
+  for (int iPart = 1; iPart < clusEvent.size(); ++iPart) {
     if (iPart == inA || iPart == inB) {
       clusEvent[iPart].daughters(sysToOut[0].first,sysToOut[0].second);
     } else if (sysToOut.find(iPart) != sysToOut.end()) {
@@ -1078,9 +1080,9 @@ bool HistoryNode::doClustering(VinciaClustering& clus, Event& clusEvent,
 
   // Update colour chains.
   clusChains.clear();
-  for (unsigned int iChain =0; iChain<clusterableChains.size(); ++iChain) {
+  for (unsigned int iChain = 0; iChain < clusterableChains.size(); ++iChain) {
     vector<int> newChain;
-    for (unsigned int iPos=0; iPos< clusterableChains.at(iChain).size();
+    for (unsigned int iPos = 0; iPos < clusterableChains.at(iChain).size();
          ++iPos) {
       int iPart = clusterableChains.at(iChain).at(iPos);
       if (iPart == ijEvt) {
@@ -1200,7 +1202,7 @@ double VinciaHistory::getWeightCKKWL() {
   // Loop over systems.
   auto itHistory = historyBest.begin();
   auto itEndHistory = historyBest.end();
-  for( ; itHistory!= itEndHistory; ++itHistory) {
+  for( ; itHistory != itEndHistory; ++itHistory) {
 
     int iSys = itHistory->first;
     vector<HistoryNode>& history = itHistory->second;
@@ -1240,7 +1242,7 @@ double VinciaHistory::getWeightCKKWL() {
 
     // Loop over nodes in history starting with Born.
     // NB: last shower step starting from S_n will be performed in main shower.
-    for (int iNode(history.size()-1); iNode > 0; --iNode) {
+    for (int iNode = history.size()-1; iNode > 0; --iNode) {
       HistoryNode& nodeNow = history.at(iNode);
 
       // Get end scale for trial shower.
@@ -1366,7 +1368,7 @@ Event VinciaHistory::getFirstClusteredEventAboveTMS() {
   clusteredState.clear();
 
   // Loop over systems.
-  for (auto itSys(historyBest.begin()); itSys!=historyBest.end(); ++itSys) {
+  for (auto itSys(historyBest.begin()); itSys != historyBest.end(); ++itSys) {
     vector<HistoryNode>& history = itSys->second;
 
     // Continue if this history is incomplete.
@@ -1376,14 +1378,14 @@ Event VinciaHistory::getFirstClusteredEventAboveTMS() {
 
     // Loop through history of this system and find first node above MS.
     // Start at second node, as first node is the input state.
-    for (int iNode(1); iNode < int(history.size()); ++iNode) {
+    for (int iNode = 1; iNode < int(history.size()); ++iNode) {
       HistoryNode& node = history.at(iNode);
 
       // If above MS, save this node and break out of loop.
       if (node.getEvolNow() < qms) continue;
       if (clusteredState.size() == 0) clusteredState = node.state;
       else {
-        for (int iPtcl(3); iPtcl<node.state.size(); ++iPtcl)
+        for (int iPtcl = 3; iPtcl < node.state.size(); ++iPtcl)
           clusteredState.append(node.state[iPtcl]);
       }
       break;
@@ -1413,7 +1415,7 @@ int VinciaHistory::getNClusterSteps() {
   auto itEnd = historyBest.end();
 
   // Loop over systems.
-  for( ; itSys!=itEnd; ++itSys) {
+  for( ; itSys != itEnd; ++itSys) {
     int nClusSys = itSys->second.size() -1;
     nClus+= nClusSys;
   }
@@ -1488,7 +1490,7 @@ void VinciaHistory::findBestHistory() {
 
   // Loop over all viable colour orderings and find the parton shower
   // history.
-  for (unsigned int iPerm=0; iPerm<nPerms; ++iPerm) {
+  for (unsigned int iPerm = 0; iPerm < nPerms; ++iPerm) {
     // Debug printout.
     if (verbose >= VinciaConstants::DEBUG) {
       printOut(__METHOD_NAME__,"Constructing history for colour flow:");
@@ -1601,10 +1603,10 @@ unsigned int VinciaHistory::countPerms() {
 
   // 2.) Analyse charge and flavours of the chain ends.
   int chargeSum = 0;
-  int nColChains = (int)colChainsSav.size();
+  int nColChains = int(colChainsSav.size());
   ColourFlow colFlowOrig;
   // Add colour chains.
-  for (int ichain=0; ichain<nColChains; ++ichain) {
+  for (int ichain = 0; ichain < nColChains; ++ichain) {
     int idFront = state[colChainsSav.at(ichain).front()].id();
     int chargeFront = state[colChainsSav.at(ichain).front()].chargeType();
     if (!state[colChainsSav.at(ichain).front()].isFinal()) {
@@ -1701,7 +1703,7 @@ bool VinciaHistory::getColChains() {
   incoming.push_back(state[2].daughter1());
 
   auto iIn = incoming.begin();
-  for( ; iIn!=incoming.end(); ++iIn) {
+  for( ; iIn != incoming.end(); ++iIn) {
     // Check this is indeed incoming, and that we haven't seen before.
     if (!state[*iIn].isFinal() && indexToAcol.find(*iIn)==indexToAcol.end()) {
       // Treat incoming col as acol.
@@ -1726,7 +1728,7 @@ bool VinciaHistory::getColChains() {
   }
 
   // Fetch outgoing partons' colours.
-  for(int iPart=3; iPart<state.size(); iPart++) {
+  for(int iPart = 3; iPart < state.size(); iPart++) {
     if (state[iPart].isFinal()) {
       if (state[iPart].acol()!=0) {
         indexToAcol[iPart]=state[iPart].acol();
@@ -1862,7 +1864,7 @@ bool VinciaHistory::getColChains() {
 void VinciaHistory::printChains() {
 
   string tab ="  ";
-  int nChains = (int)colChainsSav.size();
+  int nChains = int(colChainsSav.size());
   cout << "\n --------- Colour Chain Summary -------------------------------\n"
        << tab << "Found " << nChains << " colour "
        << (nChains>1 ? "chains." : "chain.") << endl;
@@ -1908,21 +1910,21 @@ bool VinciaHistory::assignResChains(map<int, map<int,int>>& idCounter,
 
   // Outside loop over charge index.
   auto chargeIt = idCounter.begin();
-  for( ; chargeIt!= idCounter.end() ; ++chargeIt) {
+  for( ; chargeIt != idCounter.end() ; ++chargeIt) {
 
     int cIndex = chargeIt->first;
 
     // Outside loop over all resonance ids.
     auto idIt = chargeIt->second.begin();
     auto idItStop = chargeIt->second.end();
-    for( ; idIt!=idItStop; ++idIt) {
+    for( ; idIt != idItStop; ++idIt) {
       // ID of this resonance.
       int id = idIt->first;
       // How many identical copies?
       int nCopies = idIt->second;
 
       // Loop over each res to select.
-      for(int iCopy=0; iCopy<nCopies; ++iCopy) {
+      for(int iCopy = 0; iCopy < nCopies; ++iCopy) {
         // Make assignment for this copy in all possible ways.
         if (!assignNext(flowsSoFar,true,id,cIndex)) {
           if (verbose >= VinciaConstants::DEBUG) {
@@ -1954,7 +1956,7 @@ bool VinciaHistory::assignResFromEvent(map<int, map<int,int> >& idCounter,
 
   // Outside loop over charge index.
   auto chargeIt = idCounter.begin();
-  for( ; chargeIt!= idCounter.end() ; ++chargeIt) {
+  for( ; chargeIt != idCounter.end() ; ++chargeIt) {
 
     int cIndex = chargeIt->first;
     map<int,int> idsLeft;
@@ -1962,7 +1964,7 @@ bool VinciaHistory::assignResFromEvent(map<int, map<int,int> >& idCounter,
     // Outside loop over all resonance ids.
     auto idIt = chargeIt->second.begin();
     auto idItStop = chargeIt->second.end();
-    for( ; idIt!=idItStop; ++idIt) {
+    for( ; idIt != idItStop; ++idIt) {
       // ID of this resonance.
       int id = idIt->first;
       // How many identical copies?
@@ -1986,7 +1988,7 @@ bool VinciaHistory::assignResFromEvent(map<int, map<int,int> >& idCounter,
         }
 
         // Loop over indices.
-        for(int iIndex=0; iIndex<nInRecord; iIndex++) {
+        for(int iIndex = 0; iIndex < nInRecord; iIndex++) {
           int index = resIDToIndices[id].at(iIndex);
           // Fetch the chains for this index.
           vector<int> chains = resIndexToChains[index];
@@ -2032,7 +2034,7 @@ bool VinciaHistory::assignNext(vector<ColourFlow>& flowsSoFar, bool isRes,
   flowsSoFar.clear();
 
   // Loop over flows so far.
-  for(int iFlow=0; iFlow<int(flowsSav.size());++iFlow) {
+  for(int iFlow = 0; iFlow < int(flowsSav.size());++iFlow) {
 
     ColourFlow flowNow = flowsSav.at(iFlow);
 
@@ -2065,7 +2067,7 @@ bool VinciaHistory::assignNext(vector<ColourFlow>& flowsSoFar, bool isRes,
     auto itpseudochain = flowNow.pseudochains.upper_bound(lastIndex);
 
     // Loop over all available pseudochains for this selection.
-    for( ; itpseudochain!= flowNow.pseudochains.end(); ++itpseudochain) {
+    for( ; itpseudochain != flowNow.pseudochains.end(); ++itpseudochain) {
       int index = itpseudochain->first;
 
       // Extra conditions for resonances.
@@ -2100,7 +2102,7 @@ bool VinciaHistory::assignNext(vector<ColourFlow>& flowsSoFar, bool isRes,
 
       // Loop over all orderings for this pseudochain.
       int nOrderings = itpseudochain->second.size();
-      for(int iorder=0; iorder<nOrderings; ++iorder) {
+      for(int iorder = 0; iorder < nOrderings; ++iorder) {
 
         // Make a new copy.
         ColourFlow newFlow = flowNow;
@@ -2136,7 +2138,7 @@ bool VinciaHistory::assignThis(vector< ColourFlow > &flowsSoFar, int id,
 
   // Calculate the pseudochain index.
   int assignIndex=cIndex;
-  for(auto itchain = chains.begin() ; itchain!=chains.end(); ++itchain) {
+  for(auto itchain = chains.begin() ; itchain != chains.end(); ++itchain) {
     int baseIndex = pow(2,*itchain);
     assignIndex+=4*baseIndex;
   }
@@ -2148,7 +2150,7 @@ bool VinciaHistory::assignThis(vector< ColourFlow > &flowsSoFar, int id,
   flowsSoFar.clear();
 
   // Loop over flows so far.
-  for(int iFlow=0; iFlow<int(flowsSav.size());++iFlow) {
+  for(int iFlow = 0; iFlow < int(flowsSav.size());++iFlow) {
 
     ColourFlow flowNow = flowsSav.at(iFlow);
 
@@ -2168,7 +2170,7 @@ bool VinciaHistory::assignThis(vector< ColourFlow > &flowsSoFar, int id,
 
     // Loop over all orderings for this pseudochain.
     int nOrderings = itpseudochain->second.size();
-    for(int iorder=0; iorder<nOrderings; ++iorder) {
+    for(int iorder = 0; iorder < nOrderings; ++iorder) {
 
       // Make a new copy.
       ColourFlow newFlow = flowNow;
@@ -2207,7 +2209,7 @@ bool VinciaHistory::assignBeamChains(vector<ColourFlow>& flowsSoFar) {
   int nMin = vinMergingHooksPtr->getNChainsMin();
   if (nMin>0) {
     // Firstly, make nMin selections.
-    for(int iSelect=0; iSelect<nMin; ++iSelect) {
+    for(int iSelect = 0; iSelect < nMin; ++iSelect) {
       assignNext(flowsSoFar);
     }
 
@@ -2217,7 +2219,7 @@ bool VinciaHistory::assignBeamChains(vector<ColourFlow>& flowsSoFar) {
 
       // Sort out finished / unfinished.
       vector<ColourFlow> unfinished;
-      for(int iFlow=0; iFlow!=int(flowsSoFar.size()); ++iFlow) {
+      for(int iFlow = 0; iFlow != int(flowsSoFar.size()); ++iFlow) {
         // Get number of chains remaining.
         if (flowsSoFar.at(iFlow).getNChainsLeft()==0) {
           // Nothing left to do: save and continue.
@@ -2415,7 +2417,7 @@ HistoryNodes VinciaHistory::initHistoryNodes(ColourFlow& flow) {
   newState[0]=state[0];
 
   // Copy across system and beams.
-  for (int i=1; i<=2; i++) {
+  for (int i = 1; i <= 2; i++) {
     newState.append(state[i]);
   }
   // Copy accross incoming.
@@ -2432,11 +2434,11 @@ HistoryNodes VinciaHistory::initHistoryNodes(ColourFlow& flow) {
     beamChains = systems[0];
     auto itBeamChain= systems[0].begin();
     auto itEnd= systems[0].end();
-    for( ; itBeamChain!=itEnd; ++itBeamChain) {
+    for( ; itBeamChain != itEnd; ++itBeamChain) {
       size_t posChain = itBeamChain - systems[0].begin();
       auto itPart=itBeamChain->begin();
       auto itPartEnd=itBeamChain->end();
-      for( ; itPart!=itPartEnd; ++itPart) {
+      for( ; itPart != itPartEnd; ++itPart) {
         // Skip incoming.
         if (*itPart == inA || *itPart == inB) {
           continue;
@@ -2453,7 +2455,7 @@ HistoryNodes VinciaHistory::initHistoryNodes(ColourFlow& flow) {
 
   // Add any leptonically-decaying singlet resonances.
   map<int, vector<int> > leptons;
-  for(int iPart=3; iPart<int(state.size()); ++iPart) {
+  for(int iPart = 3; iPart < int(state.size()); ++iPart) {
     if (state[iPart].isResonance()) {
       // Skip coloured.
       if (state[iPart].colType() != 0) continue;
@@ -2476,7 +2478,7 @@ HistoryNodes VinciaHistory::initHistoryNodes(ColourFlow& flow) {
   map<int, int> iResToSys;
   auto itSys = sysToRes.begin();
   auto itSysEnd = sysToRes.end();
-  for( ; itSys!=itSysEnd; ++itSys) {
+  for( ; itSys != itSysEnd; ++itSys) {
     int iSys = itSys->first;
     int idRes = itSys->second;
     // Get momentum of resonance.
@@ -2484,7 +2486,7 @@ HistoryNodes VinciaHistory::initHistoryNodes(ColourFlow& flow) {
     vector<int> resChain = systems[iSys].front();
     auto itChain = resChain.begin();
     auto itChainEnd = resChain.end();
-    for( ; itChain!=itChainEnd; ++itChain) {
+    for( ; itChain != itChainEnd; ++itChain) {
       pRes+= state[*itChain].p();
     }
     int iNew = newState.append(
@@ -2494,7 +2496,7 @@ HistoryNodes VinciaHistory::initHistoryNodes(ColourFlow& flow) {
 
   // Add any leptons that are attached to the beams.
   if (hasBeam) {
-    for(int iPart(5); iPart<int(state.size()); ++iPart) {
+    for(int iPart = 5; iPart < int(state.size()); ++iPart) {
       if (!state[iPart].isLepton()) continue;
       if (state[iPart].mother1() == 3 && state[iPart].mother2() == 4) {
         int iNew = newState.append(state[iPart]);
@@ -2512,12 +2514,12 @@ HistoryNodes VinciaHistory::initHistoryNodes(ColourFlow& flow) {
 
   // Add leptons that are attached to resonances.
   auto itlepton = leptons.begin();
-  for(; itlepton!=leptons.end(); ++itlepton) {
+  for(; itlepton != leptons.end(); ++itlepton) {
     if (itlepton->second.size() == 0) continue;
     int iRes = itlepton->first;
     int d1=newState.size();
     auto it=itlepton->second.begin();
-    for( ; it!=itlepton->second.end(); ++it) {
+    for( ; it != itlepton->second.end(); ++it) {
       int iNew = newState.append(state[*it]);
       newState[iNew].mothers(iRes,0);
     }
@@ -2536,7 +2538,7 @@ HistoryNodes VinciaHistory::initHistoryNodes(ColourFlow& flow) {
   // Create history for each hadronically decaying resonance.
   auto itRes = iResToSys.begin();
   auto itResEnd = iResToSys.end();
-  for( ; itRes!=itResEnd; ++itRes) {
+  for( ; itRes != itResEnd; ++itRes) {
 
     // Make a new node.
     HistoryNode resNode = beamNode;
@@ -2549,7 +2551,7 @@ HistoryNodes VinciaHistory::initHistoryNodes(ColourFlow& flow) {
     vector<int> daughters;
     auto itChain = systems[iSys].front().begin();
     auto itChainEnd = systems[iSys].front().end();
-    for( ; itChain!=itChainEnd; ++itChain) {
+    for( ; itChain != itChainEnd; ++itChain) {
       // Add this daughter.
       int iNew = resNode.state.append(state[*itChain]);
       // Update mother info.
@@ -2598,12 +2600,12 @@ map<int,vector< vector<int> > > VinciaHistory::getSystems( ColourFlow& flow,
   if (nBeamChains>0)
     systems[iSys] = vector< vector<int> >(nBeamChains,vector<int>());
   // Loop over pseudochains.
-  for( int iChain=0; iChain<nBeamChains; ++iChain) {
+  for( int iChain = 0; iChain < nBeamChains; ++iChain) {
     PseudoChain & pschainNow = flow.beamChains.at(iChain);
     // Convert pseudochain into vector of int.
 
     // Loop over all chains in pschain.
-    for(int jChain=0; jChain<int(pschainNow.chainlist.size()); ++jChain) {
+    for(int jChain = 0; jChain < int(pschainNow.chainlist.size()); ++jChain) {
       // Get colour chain.
       int chainIndex = pschainNow.chainlist.at(jChain);
       vector<int> chain = colChainsSav.at(chainIndex);
@@ -2616,12 +2618,12 @@ map<int,vector< vector<int> > > VinciaHistory::getSystems( ColourFlow& flow,
   // Deal with resonances.
   auto itRes = flow.resChains.begin();
   auto itResEnd = flow.resChains.end();
-  for( ; itRes!= itResEnd; ++itRes) {
+  for( ; itRes != itResEnd; ++itRes) {
     int idRes = itRes->first;
     int nCopies = int(itRes->second.size());
 
     // Loop over copies.
-    for(int iCopy=0; iCopy!=nCopies; ++iCopy) {
+    for(int iCopy = 0; iCopy != nCopies; ++iCopy) {
 
       // Get next system number.
       iSys++;
@@ -2636,7 +2638,8 @@ map<int,vector< vector<int> > > VinciaHistory::getSystems( ColourFlow& flow,
       PseudoChain& pschainNow = itRes->second.at(iCopy);
 
       // Loop over all chains in pseudo chain.
-      for(int jChain=0; jChain<int(pschainNow.chainlist.size()); ++jChain) {
+      for (int jChain = 0; jChain < int(pschainNow.chainlist.size());
+           ++jChain) {
         // Get colour chain.
         int chainIndex = pschainNow.chainlist.at(jChain);
         vector<int> chain = colChainsSav.at(chainIndex);
@@ -2684,7 +2687,7 @@ bool VinciaHistory::isBorn(const HistoryNode& nodeIn, bool isRes) {
 
     // Count partons.
     int nPartons=0;
-    for(int ichain=0; ichain<nChains; ++ichain) {
+    for(int ichain = 0; ichain < nChains; ++ichain) {
       nPartons+= nodeIn.clusterableChains.at(ichain).size();
     }
     if (nPartons > vinMergingHooksPtr->getNPartons()) {
@@ -2753,7 +2756,7 @@ double VinciaHistory::calcME2guess(vector<HistoryNode>& history, bool isRes) {
   double ME2sector = calcME2Born(*itNode,isRes);
 
   // Iterate over all nodes in history except first.
-  for( ; itNode!=history.rend()-1; ++itNode) {
+  for( ; itNode != history.rend()-1; ++itNode) {
 
     // Fetch the clustering that lead to this state.
     VinciaClustering & clusNow = itNode->lastClustering;
@@ -2782,12 +2785,12 @@ double VinciaHistory::calcME2Born(const HistoryNode & bornNode, bool isRes) {
     int iRes = born[daughters.front()].mother1();
     parts.push_back(born[iRes]);
     auto itDau = daughters.begin();
-    for( ; itDau!= daughters.end(); ++itDau) {
+    for( ; itDau != daughters.end(); ++itDau) {
       parts.push_back(born[*itDau]);
     }
     nIn = 1;
   } else {
-    for(int i=3; i!=int(born.size()); ++i) {
+    for(int i = 3; i != int(born.size()); ++i) {
       parts.push_back(born[i]);
       if (!born[i].isFinal()) ++nIn;
     }
@@ -2975,7 +2978,7 @@ double VinciaHistory::getStartScale(Event& event, bool isRes) {
     // Else check if this event has final-state jets or photons.
     else {
       bool hasRad = false;
-      for (int i(5); i<event.size(); ++i) {
+      for (int i = 5; i < event.size(); ++i) {
         if (!event[i].isFinal()) continue;
         int idAbs = event[i].idAbs();
         if (idAbs <= 5 || idAbs == 21 || idAbs == 22) hasRad = true;
@@ -2989,7 +2992,7 @@ double VinciaHistory::getStartScale(Event& event, bool isRes) {
   }
   // Otherwise find the resonance that has decayed (should only be one).
   else {
-    for(int iPart=0; iPart<int(event.size()); ++iPart) {
+    for(int iPart = 0; iPart < int(event.size()); ++iPart) {
       if (!event[iPart].isFinal() && event[iPart].isResonance() ) {
         mSys = event[iPart].mCalc();
       }
@@ -3048,7 +3051,7 @@ double VinciaHistory::qNextTrial(double qStart, Event& evtIn) {
     newProcess = evtOut;
     newProcessScale = qtrial;
     int sizeOld = int(evtIn.size());
-    for(int iNew=sizeOld; iNew<newProcess.size(); ++iNew) {
+    for(int iNew = sizeOld; iNew < newProcess.size(); ++iNew) {
       if (newProcess[iNew].statusAbs()==31) {
         newProcess[iNew].statusCode(21);
       }

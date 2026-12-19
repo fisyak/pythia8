@@ -632,6 +632,8 @@ bool LHAup::setOldEventLHEF() {
   setIdX( id1InSave, id2InSave, x1InSave, x2InSave);
   setPdf( id1pdfInSave, id2pdfInSave, x1pdfInSave, x2pdfInSave,
     scalePDFInSave, pdf1InSave, pdf2InSave, getPDFSave);
+  if (hasXgamma1sampled || hasXgamma2sampled)
+    setXResolvedGamma( x1ResolvedGammaInSave, x2ResolvedGammaInSave);
   if (getScaleShowers)
     setScaleShowers( scaleShowersInSave[0], scaleShowersInSave[1]);
 
@@ -958,9 +960,11 @@ bool LHAupLHEF::setNewEventLHEF() {
   aqedupSave  = reader.hepeup.AQEDUP;
   aqcdupSave  = reader.hepeup.AQCDUP;
 
-  // Reset particlesSave vector, add slot-0 empty particle.
+  // Reset particlesSave vector, add slot-0 empty particle,
+  // clear optional info.
   particlesSave.clear();
   particlesSave.push_back( Pythia8::LHAParticle() );
+  clearResolvedGamma();
 
   // Read in particle info one by one, and store it.
   // Note unusual C++ loop range, to better reflect LHA/Fortran standard.
@@ -986,11 +990,15 @@ bool LHAupLHEF::setNewEventLHEF() {
       icolup1, icolup2, pup1, pup2, pup3, pup4, pup5, vtimup, spinup, -1.) );
   }
 
-  // Flavour and x values of hard-process initiators.
-  id1InSave = particlesSave[1].idPart;
-  id2InSave = particlesSave[2].idPart;
-  x1InSave  = (eBeamA() > 0.) ? particlesSave[1].ePart / eBeamA() : 0.;
-  x2InSave  = (eBeamB() > 0.) ? particlesSave[2].ePart / eBeamB() : 0.;
+  // Flavour and x values of hard-process initiators, when present.
+  bool hasInA = nupSave >= 1 && particlesSave[1].statusPart == -1;
+  bool hasInB = nupSave >= 2 && particlesSave[2].statusPart == -1;
+  id1InSave = hasInA ? particlesSave[1].idPart : 0;
+  id2InSave = hasInB ? particlesSave[2].idPart : 0;
+  x1InSave  = (hasInA && eBeamA() > 0.)
+    ? particlesSave[1].ePart / eBeamA() : 0.;
+  x2InSave  = (hasInB && eBeamB() > 0.)
+    ? particlesSave[2].ePart / eBeamB() : 0.;
 
   // Parse event comments and look for optional info on the way.
   std::string line, tag;
@@ -1008,6 +1016,18 @@ bool LHAupLHEF::setNewEventLHEF() {
               >> scalePDFInSave >> pdf1InSave >> pdf2InSave;
       if (!getinfo) return false;
       getPDFSave = true;
+    // Extract momentum fraction of photon in beam A in resolved
+    // photoproduction if present.
+    } else if (tag == "#xPhotonInBeam1") {
+      getinfo >> x1ResolvedGammaInSave;
+      if (!getinfo) return false;
+      hasXgamma1sampled = true;
+    // Extract momentum fraction of photon in beam B in resolved
+    // photoproduction if present.
+    } else if (tag == "#xPhotonInBeam2") {
+      getinfo >> x2ResolvedGammaInSave;
+      if (!getinfo) return false;
+      hasXgamma2sampled = true;
     // Extract shower scales info if present.
     } else if (tag == "#scaleShowers") {
       getinfo >> scaleShowersInSave[0] >> scaleShowersInSave[1];

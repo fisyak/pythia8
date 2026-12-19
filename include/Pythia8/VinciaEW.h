@@ -569,7 +569,7 @@ class EWAntenna {
     ss << "Brancher = (" << iMot << ", " << polMot
        << "), Recoiler = " << iRec;
     printOut(__METHOD_NAME__, ss.str());
-    for (int i = 0; i < (int)brVec.size(); i++) brVec[i].print();}
+    for (int i = 0; i < int(brVec.size()); i++) brVec[i].print();}
 
   // Initialize pointers.
   void initPtr(Info* infoPtrIn, VinciaCommon* vinComPtrIn, AlphaEM* alphaPtrIn,
@@ -605,15 +605,17 @@ class EWAntenna {
   int getIndexMot() {return iMot;};
   int getIndexRec() {return iRec;};
 
-  // Check if splitting to fermions, inital, or resoance.
+  // Check if splitting to fermions, inital, or resonance.
   bool isSplitToFermions() {
     return brTrial != nullptr && brTrial->isSplitToFermions;}
   virtual bool isInitial() {return false;}
   virtual bool isResonanceDecay() {return false;}
 
   // Select a channel.
-  bool selectChannel(int idx, const double& cSum, const map<double, int>&
-    cSumSoFar, int& idi, int& idj, double& mi2, double& mj2);
+  // Returns pointer to selected branching (= nullptr in case of failure).
+  EWBranching* selectChannel(int idx, const double& cSum,
+    const map<double, int>& cSumSoFar, int& idi, int& idj,
+    double& mi2, double& mj2);
 
 protected:
 
@@ -738,7 +740,7 @@ public:
   // Constructor.
   EWAntennaII(BeamParticle* beamAPtrIn, BeamParticle* beamBPtrIn):
     beamAPtr(beamAPtrIn), beamBPtr(beamBPtrIn), shh(0), xMot(0), xRec(0),
-      vetoResonanceProduction(false), TINYPDFtrial(1e-10) {;}
+      isIA(true), vetoResonanceProduction(false), TINYPDFtrial(1e-10) {;}
 
   // Overridden virtual functions.
   bool init(Event &event, int iMotIn, int iRecIn, int iSysIn,
@@ -759,6 +761,8 @@ private:
   double shh;
   // Antenna hadronic momentum fractions.
   double xMot, xRec;
+  // Is the mother (I) the incoming parton from beam A or beam B?
+  bool isIA;
   // Controls if resonances with too large offshellness are vetoed.
   bool vetoResonanceProduction;
   // Global recoil momenta.
@@ -788,11 +792,11 @@ public:
     AmpCalculator * ampCalcIn):
     shh(0), iSysSav(0), resDecOnlySav(false), q2Cut(0), q2Trial(0),
     lastWasSplitSav(false), lastWasDecSav(false), lastWasInitialSav(false),
-    lastWasBelowCut(false), ISav(0), KSav(0), brMapFinal(brMapFinalIn),
+    ISav(0), KSav(0), brMapFinal(brMapFinalIn),
     brMapInitial(brMapInitialIn), brMapResonance(brMapResonanceIn),
     cluMapFinal(cluMapFinalIn), cluMapInitial(cluMapInitialIn),
     ampCalcPtr(ampCalcIn), isInit(false), doVetoHardEmissions(false),
-    verbose(false), vetoHardEmissionsDeltaR2(0) {clearLastTrial();}
+    verbose(false) {clearLastTrial();}
 
   // Initialize pointers.
   void initPtr(Info* infoPtrIn, VinciaCommon* vinComPtrIn, AlphaEM* alIn) {
@@ -806,16 +810,17 @@ public:
 
   // Initialize.
   void init(BeamParticle* beamAPtrIn, BeamParticle* beamBPtrIn)  {
-  beamAPtr = beamAPtrIn; beamBPtr = beamBPtrIn;
-  doVetoHardEmissions = settingsPtr->flag("Vincia:EWoverlapVeto");
-  vetoHardEmissionsDeltaR2 =
-    pow2(settingsPtr->parm("Vincia:EWoverlapVetoDeltaR"));
-  isInit = true;}
+    beamAPtr = beamAPtrIn; beamBPtr = beamBPtrIn;
+    doVetoHardEmissions = settingsPtr->flag("Vincia:EWoverlapVeto");
+    isInit = true;}
 
   // Set verbosity.
   void setVerbose(int verboseIn) {verbose = verboseIn;}
 
-  // Prepare an event.
+  // Prepare an event. If resDecOnlyIn = true, only resonance decays (and no
+  // EW shower branchings) are generated; this choice is kept when the system
+  // is rebuilt by buildSystem() after each branching, until prepare() is
+  // called again.
   bool prepare(Event &event, int iSysIn, double q2CutIn, bool resDecOnlyIn) {
     iSysSav = iSysIn; resDecOnlySav = resDecOnlyIn; q2Cut = q2CutIn;
     shh = infoPtr->s(); return buildSystem(event);}
@@ -855,7 +860,7 @@ public:
   template <class T> void generateTrial(vector<T> & antVec, double q2Start,
     double q2End, double alphaIn) {
     if (q2End > q2Start) return;
-    for (int i = 0; i < (int)antVec.size(); i++) {
+    for (int i = 0; i < int(antVec.size()); i++) {
       // Generate a trial scale for the current antenna.
       double q2New = antVec[i].generateTrial(q2Start,q2End,alphaIn);
       // Current winner.
@@ -868,7 +873,6 @@ public:
         // This is done to avoid issues with resonance antennae
         // not deciding their channel until acceptTrial.
         lastWasSplitSav = lastWasDecSav ? true : antTrial->isSplitToFermions();
-        lastWasBelowCut = (q2Trial < q2Cut)? true : false;
         ISav = antTrial->getIndexMot(); KSav = antTrial->getIndexRec();}}}
 
   // Overloaded version passing event, just for resonance decays.
@@ -902,9 +906,9 @@ public:
 
   // Print the antennas.
   void printAntennae() {
-    for (int i = 0; i < (int)antVecFinal.size(); i++) antVecFinal[i].print();
-    for (int i = 0; i < (int)antVecRes.size(); i++) antVecRes[i].print();
-    for (int i = 0; i < (int)antVecInitial.size(); i++)
+    for (int i = 0; i < int(antVecFinal.size()); i++) antVecFinal[i].print();
+    for (int i = 0; i < int(antVecRes.size()); i++) antVecRes[i].print();
+    for (int i = 0; i < int(antVecInitial.size()); i++)
       antVecInitial[i].print();}
 
   // Get number of branchers (total and res-dec only)
@@ -927,7 +931,7 @@ public:
   // Clear the last saved trial (but keep the antennae).
   void clearLastTrial() {
     q2Trial = 0; antTrial = nullptr; lastWasSplitSav = false;
-    lastWasDecSav = false; lastWasInitialSav = false; lastWasBelowCut = false;
+    lastWasDecSav = false; lastWasInitialSav = false;
     ISav = 0; KSav = 0;}
 
 private:
@@ -962,7 +966,7 @@ private:
   // Trial information.
   EWAntenna* antTrial{};
   double q2Trial;
-  bool lastWasSplitSav, lastWasDecSav, lastWasInitialSav, lastWasBelowCut;
+  bool lastWasSplitSav, lastWasDecSav, lastWasInitialSav;
   int ISav, KSav;
 
   // Map of branchings.
@@ -979,7 +983,6 @@ private:
   // Flags.
   bool isInit, doVetoHardEmissions;
   int verbose;
-  double vetoHardEmissionsDeltaR2;
 
 };
 
@@ -992,7 +995,7 @@ class VinciaEW : public VinciaModule {
 public:
 
   // Constructor.
-  VinciaEW(): isLoaded{false} {;}
+  VinciaEW(): isLoaded{false}, doEW{false} {;}
 
   // Initialize pointers (called at construction time).
   void initPtr(Info* infoPtrIn, VinciaCommon* vinComPtrIn) override {
@@ -1016,7 +1019,7 @@ public:
     else return false;}
 
   // Prepare to shower a system.
-  // (If isBelowHadIn = true, assume only resonance decays may be left to do.)
+  // (If scaleRegionIn >= 1, only resonance decays are left to do.)
   bool prepare(int iSysIn, Event &event, int scaleRegionIn = 0) override;
 
   // Update EW shower system each time something has changed.
@@ -1211,8 +1214,8 @@ class VinciaEWVetoHook : public UserHooks {
   bool setLastFSREmission(int sizeOld, const Event& event);
   // Look up last ISR emission info from event record.
   bool setLastISREmission(int sizeOld, const Event& event);
-
-  // Members.
+  // Check if a colour singlet requires a quark line.
+  bool needsQuarkLine(const Event& event, int iPtcl);
 
   // Verbosity.
   int verbose;
@@ -1220,8 +1223,17 @@ class VinciaEWVetoHook : public UserHooks {
   // Flag to control if vetoing occurs.
   bool mayVeto{true};
 
-  // delta R parameter used in kt measure.
-  double deltaR;
+  // Squared R parameter used in kt measure.
+  double ktCluR2;
+
+  // Require QCD clusterings to leave at least one quark-antiquark pair
+  // in states with colour-singlet particles that cannot couple to pure
+  // glue (e.g., Z, W). Cf. nMinQQbar in merging.
+  bool requireQuarkLine{true};
+
+  // List of colour singlets (idAbs) that can couple to pure glue
+  // (Vincia:gluonCoupledSinglets).
+  set<int> idGluonCoupled;
 
   // Electroweak scale
   double q2EW;

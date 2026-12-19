@@ -44,6 +44,7 @@
 
 // Stdlib header files for timing.
 #include <chrono>
+#include <ratio>
 #include <ctime>
 
 // Thread header files.

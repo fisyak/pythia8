@@ -1928,7 +1928,7 @@ void BranchElementalISR::list(bool header, bool footer) const {
   // Helicities temporarily output as zero.
   cout << setw(2) << h1sav << " " << setw(2) << h2sav << " ";
   cout << setw(10) << mAnt() << " ";
-  for (int j = 0; j < (int)trialGenPtrsSav.size(); j++) {
+  for (int j = 0; j < int(trialGenPtrsSav.size()); j++) {
     string trialName = trialGenPtrsSav[j]->name();
     trialName.erase(0, 5);
     cout << " " << trialName;
@@ -2078,7 +2078,7 @@ void VinciaISR::init(BeamParticle* beamAPtrIn, BeamParticle* beamBPtrIn) {
       double scale2Last = pow2(startMass);
       double xfLast     = beamUsePtr->xf(5 - i ,0.001, scale2Last);
       for (int j = 1; j <= maxTry; j++) {
-        double scale2Now = pow2( startMass + 0.005*((double)(j)) );
+        double scale2Now = pow2( startMass + 0.005*(double(j)) );
         double xfNow     = beamUsePtr->xf(5 - i, 0.001 ,scale2Now);
         // Set x = 0.001 and check the gradient.
         if ((xfNow-xfLast) > NANO) {
@@ -2090,7 +2090,7 @@ void VinciaISR::init(BeamParticle* beamAPtrIn, BeamParticle* beamBPtrIn) {
         xfLast     = xfNow;
       }
     }
-    for (int i = 0; i < (int)masses.size(); i++) {
+    for (int i = 0; i < int(masses.size()); i++) {
       (i == 0 ? mb : mc) = masses[i];
       if (verbose >= Logger::REPORT)
         printOut(__METHOD_NAME__, "Found " + num2str(masses[i]) +
@@ -2120,7 +2120,7 @@ void VinciaISR::init(BeamParticle* beamAPtrIn, BeamParticle* beamBPtrIn) {
     int iRegNew = int(log(qMinNow/mt)/log(5) + 5);
     int iRegMax = int(regMinScalesSav.size()) - 1;
     if (iRegNew > iRegMax)
-      regMinScalesSav.push_back(pow(5, (double)(iRegMax+1) - 5.0)*mt);
+      regMinScalesSav.push_back(pow(5, double(iRegMax+1) - 5.0)*mt);
     qMinNow *= multFac;
   }
 
@@ -2327,14 +2327,14 @@ void VinciaISR::prepare( int iSys, Event& event, bool) {
     // Sort to put factorization scale at the right place.
     stable_sort(regMinScalesNow.begin(), regMinScalesNow.end());
     // Fill the rest.
-    double qMinOld = regMinScalesNow[(int)regMinScalesNow.size()-1];
+    double qMinOld = regMinScalesNow[int(regMinScalesNow.size())-1];
     double qMinNow = 2.0*qMinOld;
     double multFac = 2.0;
     while (qMinNow < eCMBeamsSav) {
       int iRegNew = int(log(qMinNow/qMinOld)/log(6) + 6);
       int iRegMax = int(regMinScalesNow.size()) - 1;
       if (iRegNew > iRegMax)
-        regMinScalesNow.push_back(pow(6, (double)(iRegMax+1)-6.0)*qMinOld);
+        regMinScalesNow.push_back(pow(6, double(iRegMax+1)-6.0)*qMinOld);
       qMinNow *= multFac;
     }
   }
@@ -2477,7 +2477,7 @@ void VinciaISR::prepare( int iSys, Event& event, bool) {
   // Count up number of gluons and quark pairs.
   nG[iSys]  = 0;
   nQQ[iSys] = 0;
-  for (int i = 0; i < (int)partsSav[iSys].size(); i++) {
+  for (int i = 0; i < int(partsSav[iSys].size()); i++) {
     if (partsSav[iSys][i].id() == 21) nG[iSys]++;
     else if (abs(partsSav[iSys][i].id()) < 7) nQQ[iSys]++;
   }
@@ -2491,7 +2491,7 @@ void VinciaISR::prepare( int iSys, Event& event, bool) {
     saveBornState(event, iSys);
 
   // Sanity check.
-  if ((int)branchElementals.size() == sizeOld) {
+  if (int(branchElementals.size()) == sizeOld) {
     if (verbose >= VinciaConstants::DEBUG)
       printOut(__METHOD_NAME__, "did not find any antennae: exiting.");
     return;
@@ -2758,7 +2758,7 @@ void VinciaISR::update( int iSys, Event& event, bool) {
   //TODO +1 correct?
   if (doMECsSys[iSys] && !mecsPtr->doMEC(iSys, nBranch[iSys]+1)) {
     doMECsSys[iSys] = false;
-    for (int i = 0; i < (int)branchElementals.size(); i++) {
+    for (int i = 0; i < int(branchElementals.size()); i++) {
       shared_ptr<BranchElementalISR> trial = branchElementals[i];
       if (trial->system == iSys) trial->renewTrial();
     }
@@ -2869,7 +2869,7 @@ double VinciaISR::pTnext(Event& event, double pTevolBegAll,
     // Loop over trial functions. Find and save max trial scale.
     double qTrialMax = 0.0;
     int indxMax      = -1;
-    for (int indx = 0; indx < (int)trialPtr->nTrialGenerators(); ++indx) {
+    for (int indx = 0; indx < int(trialPtr->nTrialGenerators()); ++indx) {
       // Pointer to trial generator for this trial.
       TrialGeneratorISR* trialGenPtr = trialPtr->trialGenPtrsSav[indx];
       enum AntFunType antFunTypePhys = trialPtr->antFunTypePhys(indx);
@@ -2918,8 +2918,8 @@ double VinciaISR::pTnext(Event& event, double pTevolBegAll,
         // Check for rescue mechanism in case trial gets stuck.
         if (doRescue && trialPtr->getNshouldRescue(indx) >= nRescue) {
           // Multiply headroom.
-          double logRescue = ((double)(trialPtr->getNshouldRescue(indx))) /
-            ((double)(nRescue));
+          double logRescue = (double(trialPtr->getNshouldRescue(indx))) /
+            (double(nRescue));
           headroomFac *= pow(10.0,-logRescue);
           if (verbose >= VinciaConstants::DEBUG){
             stringstream ss;
@@ -3092,7 +3092,7 @@ double VinciaISR::pTnext(Event& event, double pTevolBegAll,
           acceptRegion = true;
           trialPtr->renewTrial(indx);
           qTrial = 0.0;
-        } else if (iRegion == 0 || qTrial < cutoffScale) {
+        } else if (iRegion == 0 || qMinNow <= cutoffScale) {
           acceptRegion = true;
           qTrial       = 0.0;
         } else {
@@ -3295,7 +3295,7 @@ bool VinciaISR::branch(Event& event) {
     vector<Particle> ptclsPost = {winnerPtr->new1,winnerPtr->new2,
                                   winnerPtr->new3};
     vector<int> iOld = {winnerPtr->i1sav, winnerPtr->i2sav};
-    for (int i(0); i<(int)iRecs.size(); ++i) {
+    for (int i = 0; i < int(iRecs.size()); ++i) {
       // Append index of recoiling particle to list of old particles.
       iOld.push_back(iRecs.at(i));
       // Append recoiling particle to list of post-branching particles.
@@ -3427,7 +3427,7 @@ bool VinciaISR::branch(Event& event) {
   if (iRecs.size() >= 1)
     for (int j = 0; j < event.size(); ++j)
       if (event[j].isFinal())
-        for (int k = 0; k < (int)iRecs.size(); k++)
+        for (int k = 0; k < int(iRecs.size()); k++)
           // Copy recoiler change momentum.
           if (iRecs[k] == j) {
             int inew = event.copy(j,44);
@@ -3512,7 +3512,7 @@ bool VinciaISR::branch(Event& event) {
     if (isHardSys[iSysWin]) {
       bool founda = false;
       bool foundb = false;
-      for (int i=0; i<(int)event.size(); i++) {
+      for (int i = 0; i < int(event.size()); i++) {
         if (!founda)
           if (event[i].daughter1() == i1sav) {
             event[i].daughters(iNew1, 0);
@@ -3575,7 +3575,7 @@ bool VinciaISR::branch(Event& event) {
     event[iNew2].daughters(0, 0);
     // Put a as daughter of the beam for hard process.
     if (isHardSys[iSysWin])
-      for (int i = 0; i < (int)event.size(); i++)
+      for (int i = 0; i < int(event.size()); i++)
         if (event[i].daughter1() == i1sav) {
           event[i].daughters(iNew1, 0);
           break;
@@ -3621,7 +3621,7 @@ bool VinciaISR::branch(Event& event) {
   } else if (is1A) partonSystemsPtr->setInA(iSysWin, iNew1);
   else partonSystemsPtr->setInB(iSysWin, iNew1);
   // Recoilers (if any).
-  for (int k = 0; k < (int)iRecNew.size(); k++)
+  for (int k = 0; k < int(iRecNew.size()); k++)
     partonSystemsPtr->replace(iSysWin, iRecNew[k].first, iRecNew[k].second);
   double shat = (event[partonSystemsPtr->getInA(iSysWin)].p() +
     event[partonSystemsPtr->getInB(iSysWin)].p()).m2Calc();
@@ -3677,13 +3677,13 @@ bool VinciaISR::branch(Event& event) {
 
   // Update antennae due to recoil.
   if (iRecNew.size() >= 1)
-    for (int iAnt = 0; iAnt < (int)branchElementals.size(); ++iAnt) {
+    for (int iAnt = 0; iAnt < int(branchElementals.size()); ++iAnt) {
       shared_ptr<BranchElementalISR> antPtr = branchElementals[iAnt];
       // No recoil outside system.
       if (antPtr->system != iSysWin) continue;
       int i2  = antPtr->i2sav;
       // Check relevant partons for recoilers.
-      for (int k = 0; k < (int)iRecNew.size(); k++)
+      for (int k = 0; k < int(iRecNew.size()); k++)
         // i1 is always initial.
         if (i2  == iRecNew[k].first) antPtr->i2sav = iRecNew[k].second;
     }
@@ -3808,7 +3808,7 @@ bool VinciaISR::branch(Event& event) {
     int iConvGluon = (isSwapped ? i2sav : i1sav);
 
     // Can only find one ant with old gluon, as winner already updated.
-    for (int iAnt = 0; iAnt < (int)branchElementals.size(); iAnt++) {
+    for (int iAnt = 0; iAnt < int(branchElementals.size()); iAnt++) {
       shared_ptr<BranchElementalISR> antPtr = branchElementals[iAnt];
       // Only look inside same system.
       if (antPtr->system != iSysWin) continue;
@@ -3836,7 +3836,7 @@ bool VinciaISR::branch(Event& event) {
     // Update trial generators.
     resetTrialGenerators(winnerPtr);
     // And check the other antenna i2sav was involved: has to be IF.
-    for (int iAnt = 0; iAnt < (int)branchElementals.size(); ++iAnt) {
+    for (int iAnt = 0; iAnt < int(branchElementals.size()); ++iAnt) {
       shared_ptr<BranchElementalISR> antPtr = branchElementals[iAnt];
       // Skip antennae not in same system.
       if (antPtr->system != iSysWin) continue;
@@ -3851,7 +3851,7 @@ bool VinciaISR::branch(Event& event) {
   }
 
   // Updates of the other antennae.
-  for (int iAnt = 0; iAnt < (int)branchElementals.size(); ++iAnt) {
+  for (int iAnt = 0; iAnt < int(branchElementals.size()); ++iAnt) {
     shared_ptr<BranchElementalISR> antPtr = branchElementals[iAnt];
 
     // Only look inside same system.
@@ -3889,7 +3889,7 @@ bool VinciaISR::branch(Event& event) {
     i2  = antPtr->i2sav;
 
     // Check relevant partons for recoilers.
-    for (int k=0; k<(int)iRecNew.size(); k++)
+    for (int k = 0; k < int(iRecNew.size()); k++)
       // i1 is always initial.
       if (i2 == iRecNew[k].first) {
         int i2now   = iRecNew[k].second;
@@ -3905,14 +3905,14 @@ bool VinciaISR::branch(Event& event) {
   }
 
   // Sanity check: Kick out any FF antenna we might have created.
-  for (int iAnt = 0; iAnt < (int)branchElementals.size(); ++iAnt) {
+  for (int iAnt = 0; iAnt < int(branchElementals.size()); ++iAnt) {
     shared_ptr<BranchElementalISR> antPtr = branchElementals[iAnt];
     if (event[antPtr->i1sav].isFinal() && event[antPtr->i2sav].isFinal())
       branchElementals.erase(branchElementals.begin() + iAnt);
   }
 
   // Renew trials in all other systems since pdfs changed.
-  for (int iAnt = 0; iAnt < (int)branchElementals.size(); ++iAnt) {
+  for (int iAnt = 0; iAnt < int(branchElementals.size()); ++iAnt) {
     // Skip same system.
     if (branchElementals[iAnt]->system == iSysWin) continue;
     // Reset rescue counter.
@@ -3934,7 +3934,7 @@ bool VinciaISR::branch(Event& event) {
     doMECsSys[iSysWin] = mecsPtr->doMEC(iSysWin, nBranch[iSysWin]+1);
     // If going from ME corrected order to uncorrected one, renew trials.
     if (!doMECsSys[iSysWin]) {
-      for (int i = 0; i < (int)branchElementals.size(); i++) {
+      for (int i = 0; i < int(branchElementals.size()); i++) {
         shared_ptr<BranchElementalISR> trial = branchElementals[i];
         if (trial->system == iSysWin) trial->renewTrial();
       }
@@ -3942,7 +3942,7 @@ bool VinciaISR::branch(Event& event) {
   }
 
   // Ensure any damped power showers are only applied to hardest emission.
-  if (iSysWin < (int)doPTdamp.size()) doPTdamp[iSysWin] = false;
+  if (iSysWin < int(doPTdamp.size())) doPTdamp[iSysWin] = false;
 
   if (verbose >= VinciaConstants::DEBUG && !checkAntennae(event)) {
     loggerPtr->WARNING_MSG("failed checkAntennae; aborting");
@@ -4088,7 +4088,7 @@ void VinciaISR::setStartScale(int iSys, Event& event) {
       * pow2(min(event[in1].scale(),event[in2].scale()));
     if (verbose >= VinciaConstants::DEBUG) printOut(__METHOD_NAME__,
         "Renewing all trials since we got non-hard system!");
-    for (int iAnt = 0; iAnt < (int)branchElementals.size(); ++iAnt)
+    for (int iAnt = 0; iAnt < int(branchElementals.size()); ++iAnt)
       if (branchElementals[iAnt]->system != iSys)
         branchElementals[iAnt]->renewTrial();
   }
@@ -4284,7 +4284,7 @@ bool VinciaISR::heavyQuarkLeft(double qTrial) {
   if (qTrial > 1.02*mb) return false;
   bool foundQuark = false;
   // Loop over antennae.
-  for (int iAnt = 0; iAnt < (int)branchElementals.size(); ++iAnt) {
+  for (int iAnt = 0; iAnt < int(branchElementals.size()); ++iAnt) {
     shared_ptr<BranchElementalISR> trialPtr = branchElementals[iAnt];
     int iSys    = trialPtr->system;
     int id1     = abs(trialPtr->id1sav);
@@ -4297,7 +4297,7 @@ bool VinciaISR::heavyQuarkLeft(double qTrial) {
       if (qTrial < (1.02*mass)) {
         foundQuarkNow = true;
         // Find the index of the trial generator for splitting.
-        for (int indx = 0; indx < (int)trialPtr->nTrialGenerators(); ++indx) {
+        for (int indx = 0; indx < int(trialPtr->nTrialGenerators()); ++indx) {
           if ( (trialPtr->antFunTypePhys(indx) == QXConvIF) ||
             (trialPtr->antFunTypePhys(indx) == QXConvII) ) {
             splitGenTndex = indx;
@@ -4313,7 +4313,7 @@ bool VinciaISR::heavyQuarkLeft(double qTrial) {
       if (qTrial < (1.02*mass)) {
         foundQuarkNow = true;
         // Find the index of the trial generator for splitting.
-        for (int indx = 0; indx < (int)trialPtr->nTrialGenerators(); ++indx) {
+        for (int indx = 0; indx < int(trialPtr->nTrialGenerators()); ++indx) {
           if (trialPtr->antFunTypePhys(indx) == QXConvII) {
             splitGenTndex = indx;
             trialPtr->scaleSav[indx] = mass;
@@ -4546,7 +4546,7 @@ bool VinciaISR::generateKinematicsII(Event& event,
     for (int i = 0; i < 2; i++) cout << "  " << pOld[i];
     printOut(__METHOD_NAME__, "Printing post-branching momenta and recoiler");
     for (int i = 0; i < 3; i++) cout << "  " << pNew[i];
-    for (int i = 0; i < (int)pRec.size(); i++) cout << "  " << pRec[i];
+    for (int i = 0; i < int(pRec.size()); i++) cout << "  " << pRec[i];
   }
 
   // Sanity check that z < 1.
@@ -4716,10 +4716,10 @@ bool VinciaISR::generateKinematicsIF(Event& event,
   // Gluon splitting in the final state.
   } else if (antFunTypePhys == XGSplitIF) {
     // Set flavor of splitting.
-    double nF       = min((int)trialPtr->getColFac(iTrial),nGluonToQuark);
+    double nF       = min(int(trialPtr->getColFac(iTrial)),nGluonToQuark);
     int splitFlavor = int(rndmPtr->flat() * nF) + 1;
     // Check phase space: sQQ = q2new > 4m^2.
-    int nFmax       = (int)nF;
+    int nFmax       = int(nF);
     if (q2new > 4.0*pow2(mb)) nFmax = min(nFmax,5);
     else if (q2new > 4.0*pow2(mc)) nFmax = min(nFmax,4);
     else if (q2new > 4.0*pow2(ms)) nFmax = min(nFmax,3);
@@ -4820,7 +4820,7 @@ bool VinciaISR::generateKinematicsIF(Event& event,
     for (int i = 0; i < 2; i++) cout << "  " << pOld[i];
     printOut(__METHOD_NAME__, "Printing post-branching momenta and recoiler");
     for (int i = 0; i < 3; i++) cout << "  " << pNew[i];
-    for (int i = 0; i < (int)pRec.size(); i++) cout << "  " << pRec[i];
+    for (int i = 0; i < int(pRec.size()); i++) cout << "  " << pRec[i];
   }
 
   // PDF ratio. Note, in gluon conversion the q2trial is generated
@@ -4993,7 +4993,7 @@ bool VinciaISR::acceptTrial(const Event& event,
   // headroom factors. Sum over individual trial terms
   double antPDFtrialSum = 0.0;
   double nTrialTerms    = 0;
-  for (int iTerm = 0; iTerm < (int)trialPtr->nTrialGenerators(); ++iTerm) {
+  for (int iTerm = 0; iTerm < int(trialPtr->nTrialGenerators()); ++iTerm) {
     // Only include terms that correspond to the current physical antenna.
     if (trialPtr->antFunTypePhys(iTerm) != antFunTypePhys) continue;
     // Only include terms that correspond to the same side.
@@ -5111,7 +5111,7 @@ bool VinciaISR::acceptTrial(const Event& event,
            << "     PDF = " << setprecision(6) << PDFphys
            << "     ChgFac = " << setprecision(2) << antFunPtr->chargeFac()
            << endl;
-      for (int iTerm = 0; iTerm < (int)trialPtr->nTrialGenerators(); ++iTerm) {
+      for (int iTerm = 0; iTerm < int(trialPtr->nTrialGenerators()); ++iTerm) {
         // Only include terms that correspond to the current physical antenna.
         if (trialPtr->antFunTypePhys(iTerm) != antFunTypePhys) continue;
         // Only include terms that correspond to the same side.
@@ -5159,7 +5159,9 @@ bool VinciaISR::acceptTrial(const Event& event,
     // Generate random number.
     double randHel = rndmPtr->flat() * helSum;
     // Select helicity.
-    int hi(0), hj(0), hk(0);
+    int hi(0);
+    int hj(0);
+    int hk(0);
     for (hi = hAant; abs(hi) <= 1; hi -= 2*hAant) {
       for (hk = hBant; abs(hk) <= 1; hk -= 2*hBant) {
         for (hj = hAant; abs(hj) <= 1; hj -= 2*hAant) {
@@ -5256,7 +5258,7 @@ bool VinciaISR::acceptTrial(const Event& event,
     // and set in VinciaISR::branch(). Different to VinciaFSR!
     //TODO implement a method getMEC() in VinciaISR? Or move to MECs class?
     pMEC = fsrPtr->getMEC(iSysWin, event, stateNew, minClus);
-  } else if ( iSysWin < (int)doPTdamp.size() && doPTdamp[iSysWin] ) {
+  } else if ( iSysWin < int(doPTdamp.size()) && doPTdamp[iSysWin] ) {
     // Else optionally apply pT dampening factor.
     pMEC = pT2damp[iSysWin] / ( pow2(qNew) + pT2damp[iSysWin]);
   }
@@ -5528,19 +5530,19 @@ bool VinciaISR::assignColourFlow(Event& event,
 bool VinciaISR::checkHeavyQuarkPhaseSpace(vector<Particle> parts, int) {
 
   vector<int> isToCheck; isToCheck.resize(0);
-  for (int i = 0; i < (int)parts.size(); i++)
+  for (int i = 0; i < int(parts.size()); i++)
     if (!parts[i].isFinal() && parts[i].idAbs() > nFlavZeroMass &&
         parts[i].idAbs() < 6) isToCheck.push_back(i);
 
   // Loop over partons to check.
-  for (int i = 0; i < (int)isToCheck.size(); i++) {
+  for (int i = 0; i < int(isToCheck.size()); i++) {
     Particle heavyQuark = parts[isToCheck[i]];
     int hQcol           = ( (heavyQuark.col() == 0) ?
       heavyQuark.acol() : heavyQuark.col() );
     double mass         = ((heavyQuark.idAbs() == 4) ? mc : mb);
     bool is1A           = (heavyQuark.pz() > 0.0);
     // Find the colour partner.
-    for (int j = 0; j < (int)parts.size(); j++)
+    for (int j = 0; j < int(parts.size()); j++)
       if (j != isToCheck[i]) {
         if ( (parts[j].col() != hQcol) && (parts[j].acol() != hQcol) )
           continue;
@@ -5704,14 +5706,14 @@ void VinciaISR::saveBornState(Event& born, int iSys) {
   // Initialise.
   resolveBorn[iSys] = false;
   map<int, int> nFlavours;
-  for (int i(-6); i<=6; ++i) {
+  for (int i = -6; i <= 6; ++i) {
     if (i == 0) nFlavours[21] = 0;
     nFlavours[i] = 0;
   }
 
   // We want to resolve the Born only when we have a non-QCD coupling in Born.
   int nNonQCD = 0;
-  for (int i(0); i<partonSystemsPtr->sizeAll(iSys); ++i) {
+  for (int i = 0; i < partonSystemsPtr->sizeAll(iSys); ++i) {
     Particle* partonPtr = &born[partonSystemsPtr->getAll(iSys, i)];
     if (partonPtr->isGluon()) nFlavours[21]++;
     else if (partonPtr->isQuark()) {
@@ -5756,14 +5758,14 @@ void VinciaISR::saveBornForTrialShower(Event& born) {
   // Initialise.
   resolveBorn[iSysTrial] = false;
   map<int, int> nFlavours;
-  for (int i(-6); i<=6; ++i) {
+  for (int i = -6; i <= 6; ++i) {
     if (i == 0) nFlavours[21] = 0;
     nFlavours[i] = 0;
   }
 
   // We want to resolve the Born only when we have a non-QCD coupling in Born.
   int nNonQCD = 0;
-  for (int i(3); i<born.size(); ++i) {
+  for (int i = 3; i < born.size(); ++i) {
     Particle* partonPtr = &born[i];
     if (partonPtr->isGluon()) nFlavours[21]++;
     else if (partonPtr->isQuark()) {
@@ -5801,7 +5803,7 @@ void VinciaISR::saveBornForTrialShower(Event& born) {
 // Print a list of II and IF dipole-antennae.
 
 void VinciaISR::list() const {
-  for (int iAnt = 0; iAnt < (int)branchElementals.size(); ++iAnt)
+  for (int iAnt = 0; iAnt < int(branchElementals.size()); ++iAnt)
     if (branchElementals.size() == 1) branchElementals[iAnt]->list(true, true);
     else if ( iAnt == 0 ) branchElementals[iAnt]->list(true, false);
     else if ( iAnt == int(branchElementals.size()) - 1 )

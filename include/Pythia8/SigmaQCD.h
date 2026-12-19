@@ -427,11 +427,14 @@ public:
   virtual int    id3Mass() const {return idNew;}
   virtual int    id4Mass() const {return idNew;}
 
+  // Extra call for toponium model 4.
+  virtual double findTopRes(double eThrIn) {
+    return topThreshold.findTopRes(eThrIn);}
+
  private:
 
   // Values stored for process type and colour flow selection.
-  int    idNew, codeSave, topModel;
-  bool   topAngles, topAnglesNow;
+  int    idNew, codeSave, topModel, topAngles, topAnglesNow;
   string nameSave;
   double sigTS, sigUS, sigSum, sigma, openFracPair, ggSingletFrac,
     eBegDamp, eEndDamp;
@@ -451,7 +454,8 @@ public:
 
   // Constructor.
   Sigma2qqbar2QQbar(int idIn, int codeIn) : idNew(idIn), codeSave(codeIn),
-    topModel(), nameSave(), sigma(), openFracPair(), qqSingletFrac() {}
+    topModel(), topAngles(), nameSave(), sigma(), openFracPair(),
+    qqSingletFrac() {}
 
   // Initialize process.
   virtual void initProc();
@@ -475,10 +479,14 @@ public:
   virtual int    id3Mass() const {return idNew;}
   virtual int    id4Mass() const {return idNew;}
 
+  // Extra call for toponium model 4.
+  virtual double findTopRes(double eThrIn) {
+    return topThreshold.findTopRes(eThrIn);}
+
  private:
 
   // Values stored for process type.
-  int    idNew, codeSave, topModel;
+  int    idNew, codeSave, topModel, topAngles;
   string nameSave;
   double sigma, openFracPair, qqSingletFrac;
 

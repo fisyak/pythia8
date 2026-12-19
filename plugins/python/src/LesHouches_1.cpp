@@ -64,7 +64,7 @@
 	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
 #endif
 
-// Pythia8::LHAupLHEF file:Pythia8/LesHouches.h line:346
+// Pythia8::LHAupLHEF file:Pythia8/LesHouches.h line:367
 struct PyCallBack_Pythia8_LHAupLHEF : public Pythia8::LHAupLHEF {
 	using Pythia8::LHAupLHEF::LHAupLHEF;
 
@@ -239,7 +239,7 @@ struct PyCallBack_Pythia8_LHAupLHEF : public Pythia8::LHAupLHEF {
 	}
 };
 
-// Pythia8::LHAupFromPYTHIA8 file:Pythia8/LesHouches.h line:484
+// Pythia8::LHAupFromPYTHIA8 file:Pythia8/LesHouches.h line:505
 struct PyCallBack_Pythia8_LHAupFromPYTHIA8 : public Pythia8::LHAupFromPYTHIA8 {
 	using Pythia8::LHAupFromPYTHIA8::LHAupFromPYTHIA8;
 
@@ -414,7 +414,7 @@ struct PyCallBack_Pythia8_LHAupFromPYTHIA8 : public Pythia8::LHAupFromPYTHIA8 {
 	}
 };
 
-// Pythia8::LHEF3FromPythia8 file:Pythia8/LesHouches.h line:524
+// Pythia8::LHEF3FromPythia8 file:Pythia8/LesHouches.h line:545
 struct PyCallBack_Pythia8_LHEF3FromPythia8 : public Pythia8::LHEF3FromPythia8 {
 	using Pythia8::LHEF3FromPythia8::LHEF3FromPythia8;
 
@@ -675,7 +675,7 @@ struct PyCallBack_Pythia8_ResonanceWidths : public Pythia8::ResonanceWidths {
 
 void bind_Pythia8_LesHouches_1(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
-	{ // Pythia8::LHAupLHEF file:Pythia8/LesHouches.h line:346
+	{ // Pythia8::LHAupLHEF file:Pythia8/LesHouches.h line:367
 		pybind11::class_<Pythia8::LHAupLHEF, std::shared_ptr<Pythia8::LHAupLHEF>, PyCallBack_Pythia8_LHAupLHEF, Pythia8::LHAup> cl(M("Pythia8"), "LHAupLHEF", "");
 		cl.def( pybind11::init( [](class Pythia8::Info * a0, const char * a1){ return new Pythia8::LHAupLHEF(a0, a1); }, [](class Pythia8::Info * a0, const char * a1){ return new PyCallBack_Pythia8_LHAupLHEF(a0, a1); } ), "doc");
 		cl.def( pybind11::init( [](class Pythia8::Info * a0, const char * a1, const char * a2){ return new Pythia8::LHAupLHEF(a0, a1, a2); }, [](class Pythia8::Info * a0, const char * a1, const char * a2){ return new PyCallBack_Pythia8_LHAupLHEF(a0, a1, a2); } ), "doc");
@@ -695,7 +695,7 @@ void bind_Pythia8_LesHouches_1(std::function< pybind11::module &(std::string con
 		cl.def("getLine", [](Pythia8::LHAupLHEF &o, std::string & a0) -> bool { return o.getLine(a0); }, "", pybind11::arg("line"));
 		cl.def("getLine", (bool (Pythia8::LHAupLHEF::*)(std::string &, bool)) &Pythia8::LHAupLHEF::getLine, "C++: Pythia8::LHAupLHEF::getLine(std::string &, bool) --> bool", pybind11::arg("line"), pybind11::arg("header"));
 	}
-	{ // Pythia8::LHAupFromPYTHIA8 file:Pythia8/LesHouches.h line:484
+	{ // Pythia8::LHAupFromPYTHIA8 file:Pythia8/LesHouches.h line:505
 		pybind11::class_<Pythia8::LHAupFromPYTHIA8, std::shared_ptr<Pythia8::LHAupFromPYTHIA8>, PyCallBack_Pythia8_LHAupFromPYTHIA8, Pythia8::LHAup> cl(M("Pythia8"), "LHAupFromPYTHIA8", "");
 		cl.def( pybind11::init<class Pythia8::Event *, const class Pythia8::Info *>(), pybind11::arg("processPtrIn"), pybind11::arg("infoPtrIn") );
 
@@ -704,7 +704,7 @@ void bind_Pythia8_LesHouches_1(std::function< pybind11::module &(std::string con
 		cl.def("setEvent", (bool (Pythia8::LHAupFromPYTHIA8::*)(int)) &Pythia8::LHAupFromPYTHIA8::setEvent, "C++: Pythia8::LHAupFromPYTHIA8::setEvent(int) --> bool", pybind11::arg(""));
 		cl.def("updateSigma", (bool (Pythia8::LHAupFromPYTHIA8::*)()) &Pythia8::LHAupFromPYTHIA8::updateSigma, "C++: Pythia8::LHAupFromPYTHIA8::updateSigma() --> bool");
 	}
-	{ // Pythia8::LHEF3FromPythia8 file:Pythia8/LesHouches.h line:524
+	{ // Pythia8::LHEF3FromPythia8 file:Pythia8/LesHouches.h line:545
 		pybind11::class_<Pythia8::LHEF3FromPythia8, std::shared_ptr<Pythia8::LHEF3FromPythia8>, PyCallBack_Pythia8_LHEF3FromPythia8, Pythia8::LHAup> cl(M("Pythia8"), "LHEF3FromPythia8", "");
 		cl.def( pybind11::init( [](class Pythia8::Pythia * a0){ return new Pythia8::LHEF3FromPythia8(a0); }, [](class Pythia8::Pythia * a0){ return new PyCallBack_Pythia8_LHEF3FromPythia8(a0); } ), "doc");
 		cl.def( pybind11::init( [](class Pythia8::Pythia * a0, int const & a1){ return new Pythia8::LHEF3FromPythia8(a0, a1); }, [](class Pythia8::Pythia * a0, int const & a1){ return new PyCallBack_Pythia8_LHEF3FromPythia8(a0, a1); } ), "doc");

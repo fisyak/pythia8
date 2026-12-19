@@ -138,7 +138,7 @@ void BeamParticle::init( int idIn, double pzIn, double eIn, double mIn,
 
   // Initialize parameters related to photon beams.
   resetGamma();
-  resetGammaInLepton();
+  resetGammaInBeam();
 
   clear();
 

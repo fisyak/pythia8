@@ -324,6 +324,21 @@ values of <ei>W</ei> from <code>Photon:Wmin</code> to
 for the sampled <ei>W</ei>. 
 </p> 
  
+<h3>Photoproduction with externally generated events</h3> 
+ 
+<p> 
+It is also possible to shower and hadronize both direct and resolved 
+photoproduction events generated externally. This requires to set 
+flag <code>PDF:beamA2gamma = on </code> or <code>PDF:beamB2gamma = on </code>, 
+depending on which of the beam is emitting the photon. The default fluxes 
+include sampling of the intermediate photon virtuality. If an another type of 
+flux is applied to generate the events, the user should explicitly provide 
+it as demonstrated in the example <code>main344.cc</code>. 
+In case of resolved photons the current implementation relies on tag 
+<code>#xPhotonInBeam1/2</code> in the LHA event files to fix intermediate 
+photon momentum. 
+</p> 
+ 
 </chapter> 
  
 <!-- Copyright (C) 2026 Torbjorn Sjostrand --> 

@@ -439,7 +439,7 @@ double Sigma2ff2fftgmZ::factRVDIS(int idLepton, double x, double y,
   double xq03 = xq03gm + xq03gmZ + xq03Z;
 
   // Cross section expression as a function of z.
-  function<double(double)> dSigma = [=](double z) {
+  function<double(double)> dSigma = [&](double z) {
     double  xq2gm = 0.;
     double xq2gmZ = 0.;
     double   xq2Z = 0.;
@@ -1505,10 +1505,14 @@ void Sigma2ffbar2FFbarsgmZ::initProc() {
   // Secondary open width fraction, relevant for top (or heavier).
   openFracPair = particleDataPtr->resOpenFrac(idNew, -idNew);
 
-  // Special top threshold enhancement modelling.
-  topModel             = (idNew == 6) ? mode("TopThreshold:model") : 0;
+  // Special top threshold enhancement modelling
+  // and correlated top decay angles.
+  topModel  = (idNew == 6) ? mode("TopThreshold:model") : 0;
+  topAngles = (idNew == 6 && topModel > -1) ? mode("TopPair:ffbarAngles") : 0;
+
+  // Set up auxiliary parameters.
   double singletFrac   = 1.;
-  if (topModel > 0) {
+  if (topModel > 0 || topAngles > 0) {
     double mt          = particleDataPtr->m0(6);
     double gammat      = particleDataPtr->mWidth(6);
     double gammatGreen = parm("TopThreshold:tWidthGreen");
@@ -1616,6 +1620,11 @@ void Sigma2ffbar2FFbarsgmZ::setIdColAcol() {
   else                           setColAcol( 0, 0, 0, 0, 0, 0, 0, 0);
   if (id1 < 0) swapColAcol();
 
+  // Select whether to correlate t+tbar decays.
+  // (Should be done here rather than in weightDecay, since the latter
+  // can be called repeatedly, while the choice should only be made once.)
+  topAnglesNow = topAngles;
+
 }
 
 //--------------------------------------------------------------------------
@@ -1625,7 +1634,14 @@ void Sigma2ffbar2FFbarsgmZ::setIdColAcol() {
 double Sigma2ffbar2FFbarsgmZ::weightDecay( Event& process, int iResBeg,
   int iResEnd) {
 
-  // For top decay hand over to standard routine, else done.
+  // Vector or axial vector ttbar state has special handling.
+  if (topAnglesNow > 0) {
+    if (iResBeg == 5 && iResEnd == 6)
+      return topThreshold.weightTopDecay( topAnglesNow, process);
+    else return 1.;
+  }
+
+  // For other top decay hand over to standard routine, else done.
   if (idNew == 6 && process[process[iResBeg].mother1()].idAbs() == 6)
        return weightTopDecay( process, iResBeg, iResEnd);
   else return 1.;

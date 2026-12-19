@@ -296,8 +296,8 @@ class Sigma3ff2HfftWW : public Sigma3Process {
 public:
 
   // Constructor.
-  Sigma3ff2HfftWW(int higgsTypeIn) : mWS(), prefac(), sigma0(), openFrac(),
-    coup2W(), higgsType(higgsTypeIn), codeSave(), idRes() {}
+  Sigma3ff2HfftWW(int higgsTypeIn) : mWS(), prefac(), sigma0(), sigma1(),
+    openFrac(), coup2W(), higgsType(higgsTypeIn), codeSave(), idRes() {}
 
   // Initialize process.
   virtual void initProc();
@@ -330,7 +330,7 @@ public:
 private:
 
   // Store standard prefactor.
-  double mWS, prefac, sigma0, openFrac, coup2W;
+  double mWS, prefac, sigma0, sigma1, openFrac, coup2W;
   int    higgsType, codeSave, idRes;
   string nameSave;
 };

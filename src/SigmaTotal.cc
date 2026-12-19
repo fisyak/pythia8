@@ -220,6 +220,11 @@ bool SigmaTotal::calc(int idA, int idB, double eCM) {
   if (idAbsB == 22) idModB = 113;
   if (idAbsA == 990) idModA = idAbsA;
   if (idAbsB == 990) idModB = idAbsB;
+  // The K_S^0 and K_L^0 codes do not follow the meson pattern, and 130 would
+  // be mapped to the nonexistent 133. Both are K^0 mixtures, so take the
+  // K*^0 mass for either one.
+  if (idAbsA == 130 || idAbsA == 310) idModA = 313;
+  if (idAbsB == 130 || idAbsB == 310) idModB = 313;
   double mA  = particleDataPtr->m0(idModA);
   double mB  = particleDataPtr->m0(idModB);
   if (eCM < mA + mB + MMIN) {

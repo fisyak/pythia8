@@ -992,7 +992,7 @@ double HadronWidths::psSize(double eCM, ParticleDataEntryPtr prodA,
       return 0.;
 
     // Integrate mass of A.
-    auto f = [=](double mA) {
+    auto f = [&](double mA) {
       return pow(pCMS(eCM, mA, m0B), lType) * mDistr(idA, mA); };
     if (!integrateGauss(result, f, mMinA, min(mMaxA, eCM - m0B)))
       success = false;
@@ -1004,7 +1004,7 @@ double HadronWidths::psSize(double eCM, ParticleDataEntryPtr prodA,
       return 0.;
 
     // Integrate mass of B.
-    auto f = [=](double mB) {
+    auto f = [&](double mB) {
       return pow(pCMS(eCM, m0A, mB), lType) * mDistr(idB, mB); };
     if (!integrateGauss(result, f, mMinB, min(mMaxB, eCM - m0A)))
       success = false;
@@ -1016,10 +1016,10 @@ double HadronWidths::psSize(double eCM, ParticleDataEntryPtr prodA,
       return 0.;
 
     // Define integrand of outer integral.
-    auto I = [=, &success](double mA) {
+    auto I = [&](double mA) {
 
       // Define integrand of inner integral.
-      auto f = [=](double mB) {
+      auto f = [&](double mB) {
         return pow(pCMS(eCM, mA, mB), lType)
               * mDistr(idA, mA) * mDistr(idB, mB); };
       double res;

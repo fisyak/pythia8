@@ -224,6 +224,9 @@ sets, but is too inaccurate to use for practical applications. </option>
 <option value="25">PDF4LHC21 NNLO combination of CT18, MSHT20 and 
 NNPDF3.1, central member of the Monte Carlo replicas <ref>Bal22</ref>. 
 </option> 
+<option value="26">NNPDF 3.1 QCD NNLO  <ei>alpha_s(M_Z) = 0.118</ei> 
+(related to 20 above, but without the QED component) 
+</option> 
 <option value="LHAPDF5:set/member">Use an external LHAPDF set 
 where <code>set</code> is the name of the set to use 
 and <code>member</code> is the member of the set to use. The value 
@@ -727,22 +730,28 @@ Events with two unresolved photon initiators can be generated also with
 <code>PDF:lepton = on</code>, but then additional phase-space cuts 
 (e.g. cut on the invariant mass of the photon-photon pair) are not applied. 
  
-<modepick name="PDF:lepton2gammaSet" default="1" min="0" max="1"> 
-The type of photon flux. 
-<option value="0"> Uses an approximation of the photon flux to sample 
-processes and corrects this later with an externally provided flux. For 
-leptons a bit less efficient than option 1, but allows straightforward 
-implementation of photon fluxes from different particles. To use this option 
-the user has to provide the external photon flux using method 
-<code>Pythia::setPhotonFluxPtr(pdfAPtr, pdfBPtr)</code> as demonstrated in the 
-sample program <code>main344.cc</code>.</option> 
-<option value="1"> Convolute the photon flux from EPA with the selected photon 
-PDF set. Convolution integral is performed "on the fly", meaning that the 
-actual integral is not computed but the <ei>x_gamma</ei> is sampled 
-event-by-event. Since the final PDF value depends on the sampled value for 
-<ei>x_gamma</ei>, the phase-space sampling is set up using an overestimate for 
-the PDFs. This makes the process selection somewhat less efficient compared 
-to the case where the PDFs are fixed (e.g. for protons).</option> 
+<modepick name="PDF:lepton2gammaSet" default="1" min="0" max="2"> 
+The type of photon flux.  <option value="0"> Uses an approximation of 
+the photon flux to sample processes and corrects this later with an 
+externally provided flux. For leptons a bit less efficient than option 
+1, but allows straightforward implementation of photon fluxes from 
+different particles. To use this option the user has to provide the 
+external photon flux using method 
+<code>Pythia::setPhotonFluxPtr(pdfAPtr, pdfBPtr)</code> as 
+demonstrated in the sample program <code>main344.cc</code>.</option> 
+<option value="1"> Convolute the photon flux from EPA with the 
+selected photon PDF set. Convolution integral is performed "on the 
+fly", meaning that the actual integral is not computed but the 
+<ei>x_gamma</ei> is sampled event-by-event. Since the final PDF value 
+depends on the sampled value for <ei>x_gamma</ei>, the phase-space 
+sampling is set up using an overestimate for the PDFs. This makes the 
+process selection somewhat less efficient compared to the case where 
+the PDFs are fixed (e.g. for protons).</option> <option value="2"> 
+Include non-logarithmic term in the photon flux calculation. Slightly 
+less efficient as option 1 above but more accurate at large momentum 
+fractions. Applies the same framework as option 0 but here no need to 
+provide flux separately. 
+</option> 
 </modepick> 
  
 <h4>Proton beams</h4> 
@@ -751,7 +760,7 @@ There are currently two internally defined photon fluxes from a proton,
 and the user can also provide an externally defined flux. The applied flux is 
 set with the following option. 
  
-<modepick name="PDF:Proton2gammaSet" default="2" min="0" max="2"> 
+<modepick name="PDF:Proton2gammaSet" default="2" min="0" max="3"> 
 <option value="0">Use an externally provided photon flux. This flux 
 has to be passed with method <code>Pythia::setPhotonFluxPtr(pdfAPtr, 
 pdfBPtr)</code>.</option> 
@@ -763,6 +772,9 @@ sampling will be turned off.</option>
 <option value="2"> Use a virtuality-dependent flux similar to the 
 approximation by Drees and Zeppenfeld. Uses a dipole form factor to 
 appropriately suppress high virtualities.</option> 
+<option value="3"> Use a virtuality-dependent flux with appropriate proton 
+mass and magnetic moment. Uses the same dipole form factor as in option 2. 
+</option> 
 </modepick> 
  
 <h4>Nuclear beams</h4> 

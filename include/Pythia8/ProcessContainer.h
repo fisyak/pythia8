@@ -203,6 +203,7 @@ private:
 
   // Flags to store whether beam has a (un)resolved photon.
   bool   beamAhasResGamma, beamBhasResGamma, beamHasResGamma, beamHasGamma;
+  bool   mixLHAgamma, lhaGammaA, lhaGammaB;
   int    beamAgammaMode, beamBgammaMode, gammaModeEvent;
 
   // Use approximated photon flux for process sampling.

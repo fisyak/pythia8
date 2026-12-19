@@ -236,11 +236,13 @@ public:
   // Further access to uncertainty weights: number and labels.
   int    nWeights() const {
     return weightContainerPtr->weightsShowerPtr->getWeightsSize() +
-      weightContainerPtr->weightsFragmentation.getWeightsSize() - 1;}
+      weightContainerPtr->weightsFragmentation.getWeightsSize() +
+      weightContainerPtr->weightsFragmentationHV.getWeightsSize() - 2;}
   string weightLabel(int iWgt) const;
   int    nWeightGroups() const {return weightContainerPtr->
       weightsShowerPtr->nWeightGroups() + weightContainerPtr->
-      weightsFragmentation.nWeightGroups();}
+      weightsFragmentation.nWeightGroups() + weightContainerPtr->
+      weightsFragmentationHV.nWeightGroups();}
   string getGroupName(int iGN) const;
   double getGroupWeight(int iGW) const;
 
@@ -281,7 +283,7 @@ public:
   int    iBMPI(int i)         const {return iBMPISave[i];}
 
   // Cross section estimate, optionally process by process.
-  vector<int> codesHard();
+  vector<int> codesHard() const;
 
   // Name of the specified process.
   string nameProc(int i = 0)  const {
@@ -791,8 +793,8 @@ public:
   void readRandomState(string fileName="EventRandomState.dat") const;
 
   // Special variables for (below-threshold) toponium production.
-  double toponiumE, toponiumm3, toponiumm4, toponiumEnhance,
-    toponiumSingletFrac;
+  double toponiumE{}, toponiumm3{}, toponiumm4{}, toponiumEnhance{},
+    toponiumSingletFrac{}, toponiumEbind{};
 
 };
 

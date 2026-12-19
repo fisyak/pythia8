@@ -8,24 +8,25 @@
  
 <h2>Update History</h2> 
 <ol id="toc">
-  <li><a href="#section0">8.318: 16 September 2026</a></li>
-  <li><a href="#section1">8.317: 20 January 2026</a></li>
-  <li><a href="#section2">8.316: 03 October 2025</a></li>
-  <li><a href="#section3">8.315: 27 May 2025</a></li>
-  <li><a href="#section4">8.314: 11 April 2025</a></li>
-  <li><a href="#section5">8.313: 10 January 2025</a></li>
-  <li><a href="#section6">8.312: 23 May 2024</a></li>
-  <li><a href="#section7">8.311: 08 March 2024</a></li>
-  <li><a href="#section8">8.310: 25 July 2023</a></li>
-  <li><a href="#section9">8.309: 16 February 2023</a></li>
-  <li><a href="#section10">8.308: 16 November 2022</a></li>
-  <li><a href="#section11">8.307: 25 February 2022</a></li>
-  <li><a href="#section12">8.306: 28 June 2021</a></li>
-  <li><a href="#section13">8.305: 03 May 2021</a></li>
-  <li><a href="#section14">8.304: 09 April 2021</a></li>
-  <li><a href="#section15">8.303: 01 September 2020</a></li>
-  <li><a href="#section16">8.302: 24 April 2020</a></li>
-  <li><a href="#section17">8.301: 30 October 2019</a></li>
+  <li><a href="#section0">8.319: 18 December 2026</a></li>
+  <li><a href="#section1">8.318: 16 September 2026</a></li>
+  <li><a href="#section2">8.317: 20 January 2026</a></li>
+  <li><a href="#section3">8.316: 03 October 2025</a></li>
+  <li><a href="#section4">8.315: 27 May 2025</a></li>
+  <li><a href="#section5">8.314: 11 April 2025</a></li>
+  <li><a href="#section6">8.313: 10 January 2025</a></li>
+  <li><a href="#section7">8.312: 23 May 2024</a></li>
+  <li><a href="#section8">8.311: 08 March 2024</a></li>
+  <li><a href="#section9">8.310: 25 July 2023</a></li>
+  <li><a href="#section10">8.309: 16 February 2023</a></li>
+  <li><a href="#section11">8.308: 16 November 2022</a></li>
+  <li><a href="#section12">8.307: 25 February 2022</a></li>
+  <li><a href="#section13">8.306: 28 June 2021</a></li>
+  <li><a href="#section14">8.305: 03 May 2021</a></li>
+  <li><a href="#section15">8.304: 09 April 2021</a></li>
+  <li><a href="#section16">8.303: 01 September 2020</a></li>
+  <li><a href="#section17">8.302: 24 April 2020</a></li>
+  <li><a href="#section18">8.301: 30 October 2019</a></li>
 </ol>
 
  
@@ -36,6 +37,304 @@ compatibility. The main change is that C++11 is now assumed.
 The impact on existing used code should be mild, however. 
  
 <a name="section0"></a> 
+<h3>8.319: 18 December 2026</h3> 
+ 
+<ul> 
+ 
+<li>Albi Kerbizi and Manuel Szewc join the author team.</li> 
+ 
+<li>Javira Altmann and Nishita Desai leave as active authors.</li> 
+ 
+<li>Several new features have been introduced for top pair 
+production, notably for the modelling of the threshold behaviour. 
+For consistency and future expansions, some existing settings have 
+been renamed and given different meaning. 
+<ul> 
+<li>A new <code>TopThreshold:model = 4</code> has been introduced, 
+that models the toponium below-threshold states as a set of delta 
+functions, with Coulomb modifications above threshold, see 
+eq. (17) in [<a href="Bibliography.html#refSjo26" target="page">Sjo26</a>]. This is made possible by a technical 
+trick, where the delta function is represented by a same-area box 
+spread in energy for the initial phase-space sampling, but replaced 
+by the delta function energy if accepted. This could be a standard 
+choice for <i>pp</i> studies, but does not work for <i>e^+e^-</i> 
+colliders.</li> 
+<li>A new <code>TopThreshold:model = -1</code> has been introduced 
+as a default backwards compatibility mode, where top pair handling 
+is the same as up to version 8.315, and none of the options 
+introduced after that are made available. Specifically, the 
+singlet fraction in the gluon production channel is set to 
+vanish.</li> 
+<li>The <code>TopThreshold:ggSingletFrac</code> is set to be 
+0.2857 = 2/7 by default. Note that this value is not read 
+for <code>TopThreshold:model = -1</code>, but instead 
+set to 0.</li> 
+<li>The handling of correlated decays between the <i>t</i> and 
+<i>tbar</i> has been extended. Since the machinery is not related 
+to the top threshold as such, settings are also given a separate 
+first part of their name. The <code>TopThreshold:pseudoscalar</code> 
+switch has been replaced by the <code>TopPair:ggAngles</code>, 
+<code>TopPair:qqbarAngles</code> and <code>TopPair:ffbarAngles</code> 
+modes, split according to production process. For each it is possible 
+to switch between a scalar, pseudoscalar, vector or axial vector 
+state for the <i>ttbar</i> pair. Default is in each case the most 
+relevant one for now, with an intention to introduce more 
+sophisticated option in the future. For the <i>gg</i> case the 
+<code>TopThreshold:psEBeginDamp</code> and 
+<code>TopThreshold:psEEndDamp</code> parametershave been renamed to 
+<code>TopPair:ggAnglesBeginDamp</code> and 
+<code>TopPair:ggAnglesEndDamp</code>. </li> 
+<li>A new main programs, <code>main374.cc</code>, has been added 
+for standardized comparisons between generators.</li> 
+</ul> 
+</li> 
+ 
+<li>The central member of NNPDF 3.1 QCD NNLO PDF with 
+<i>alpha_s(M_Z) = 0.118</i> has been added as a further 
+proton PDF, with number 26. Unlike the related number 20 
+it does not contain a QED component.</li> 
+ 
+<li>The kinematic hadronization variations are now also available for 
+Hidden Valley fragmentation, both in-situ and post-hoc, see 
+<a href="HiddenValleyProcesses.html" target="page">Hidden Valley Processes</a> 
+and the examples <code>main263.cc</code> and <code>main265.cc</code>. 
+Thanks to Kevin Pedro (FNAL) for an initial merge request. As part of 
+this, the indexing of <code>HiddenValley:rFact</code> has been fixed; 
+previously HV-quark flavour <i>i</i> used component <i>i+1</i>.</li> 
+ 
+<li>New options for transverse escape and saturation of rope tensions, 
+see <a href="RopeHadronization.html" target="page">Rope Hadronization</a>. 
+Example <code>main444.cc</code> illustrates pp and p-Pb collisions.</li> 
+ 
+<li> 
+Support to shower and hadronize resolved photoproduction events provided 
+in the LHA format has been added. Relies on <code>#xPhotonInBeam1/2</code> 
+tag in the event information to construct intermediate photon kinematics. 
+This functionality also enables to mix direct and resolved photoproduction 
+events from a single LHA file. Thanks to Alexander Feike. 
+</li> 
+ 
+<li> 
+A new photon flux from electron beam including non-logarithmic term has been 
+added, enabled with <code>PDF:lepton2gammaSet = 2</code>. 
+</li> 
+ 
+<li> 
+A new photon flux from proton beam including proton mass and magnetic moment 
+has been added, enabled with <code>PDF:proton2gammaSet = 3</code>. 
+</li> 
+ 
+<li>New Vincia-wide setting <code>Vincia:gluonCoupledSinglets</code>, 
+listing colour singlets that can couple to pure glue via effective 
+vertices (default is to include <i>ggH</i>). This list is used by 
+both the EW/QCD overlap veto and by Vincia merging. In merging, it 
+replaces the flag <code>Vincia:MergeHEFT</code>, which has been removed.</li> 
+ 
+<li>The matching and merging example <code>main164.cc</code> now 
+prints differential jet rate histograms for each jet multiplicity 
+for <code>Main:InternalAnalysis = on</code>. 
+Thanks to Olivier Mattelaer.</li> 
+ 
+<li>Updated beam checks to warn against incompatible beams.</li> 
+ 
+<li>The <code>PythiaParallel::readString</code> method now updates all 
+threads, just like <code>PythiaParallel::readFile</code>.</li> 
+ 
+<li>The Python example programs <code>main291.py - main300.py</code> 
+have been moved (without rarrangement) to the range 
+<code>main901.py - main910.py</code>, to give space for potential 
+future expansion.</li> 
+ 
+<li>The <code>runmains</code> now includes two new options. 
+<ul> 
+<li> <code>--striptime</code> will remove all time and date stamps 
+in the produced log files, to enable using a simple <code>diff</code> 
+on files from different version to see if there are any changes on the 
+physics output.</li> 
+<li> <code>--quick</code> will tell some of the CPU intensive mainXXX 
+programs to run at lower statistics, to enable fast technical checks 
+of a Pythia build.</li> 
+</ul> 
+</li> 
+ 
+<li>Fixed an issue since 8.308 where correlated <i>tau</i> pairs 
+from external events with a valid <code>SPINUP</code> for the mother, 
+e.g. the <code>SPINUP = 0</code> written by MadGraph for a Higgs, were 
+decayed with an incorrectly set up production matrix element when 
+using the default <code>TauDecays:externalMode = 1</code>. Thanks to 
+Matteo (mpresill) for reporting this.</li> 
+ 
+<li>Fixed a missing metric in the <i>W</i>, <i>gamma</i>, and 
+<i>Z</i> to two fermion helicity matrix elements. In practice, this 
+bug only applied to the decay products from <i>tau</i> pairs 
+produced via a <i>gamma^*/Z^0</i> with an unknown origin, resulting in 
+a spurious correlation in the sum of the decay-product azimuthal 
+angles about the <i>tau</i> axis. The <i>tau</i> polarizations and 
+the acoplanarity angle between the <i>tau</i> decay planes were not 
+affected. Thanks to Lenart Jerala.</li> 
+ 
+<li>In <code>HelicityParticle</code>, the helicity state set by 
+<code>pol</code> is now kept when the mass is changed, and a density 
+or decay matrix with vanishing trace is now normalized to an 
+unpolarized state rather than a pure transverse one.</li> 
+ 
+<li>Updated the kinematics sampler for primordial kT in 
+<code>BeamRemnants.h/.cc</code>, fixing unexpected behaviour introduced 
+in Pythia 8.317, where at low COM energies, a process could receive a 
+vanishing kick, giving problems in certain low-mass DY measurements. 
+</li> 
+ 
+<li> 
+Some bugs and issues have been fixed in the NLO matching for neutral-current 
+DIS process. 
+<ul> 
+<li>The matrix-element correction in the simple shower was evaluated at the 
+lepton-parton invariant mass instead of the initial-final dipole mass.</li> 
+<li>The matrix-element correction in Vincia erroneously divided by the 
+shower approximation twice.</li> 
+<li>In both, the simple shower and Vincia, the matrix-element corrections 
+were missing finite contributions related to the longitudinal structure 
+function.</li> 
+</ul> 
+</li> 
+ 
+<li>The POWHEG evolution variable is now correctly calculated when 
+setting <code>POWHEG:pTdef &lt; 0</code> for DIS processes.</li> 
+ 
+<li>Matrix-element corrections are now correctly switched off in Vincia 
+when setting <code>Vincia:modeMECs = 0</code>, even when 
+<code>Vincia:maxMECs2to2 = 1</code>.</li> 
+ 
+<li>Several bug fixes in Vincia's QED and EW showers, affecting: 
+<ul> 
+<li>Interleaving of QED and QCD showers. 
+Previously, QED branchings could be erroneously retried after 
+each QCD trial, leading to too large QED branching rates.</li> 
+<li>Incorrect kinematics and thresholds for QED and EW boson splittings to 
+fermion-antifermion pairs. Also corrected helicity-axis and 
+mass dependence in VinciaEW for V&rarr;ffbar.</li> 
+<li>Photon emission density for spin-1 emitters: a factor 8/3 was 
+erroneously set to 4/3.</li> 
+<li>Coherent (multipole) branching kernels for RF QED 
+branchings. Previously, the recoiler terms were not included in the 
+coherent branching kernels.</li> 
+<li>Inconsistent use of <code>useSpinsQED</code> flags.</li> 
+<li>More robust beam assignments for II QED and EW branchings.</li> 
+<li>EW trials involving mixtures of c2 and c0,c1 trial 
+coefficients.</li> 
+<li>Inconsistencies in the EW/QCD overlap veto, including its 
+<i>k<sub>T</sub></i> measure. By default, the veto now only considers 
+QCD clusterings that leave a state with a valid tree-level Born 
+topology, see the new flag <code>Vincia:EWoverlapVetoMinQQbar</code>.</li> 
+<li>Wrong sign in helicity dependence of angular 
+distributions in <code>genForceDecay()</code> for W, Z, and t 
+decays.</li> 
+<li>Inconsistent matching to decay modes that are switched off 
+in Pythia's decay tables in <code>genForceDecay()</code>.</li> 
+<li>Skip parton systems that do not have incoming partons when 
+checking beam-energy constraint for initial-state QED and EW 
+branchings.</li> 
+<li>Strongly off-shell hard-process resonances (e.g., &gamma;*/Z far 
+above the Z pole). Previously, these did not receive full 
+EW (nor helicity-dependent) showers with interleaved resonance decays, 
+since the upstream parton system was not recognised as polarised after 
+the decay.</li> 
+<li>EW emissions could previously be omitted after QCD/ISR branchings 
+in systems with a nearly on-shell resonance.</li> 
+<li>Resonances left over after beam remnants are now always 
+decayed.</li> 
+</ul> 
+</li> 
+ 
+<li>Three bugs found and corrected in the handling of slepton pair 
+production. 
+<br/>(i) A colour factor / 9. should have been / 3. 
+<br/>(ii) A sign error, where one term now is changed from - to +. 
+<br/>(iii) Nondiagonal incoming quark combinations, like u cbar, 
+should not couple to Z0. 
+<br/>Thanks to Cyril Hugonie for finding these bugs. 
+</li> 
+ 
+<li>Similar bugs were found and corrected in squark pair production. 
+<br/>(i) A sign error, where one term now is changed from - to +. 
+<br/>(ii) Wrong quark quark Z coupling in the photon/Z interference. 
+</li> 
+ 
+<li>Unintended integer division in <code>PythiaCascade::nCollAvg</code>, 
+since code rearrangements in version 8.317, has given incorrect interpolation 
+between the listed nuclei. (Listed ones do not require interpolation and so 
+are not affected.) This bug is now fixed, thanks to Kirill Skovpen.</li> 
+ 
+<li>Typo fix in the Clebsch-Gordan weights for Lambda-like 
+production in the thermal fragmentation model.</li> 
+ 
+<li>Bug fix in <code>VinciaISR</code> to avoid ending the ISR 
+evolution prematurely when a trial scale overshoots the lower edge of 
+its current pT evolution window. The effect is particularly relevant 
+for DIS but is also present for pp.</li> 
+ 
+<li>Bug fix in onium production. The quark charge was not squared in 
+the colour-singlet onium processes <i>g g &rarr; QQbar[3S1(1)] gamma</i>, 
+resulting in charmonium cross sections 3/2 too large, and negative 
+bottomonium cross sections. Thanks to Jan Tuzli&cacute; 
+Offermann for the fix.</li> 
+ 
+<li>A bug has been fixed for the vector-boson-fusion Higgs production 
+processes <code>HiggsSM:ff2Hff(t:ZZ)</code> and 
+<code>HiggsSM:ff2Hff(t:WW)</code>, which contained the wrong 
+matrix elements for mixed quark-antiquark initial states. 
+The effect on the cross section and differential distributions is 
+expected to be small.</li> 
+ 
+<li>A bug in diffractive cross sections has been fixed. 
+Now, the correct masses for both <i>K<sub>L</sub><sup>0</sup></i> 
+and <i>K<sub>S</sub><sup>0</sup></i> are used.</li> 
+ 
+<li>A bug was fixed that previously fixed 
+<code>MBRecon:fracGluon</code> to be only 1.</li> 
+ 
+<li>Fixed <code>PythiaParallel::sigmaGen</code>, which averaged the 
+threads weighted by their sum of event weights rather than their number 
+of events, biasing the cross section, notably for LHE input with 
+negative weights. The threads are now combined process by process.</li> 
+ 
+<li>When running in a threaded environment, the merging banner is now 
+only printed once.</li> 
+ 
+<li>Included the <code>ratio</code> header in 
+<code>PythiaStdlib.h</code> to explicitly include 
+<code>std::milli</code>. Thanks to Chris Burr for the suggestion.</li> 
+ 
+<li>Increased tolerance for energy imbalance in 
+<code>ProcessContainer</code> to avoid unnecessary throwing away 
+of events from MadGraph. 
+<br/>Thanks to Karabo Mosala for pointing this out.</li> 
+ 
+<li>Fixed bug where <code>UserHooks::doVetoFragmentation</code> was 
+never run if more than one <code>UserHooks</code> object was included 
+in a run.</li> 
+ 
+<li>In case of <code>Beams:allowVertexSpread = on</code> the root 
+vertex of the event in HepMC3 output is now correctly set to the 
+generated collision vertex. </li> 
+ 
+<li>The <code>RivetHooks</code> plugin now skips failed events.</li> 
+ 
+<li>Left-over partons are now correctly removed when junction 
+fragmentation fails.</li> 
+ 
+<li>The LHAHDF5 v1 reader now asserts to receive events with at 
+least 3 particles.</li> 
+ 
+<li>Les Houches input without beams again automatically switches off 
+the process level, so that only resonance decays, their showers, and 
+hadronization are performed, see <a href="HadronLevelStandalone.html" target="page">Hadron-Level Standalone</a>.  This had 
+been broken since 8.310.</li> 
+ 
+<li>Updated <code>fjcore</code> to version <i>v3.5.3</i>.</li> 
+</ul> 
+ 
+<a name="section1"></a> 
 <h3>8.318: 16 September 2026</h3> 
  
 <ul> 
@@ -264,7 +563,7 @@ changed so that it gets interpreted correctly.
 </li> 
 </ul> 
  
-<a name="section1"></a> 
+<a name="section2"></a> 
 <h3>8.317: 20 January 2026</h3> 
 <ul> 
  
@@ -456,7 +755,7 @@ for reporting this issue.</li>
  
 </ul> 
  
-<a name="section2"></a> 
+<a name="section3"></a> 
 <h3>8.316: 03 October 2025</h3> 
 <ul> 
  
@@ -658,7 +957,7 @@ photons).  Thanks to Alexander Belyaev.</li>
  
 </ul> 
  
-<a name="section3"></a> 
+<a name="section4"></a> 
 <h3>8.315: 27 May 2025</h3> 
 <ul> 
  
@@ -742,7 +1041,7 @@ caused an out-of-access memory read.</li>
  
 </ul> 
  
-<a name="section4"></a> 
+<a name="section5"></a> 
 <h3>8.314: 11 April 2025</h3> 
 <ul> 
  
@@ -867,7 +1166,7 @@ incorrect. Thanks to A. Buckley.</li>
  
 </ul> 
  
-<a name="section5"></a> 
+<a name="section6"></a> 
 <h3>8.313: 10 January 2025</h3> 
 <ul> 
  
@@ -1140,7 +1439,7 @@ Laurent Dufour for alerting us to this bug.
  
 </ul> 
  
-<a name="section6"></a> 
+<a name="section7"></a> 
 <h3>8.312: 23 May 2024</h3> 
 <ul> 
  
@@ -1219,7 +1518,7 @@ quark mass is set to zero.</li>
  
 </ul> 
  
-<a name="section7"></a> 
+<a name="section8"></a> 
 <h3>8.311: 08 March 2024</h3> 
  
 <ul> 
@@ -1451,7 +1750,7 @@ fixed.</li>
 <code>PhaseSpace::setupSampling123</code>.</li> 
 </ul> 
  
-<a name="section8"></a> 
+<a name="section9"></a> 
 <h3>8.310: 25 July 2023</h3> 
  
 <ul> 
@@ -1586,7 +1885,7 @@ additional settings files to be directly read in.</li>
 <li>Fixed a bug in the bookkeeping the number of hadrons in the string 
 fragmentation.</li> 
  
-<a name="section9"></a> 
+<a name="section10"></a> 
 <h3>8.309: 16 February 2023</h3> 
  
 <ul> 
@@ -1684,7 +1983,7 @@ input.</li>
 with GCC 12.2.</li> 
 </ul> 
  
-<a name="section10"></a> 
+<a name="section11"></a> 
 <h3>8.308: 16 November 2022</h3> 
  
 <ul> 
@@ -1792,7 +2091,7 @@ reference.</li>
 <li>Updating affiliation for Christian Bierlich.</li> 
 </ul> 
  
-<a name="section11"></a> 
+<a name="section12"></a> 
 <h3>8.307: 25 February 2022</h3> 
  
 <ul> 
@@ -1968,7 +2267,7 @@ events. Thanks to Giancarlo Panizzo and Marvin Flores for reporting
 the issue.</li> 
 </ul> 
  
-<a name="section12"></a> 
+<a name="section13"></a> 
 <h3>8.306: 28 June 2021</h3> 
  
 <ul> 
@@ -2000,7 +2299,7 @@ most collinear parent is the first mother.
 <li>Shortened Pythia constructor header.</li> 
 </ul> 
  
-<a name="section13"></a> 
+<a name="section14"></a> 
 <h3>8.305: 03 May 2021</h3> 
  
 <ul> 
@@ -2041,7 +2340,7 @@ small bug reported by Vittorio Zecca.</li>
 <code>main07.cc</code>. Thanks to M. Baker and A. Thamm.</li> 
 </ul> 
  
-<a name="section14"></a> 
+<a name="section15"></a> 
 <h3>8.304: 09 April 2021</h3> 
  
 <ul> 
@@ -2190,7 +2489,7 @@ called twice. Now all available cases are looped over, but easy to
 change back to study only one.</li> 
 </ul> 
  
-<a name="section15"></a> 
+<a name="section16"></a> 
 <h3>8.303: 01 September 2020</h3> 
  
 <ul> 
@@ -2338,10 +2637,10 @@ along the <i>+-z</i> direction.</li>
 <code>PythiaStdlib.h</code>.</li> 
  
 <li>It is now possible to use range-based for loops to iterate over 
-particles in an event, e.g. <code>for (Particle&amp p : 
+particles in an event, e.g. <code>for (Particle&amp; p : 
 pythia.event)</code>. Similarly, the particle data table can be 
 iterated over, with each entry being a <code>pair&lt;int, 
-ParticleDataEntry&amp&gt;</code>.</li> 
+ParticleDataEntry&amp;&gt;</code>.</li> 
  
 <li>New possibility to redirect particle data listing output.</li> 
  
@@ -2424,7 +2723,7 @@ diffractive systems.</li>
 for diffraction. Thanks to Valentina Zaccolo.</li> 
 </ul> 
  
-<a name="section16"></a> 
+<a name="section17"></a> 
 <h3>8.302: 24 April 2020</h3> 
  
 <ul> 
@@ -2519,7 +2818,7 @@ with Vincia reverting to the same (in-code) way of setting tune
 presets as Dire and Pythia.</li> 
 </ul> 
  
-<a name="section17"></a> 
+<a name="section18"></a> 
 <h3>8.301: 30 October 2019</h3> 
 <ul> 
 <li>Compilation is done with a new <code>-std=c++11</code> flag.</li> 

@@ -1314,11 +1314,11 @@ bool AntennaFunctionIX::check() {
           if (verbose >= Logger::NORMAL)
             printOut(__METHOD_NAME__,"WARNING:" + vinciaName() + " FAILED "
               "(eikonal " + num2str(iTest, 1) + " and sAB = " +
-              num2str((int)sqrt(sAB[isAB])) + "^2)");
+              num2str(int(sqrt(sAB[isAB]))) + "^2)");
         } else if (verbose >= VinciaConstants::DEBUG) {
           printOut(__METHOD_NAME__,vinciaName() + " OK (eikonal "
             + num2str(iTest, 1) + " and sAB = "
-            + num2str((int)sqrt(sAB[isAB])) + "^2)");
+            + num2str(int(sqrt(sAB[isAB]))) + "^2)");
         }
       }
     }
@@ -1403,7 +1403,7 @@ bool AntennaFunctionIX::check() {
             if (verbose >= Logger::NORMAL)
               printOut(__METHOD_NAME__,"WARNING: " + vinciaName() + " FAILED "
                 + "(collinear aj " + num2str(iTest, 1) + " and sAB = " +
-                num2str((int)sqrt(sAB[isAB])) + "^2)");
+                num2str(int(sqrt(sAB[isAB]))) + "^2)");
             if (verbose >= Logger::REPORT) {
               cout << setprecision(6);
               printOut(__METHOD_NAME__, "    (" + helString + ")");
@@ -1415,7 +1415,7 @@ bool AntennaFunctionIX::check() {
           } else if (verbose >= VinciaConstants::DEBUG)
             printOut(__METHOD_NAME__, vinciaName() + " OK (collinear aj "
               + num2str(iTest, 1) + " and sAB = "
-              + num2str((int)sqrt(sAB[isAB])) + "^2)");
+              + num2str(int(sqrt(sAB[isAB]))) + "^2)");
         }
         if (zs2 != -1.0) {
           double ratio = ant2/AP2;
@@ -1425,7 +1425,7 @@ bool AntennaFunctionIX::check() {
             if (verbose >= Logger::NORMAL)
               printOut(__METHOD_NAME__,"WARNING: " + vinciaName() + " FAILED "
                 + "(collinear jb " + num2str(iTest, 1) + " and sAB = " +
-                num2str((int)sqrt(sAB[isAB])) + "^2)");
+                num2str(int(sqrt(sAB[isAB]))) + "^2)");
             if (verbose >= Logger::REPORT) {
               cout << setprecision(6);
               printOut(__METHOD_NAME__, "    (" + helString + ")");
@@ -1437,7 +1437,7 @@ bool AntennaFunctionIX::check() {
           } else if (verbose >= VinciaConstants::DEBUG)
             printOut(__METHOD_NAME__, vinciaName() + " OK (collinear jb "
               + num2str(iTest, 1) + " and sAB = "
-              + num2str((int)sqrt(sAB[isAB])) + "^2)");
+              + num2str(int(sqrt(sAB[isAB]))) + "^2)");
         }
       }
     }
@@ -1472,8 +1472,8 @@ bool AntennaFunctionIX::check() {
         isPositive = false;
         if (verbose >= Logger::REPORT)
           printOut(__METHOD_NAME__, "ERROR: " + vinciaName() + " ant("
-            + num2str((int)sqrt(saj)) + "^2," + num2str((int)sqrt(sjb)) + "^2,"
-            + num2str((int)sqrt(sABnow)) + "^2 ; " + helString + ") = "
+            + num2str(int(sqrt(saj))) + "^2," + num2str(int(sqrt(sjb))) + "^2,"
+            + num2str(int(sqrt(sABnow))) + "^2 ; " + helString + ") = "
             + num2str(ant,7) + " < 0");
       } else if (ant > 0.0) isZero = false;
 
@@ -2228,10 +2228,10 @@ bool AntennaFunctionIF::check() {
             isOK = false;
             if (verbose >= Logger::NORMAL) printOut(vinciaName() + ":check",
                 "WARNING: FAILED (eikonal " + num2str(iTest, 1) +
-                " and sAK = " + num2str((int)sqrt(sAK[isAK])) + "^2)");
+                " and sAK = " + num2str(int(sqrt(sAK[isAK]))) + "^2)");
           } else if (verbose >= VinciaConstants::DEBUG) printOut(vinciaName()
             + ":check", "OK (eikonal " + num2str(iTest, 1) + " and sAK = " +
-            num2str((int)sqrt(sAK[isAK])) + "^2)");
+            num2str(int(sqrt(sAK[isAK]))) + "^2)");
         }
       }
     }
@@ -2337,7 +2337,7 @@ bool AntennaFunctionIF::check() {
               if (verbose >= Logger::NORMAL)
                 printOut(__METHOD_NAME__, "WARNING: " + vinciaName()
                   + " FAILED (collinear aj " + num2str(iTest, 1)
-                  + " and sAK = " + num2str((int)sqrt(sAK[isAK])) + "^2)");
+                  + " and sAK = " + num2str(int(sqrt(sAK[isAK]))) + "^2)");
               if (verbose >= Logger::REPORT) {
                 cout << setprecision(6);
                 printOut(__METHOD_NAME__, "    (" + helString + ")");
@@ -2349,7 +2349,7 @@ bool AntennaFunctionIF::check() {
             } else if (verbose >= VinciaConstants::DEBUG)
                 printOut(__METHOD_NAME__, vinciaName() + " OK (collinear aj "
                   + num2str(iTest, 1) + " and sAK = "
-                  + num2str((int)sqrt(sAK[isAK])) + "^2)");
+                  + num2str(int(sqrt(sAK[isAK]))) + "^2)");
           }
           if (zs2 != -1.0) {
             double ratio = ant2/AP2;
@@ -2360,7 +2360,7 @@ bool AntennaFunctionIF::check() {
               if (verbose >= Logger::NORMAL)
                 printOut(__METHOD_NAME__, "WARNING: " + vinciaName()
                   + " FAILED (collinear jk " + num2str(iTest, 1)
-                  + " and sAK = " + num2str((int)sqrt(sAK[isAK])) + "^2)");
+                  + " and sAK = " + num2str(int(sqrt(sAK[isAK]))) + "^2)");
               if (verbose >= Logger::REPORT) {
                 cout << setprecision(6);
                 printOut(__METHOD_NAME__, "    (" + helString + ")");
@@ -2372,7 +2372,7 @@ bool AntennaFunctionIF::check() {
             } else if (verbose >= VinciaConstants::DEBUG)
                 printOut(__METHOD_NAME__, vinciaName() + " OK (collinear jk "
                   + num2str(iTest, 1) + " and sAK = "
-                  + num2str((int)sqrt(sAK[isAK])) + "^2)");
+                  + num2str(int(sqrt(sAK[isAK]))) + "^2)");
           }
         }
       }
@@ -3633,7 +3633,7 @@ void AntennaSetFSR::init() {
 
 vector<enum AntFunType> AntennaSetFSR::getAntFunTypes () {
   vector<enum AntFunType> antFunTypes;
-  for (auto it=antFunPtrs.begin(); it!=antFunPtrs.end(); ++it)
+  for (auto it = antFunPtrs.begin(); it != antFunPtrs.end(); ++it)
     antFunTypes.push_back(it->first);
   return antFunTypes;
 }
@@ -3724,7 +3724,7 @@ void AntennaSetISR::init() {
 
 vector<enum AntFunType> AntennaSetISR::getAntFunTypes () {
   vector<enum AntFunType> antFunTypes;
-  for (auto it=antFunPtrs.begin(); it!=antFunPtrs.end(); ++it)
+  for (auto it = antFunPtrs.begin(); it != antFunPtrs.end(); ++it)
     antFunTypes.push_back(it->first);
   return antFunTypes;
 }
@@ -3773,6 +3773,7 @@ void MECs::init() {
   maxMECsMPI         = settingsPtr->mode("Vincia:maxMECsMPI");
   nFlavZeroMass      = settingsPtr->mode("Vincia:nFlavZeroMass");
   useInternalMEs     = settingsPtr->flag("Vincia:useInternalMEs");
+  sectorShower       = settingsPtr->flag("Vincia:sectorShower");
   sizeOutBornSav.clear();
 
   // Some settings hardcoded for now.
@@ -3846,7 +3847,7 @@ bool MECs::prepare(const int iSys, Event& event) {
   sizeOutBornSav[iSys] = nOut;
   sysToBornMultQCD[iSys] = 0;
   int sizeSys = partonSystemsPtr->sizeAll(iSys);
-  for (int iPtcl(0); iPtcl<sizeSys; ++iPtcl) {
+  for (int iPtcl = 0; iPtcl < sizeSys; ++iPtcl) {
     int iNow = partonSystemsPtr->getAll(iSys, iPtcl);
     if (event[iNow].isQuark() || event[iNow].isGluon())
       sysToBornMultQCD[iSys]++;
@@ -3956,7 +3957,7 @@ bool MECs::polarise(vector<Particle>& state, bool force) {
   if (state.size() <= 2) return false;
 
   int nIn = 0;
-  for (int i=0; i<(int)state.size(); ++i) {
+  for (int i = 0; i < int(state.size()); ++i) {
     if (state[i].status() < 0) ++nIn;
     if (nIn == 2) break;
   }
@@ -3993,8 +3994,8 @@ bool MECs::isPolarised(int iSys, Event& event, bool checkAll) {
 
 bool MECs::doMEC(int iSys, int nBranch) {
 
-  // If we switched off MECs completely, return here.
-  if (modeMECs < 0) {
+  // If we switched off MECs, return here.
+  if (modeMECs <= 0) {
     if (verbose >= VinciaConstants::DEBUG)
       printOut(__METHOD_NAME__, "MECs switched off.");
     return false;
@@ -4123,39 +4124,53 @@ double MECs::getME2(const vector<Particle>& state, int ) {
           return 2.*pa*pk;
         }
         if (idOut.size() == 3) {
+          Vec4 pl = state[1 - iIn].p();
+          Vec4 plOut;
+          for (int j = 2; j < (int)state.size(); ++j)
+            if (state[j].isFinal() && state[j].idAbs() >= 11
+              && state[j].idAbs() <= 16) plOut = state[j].p();
+          double yDIS = (pa*(pl - plOut))/(pa*pl);
+          double yp   = 1. + pow2(1. - yDIS);
           if (idIn[iIn] == 21) {
             // gamma^* g -> q qbar.
-            int iq = -1, iqb = -1;
-            for (int j = 0; j < (int)idOut.size(); ++j) {
+            int iq  = -1;
+            int iqb = -1;
+            for (int j = 0; j < int(idOut.size()); ++j) {
               if (idOut[j] >= 1 && idOut[j] <= 6) iq = 2+j;
               if (idOut[j] <= -1 && idOut[j] >= -6) iqb = 2+j;
               if (iq >= 0 && iqb >= 0) break;
             }
-            if (iq < 0 && iqb < 0) return -1.;
-            // Eq. (4.25) in arXiv:hep-ph/0612257.
+            if (iq < 0 || iqb < 0) return -1.;
             double saj = 2.*pa*state[iq].p();
             double sak = 2.*pa*state[iqb].p();
             double sjk = 2.*state[iq].p()*state[iqb].p();
             double x  = 1.-sjk/(saj+sak);
             double z1 = 1.-saj/(saj+sak);
-            return TR*(z1 + (4.*x*(1-x)*(1-z1))/(pow2(x) + pow2(1-x)));
+            // Use the full matrix element for sector showers.
+            if (sectorShower)
+              return TR*((pow2(x) + pow2(1.-x))*(pow2(z1) + pow2(1.-z1))
+                /z1/(1.-z1) + 8.*x*(1.-x)*(1. - pow2(yDIS)/yp));
+            // Otherwise use the partial-fractioned form.
+            return TR*((pow2(x) + pow2(1.-x))*z1/(1.-z1)
+              + 4.*x*(1.-x)*(1.-pow2(yDIS)/yp));
           } else {
             // gamma^* q(bar) -> q(bar) g.
-            int iq = -1, ig = -1;
-            for (int j=0; j<(int)idOut.size(); ++j) {
+            int iq = -1;
+            int ig = -1;
+            for (int j = 0; j < int(idOut.size()); ++j) {
               if (abs(idOut[j]) >= 1 && abs(idOut[j]) <= 6) iq = 2+j;
               if (idOut[j] == 21) ig = 2+j;
               if (iq >= 0 && ig >= 0) break;
             }
-            if (iq < 0 && ig < 0) return -1.;
-            // Eq. (4.15) in arXiv:hep-ph/0612257.
+            if (iq < 0 || ig < 0) return -1.;
             double saj = 2.*pa*state[ig].p();
             double sak = 2.*pa*state[iq].p();
             double sjk = 2.*state[iq].p()*state[ig].p();
             double x  = 1.-sjk/(saj+sak);
             double z1 = 1.-saj/(saj+sak);
             // Match VINCIA definition of colour factor.
-            return CF*((pow2(x) + pow2(z1))/(1.-x)/(1.-z1) + 2.*(1.+3.*x*z1));
+            return CF*((pow2(x) + pow2(z1))/(1.-x)/(1.-z1) + 2.*(1.+3.*x*z1)
+              - pow2(yDIS)/yp*4.*x*z1);
           }
         }
       }

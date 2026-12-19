@@ -82,6 +82,9 @@ incoming or outgoing parton position <code>iPosOld</code> by
 <code>iPosNew</code> in the <code>iSys</code>'th subcollision.</li> 
 <li><code>setSHat(iSys, sHat)</code> set the invariant squared mass 
 <code>sHat</code> of the <code>iSys</code>'th subcollision.</li> 
+<li><code>setPTHat(iSys, pTHat)</code> set the characteristic 
+transverse-momentum scale <code>pTHat</code> of the <code>iSys</code>'th 
+subcollision.</li> 
 <li><code>hasInAB(iSys)</code> true if an incoming parton has been set 
 for beam A or beam B (and hence should have been set for both) in the 
 <code>iSys</code>'th subcollision, else false.</li> 
@@ -118,8 +121,11 @@ will be returned. The default is <code>alsoIn = false</code>.
 </li> 
 <li><code>getSHat(iSys)</code> the invariant squared mass 
 <code>sHat</code> of the <code>iSys</code>'th subcollision.</li> 
+<li><code>getPTHat(iSys)</code> the characteristic transverse-momentum 
+scale <code>pTHat</code> of the <code>iSys</code>'th subcollision, e.g. 
+the hard-process scale or the <ei>pT</ei> of an MPI.</li> 
 <li><code>list()</code> print a listing of all the system information, 
-except for the <code>sHat</code> values.</li> 
+except for the <code>sHat</code> and <code>pTHat</code> values.</li> 
 </ul> 
  
 <p/> 

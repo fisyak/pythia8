@@ -36,7 +36,9 @@ void AmpCalculator::init(EWParticleData* dataIn,
   // Set some global EW constants.
   mw  = dataPtr->mass(24);
   mw2 = pow2(mw);
-  double mz(dataPtr->mass(23)), mh(dataPtr->mass(25)), cw(mw/mz);
+  const double mz(dataPtr->mass(23));
+  const double mh(dataPtr->mass(25));
+  const double cw(mw/mz);
   sw2 = 1. - pow2(cw);
   sw  = sqrt(sw2);
   verbose = settingsPtr->mode("Vincia:verbose");
@@ -89,7 +91,7 @@ void AmpCalculator::init(EWParticleData* dataIn,
   aMap[make_pair(16,23)] =  1./4./sw/cw;
 
   // W.
-  double cW(-1/sqrt(8)/sw);
+  const double cW(-1/sqrt(8)/sw);
   vMap[make_pair(1,24)] = cW; vMap[make_pair(11,24)] = cW;
   aMap[make_pair(1,24)] = cW; aMap[make_pair(11,24)] = cW;
   vMap[make_pair(2,24)] = cW; vMap[make_pair(12,24)] = cW;
@@ -148,11 +150,12 @@ void AmpCalculator::init(EWParticleData* dataIn,
   // overestimate normalizations.
   for(auto itRes = dataPtr->begin() ; itRes != dataPtr->end(); ++itRes) {
     if (!itRes->second.isRes) continue;
-    int id(abs(itRes->first.first)), pol(itRes->first.second);
-    double mass(itRes->second.mass);
+    const int id(abs(itRes->first.first));
+    const int pol(itRes->first.second);
+    const double mass(itRes->second.mass);
 
     // Compute width for the on-shell mass.
-    double width = getTotalWidth(id, mass, pol);
+    const double width = getTotalWidth(id, mass, pol);
 
     // Update information.
     itRes->second.width = width;
@@ -1167,14 +1170,14 @@ vector<AntWrapper> AmpCalculator::branchKernelFF(Vec4 pi, Vec4 pj, int idMot,
 
   // Sum over all final-state spins.
   vector<AmpWrapper> amps;
-  for (int i = 0; i < (int)iPols.size(); i++)
-    for (int j = 0; j < (int)jPols.size(); j++)
+  for (int i = 0; i < int(iPols.size()); i++)
+    for (int j = 0; j < int(jPols.size()); j++)
       amps.push_back(AmpWrapper(branchAmpFSR(pi, pj, idMot, idi, idj,
         mMot, widthQ2, polMot, iPols[i], jPols[j]), iPols[i], jPols[j]));
 
   // Square amplitudes and check size.
   vector<AntWrapper> ants;
-  for (int i = 0; i < (int)amps.size(); i++) ants.push_back(amps[i].norm());
+  for (int i = 0; i < int(amps.size()); i++) ants.push_back(amps[i].norm());
   if (ants.size() == 0) {
     loggerPtr->WARNING_MSG("antenna vector is empty",
       "\n    idMot = " + to_string(idMot)
@@ -1196,14 +1199,14 @@ vector<AntWrapper> AmpCalculator::branchKernelII(Vec4 pa, Vec4 pj, int idA,
   vector<int> aPols(fermionPols),
     jPols(abs(idj) == 22 ? fermionPols : vectorPols);
   vector<AmpWrapper> amps;
-  for (int i = 0; i < (int)aPols.size(); i++)
-    for (int j = 0; j < (int)jPols.size(); j++)
+  for (int i = 0; i < int(aPols.size()); i++)
+    for (int j = 0; j < int(jPols.size()); j++)
       amps.push_back(AmpWrapper(branchAmpISR(pa, pj, idA, ida, idj,
         mA, polA, aPols[i], jPols[j]), aPols[i], jPols[j]));
 
   // Square amplitudes and check size.
   vector<AntWrapper> ants;
-  for (int i = 0; i < (int)amps.size(); i++)  ants.push_back(amps[i].norm());
+  for (int i = 0; i < int(amps.size()); i++)  ants.push_back(amps[i].norm());
   if (ants.size() == 0) {
     loggerPtr->WARNING_MSG("antenna vector is empty",
       "\n    idA = " + to_string(idA)
@@ -1666,8 +1669,8 @@ vector<AntWrapper> AmpCalculator::antFuncFF(double Q2, double widthQ2,
 
   // Sum over all final-state spins.
   vector<AntWrapper> ants;
-  for (int i = 0; i < (int)iPols.size(); i++)
-      for (int j = 0; j < (int)jPols.size(); j++)
+  for (int i = 0; i < int(iPols.size()); i++)
+      for (int j = 0; j < int(jPols.size()); j++)
           ants.push_back(AntWrapper(antFuncFF(Q2, widthQ2, xi, xj, idMot, idi,
             idj, mMot, miIn, mjIn, polMot, iPols[i], jPols[j]), iPols[i],
             jPols[j]));
@@ -1707,8 +1710,8 @@ vector<AntWrapper> AmpCalculator::antFuncII(double Q2, double xA, double xj,
 
   // Sum over all final-state spins.
   vector<AntWrapper> ants;
-  for (int i = 0; i < (int)aPols.size(); i++)
-      for (int j = 0; j < (int)jPols.size(); j++)
+  for (int i = 0; i < int(aPols.size()); i++)
+      for (int j = 0; j < int(jPols.size()); j++)
           ants.push_back(AntWrapper(antFuncII(Q2, xA, xj, idA, ida, idj,
               mA, maIn, mjIn, polA, aPols[i], jPols[j]), aPols[i], jPols[j]));
   return ants;
@@ -2391,7 +2394,7 @@ double AmpCalculator::getTotalWidth(int idMot, double mMot, int polMot) {
     for (int i = 1; i < 6; i++)
       totalWidth += getPartialWidth(25, i, i, mMot, 0);
     // h->leptons.
-    for (int i=11; i<17; i++)
+    for (int i = 11; i < 17; i++)
       totalWidth += getPartialWidth(25, i, i, mMot, 0);
   } else {
     loggerPtr->ERROR_MSG(
@@ -2417,7 +2420,8 @@ double AmpCalculator::getTotalWidth(int idMot, double mMot, int polMot) {
 
 double AmpCalculator::getBreitWigner(int id, double m, int pol) {
   id = abs(id);
-  double width(getTotalWidth(id, m, pol)), m0(dataPtr->mass(abs(id)));
+  const double width(getTotalWidth(id, m, pol));
+  const double m0(dataPtr->mass(abs(id)));
   return m0*width/(pow2(pow2(m) - pow2(m0)) + pow2(m0)*pow2(width));
 }
 
@@ -2427,9 +2431,11 @@ double AmpCalculator::getBreitWigner(int id, double m, int pol) {
 
 double AmpCalculator::getBreitWignerOverestimate(int id, double m, int pol) {
   id = abs(id);
-  double m0(dataPtr->mass(id, pol)), m02(pow2(m0)),
-    width0(dataPtr->width(id, pol)), m2(pow2(m));
-  vector<double> cBWNow = cBW[id];
+  const double m2(pow2(m));
+  const double m0(dataPtr->mass(id, pol));
+  const double m02(pow2(m0));
+  const double width0(dataPtr->width(id, pol));
+  const vector<double> cBWNow = cBW[id];
   double BWover = cBWNow[0]*width0*m0/( pow2(m2 - m02)
     + pow2(cBWNow[1])*m02*pow2(width0) );
   BWover += m2/m02 > cBWNow[3] ? cBWNow[2]*m0/pow(m2 - m02, 3./2.) : 0;
@@ -2448,18 +2454,21 @@ double AmpCalculator::sampleMass(int id, int pol) {
   if (verbose >= VinciaConstants::DEBUG) {
     stringstream ss;
     ss << "Generating mass for a " << id;
-    printOut(__METHOD_NAME__, ss.str());}
+    printOut(__METHOD_NAME__, ss.str());
+  }
   id = abs(id);
 
   // Check if id is a resonance.
   if (dataPtr->isRes(id) && bwMatchMode < 3) {
-    double m0(dataPtr->mass(abs(id))), m02(pow2(m0)),
-      width0(dataPtr->width(abs(id), pol));
+    const double m0(dataPtr->mass(abs(id)));
+    const double m02(pow2(m0));
+    const double width0(dataPtr->width(abs(id), pol));
 
     if (verbose >= VinciaConstants::DEBUG) {
       stringstream ss;
       ss << "On-shell mass is " << m0;
-      printOut(__METHOD_NAME__, ss.str());}
+      printOut(__METHOD_NAME__, ss.str());
+    }
 
     // Get parameters for the overestimates.
     if (cBW.find(id) == cBW.end()) {
@@ -2467,13 +2476,14 @@ double AmpCalculator::sampleMass(int id, int pol) {
       return m0;
     }
 
-    vector<double> cBWNow = cBW[id];
+    const vector<double> cBWNow = cBW[id];
     // Compute the normalizations of the two components
     // of the Breit-Wigner overestimates.
     double nBWNow = cBWNow[0]/cBWNow[1]
       * (M_PI/2 + atan(m0/cBWNow[1]/width0));
     double npNow = 2*cBWNow[2]/sqrt(cBWNow[3] - 1);
-    double m2(0), pAccept(0);
+    double m2(0);
+    double pAccept(0);
     do {
       // Select one of the probs.
       if (rndmPtr->flat() < nBWNow/(nBWNow + npNow))
@@ -2532,7 +2542,8 @@ void AmpCalculator::applyBosonInterferenceFactor(Event &event, int XYEv,
     printOut(__METHOD_NAME__, ss.str());
   }
   int iSys = partonSystemsPtr->getSystemOf(XYEv);
-  double facNumerator(0), facDenominator(0);
+  double facNumerator(0);
+  double facDenominator(0);
 
   // The interfering bosons are X and Y. Get momentum and polarization.
   Vec4 pXY = pi + pj;
@@ -2605,9 +2616,10 @@ void AmpCalculator::applyBosonInterferenceFactor(Event &event, int XYEv,
       if (event[iCluWithEv].isFinal()) {
         auto it = cluMapFinal->find(make_pair(idCluWith, 23));
         if (it != cluMapFinal->end()) {
-          vector<pair<int, int> > cluVecZ = it->second;
-          for (int j = 0; j < (int)cluVecZ.size(); j++) {
-            int idCluTo(cluVecZ[j].first), polCluTo(cluVecZ[j].second);
+          const vector<pair<int, int> > cluVecZ = it->second;
+          for (int j = 0; j < int(cluVecZ.size()); j++) {
+            int idCluTo(cluVecZ[j].first);
+            int polCluTo(cluVecZ[j].second);
             double mCluTo = dataPtr->mass(idCluTo);
 
             // Compute emission amplitudes.
@@ -2642,9 +2654,10 @@ void AmpCalculator::applyBosonInterferenceFactor(Event &event, int XYEv,
       } else {
         auto it = cluMapInitial->find(make_pair(idCluWith, 23));
         if (it != cluMapInitial->end()) {
-          vector<pair<int, int> > cluVecZ = it->second;
-          for (int j = 0; j < (int)cluVecZ.size(); j++) {
-            int idCluTo(cluVecZ[j].first), polCluTo(cluVecZ[j].second);
+          const vector<pair<int, int> > cluVecZ = it->second;
+          for (int j = 0; j < int(cluVecZ.size()); j++) {
+            const int idCluTo(cluVecZ[j].first);
+            const int polCluTo(cluVecZ[j].second);
             // Always treat initial state as massless.
             double mCluTo = 0;
 
@@ -2752,7 +2765,7 @@ bool AmpCalculator::polarise(vector<Particle> &state) {
     printOut(__METHOD_NAME__, "Relative final-state polarization weights");
   map<double,pair<int,int> > brKerCumulative;
   double brKerSum = 0;
-  for (int iPol = 0; iPol < (int)brKer.size(); iPol++) {
+  for (int iPol = 0; iPol < int(brKer.size()); iPol++) {
     brKerSum += brKer[iPol].val;
     brKerCumulative.insert({brKerSum, make_pair(brKer[iPol].poli,
       brKer[iPol].polj)});
@@ -2806,14 +2819,16 @@ void EWAntenna::updatePartonSystems(Event&) {
 
   if (iSys >= 0 && partonSystemsPtr != nullptr &&
     iSys < partonSystemsPtr->sizeSys()) {
-    int iAOld(0), iBOld(0);
+    int iAOld(0);
+    int iBOld(0);
     if (isInitial() && partonSystemsPtr->hasInAB(iSys)) {
       iAOld = partonSystemsPtr->getInA(iSys);
       iBOld = partonSystemsPtr->getInB(iSys);
     }
     // Replace old IDs.
-    for(auto it = iReplace.begin(); it!= iReplace.end() ; ++it) {
-      int iOld(it->first), iNew(it->second);
+    for(auto it = iReplace.begin(); it != iReplace.end() ; ++it) {
+      int iOld(it->first);
+      int iNew(it->second);
       if (iAOld == iOld)  partonSystemsPtr->setInA(iSys, iNew);
       else if (iBOld == iOld) partonSystemsPtr->setInB(iSys, iNew);
       partonSystemsPtr->replace(iSys, iOld, iNew);
@@ -2833,19 +2848,21 @@ void EWAntenna::updatePartonSystems(Event&) {
 //--------------------------------------------------------------------------
 
 // Select a channel.
+// Return pointer to selected branching (nullptr in case of failure).
 
-bool EWAntenna::selectChannel(int idx, const double& cSum, const
-  map<double, int>& cSumSoFar, int& idi, int& idj, double& mi2, double& mj2) {
+EWBranching* EWAntenna::selectChannel(int idx, const double& cSum,
+  const map<double, int>& cSumSoFar, int& idi, int& idj,
+  double& mi2, double& mj2) {
   auto it = cSumSoFar.upper_bound(cSum * rndmPtr->flat());
   if (it == cSumSoFar.end()) {
     stringstream ss;
     ss << "logic error - c"
        << idx << "SumSoFar < c" << idx << "Sum.";
     loggerPtr->ERROR_MSG(ss.str());
-    return false;
+    return nullptr;
   }
-  brTrial = &brVec[it->second];
-  idi = brTrial->idi; idj = brTrial->idj;
+  EWBranching* brSel = &brVec[it->second];
+  idi = brSel->idi; idj = brSel->idj;
   mi2 = pow2(ampCalcPtr->dataPtr->mass(idi));
   mj2 = pow2(ampCalcPtr->dataPtr->mass(idj));
   if (verbose >= VinciaConstants::DEBUG) {
@@ -2854,7 +2871,7 @@ bool EWAntenna::selectChannel(int idx, const double& cSum, const
        << idMot << " -> (" << idi << ", " << idj << ")";
     printOut(__METHOD_NAME__, ss.str());
   }
-  return true;
+  return brSel;
 }
 
 //==========================================================================
@@ -2905,7 +2922,7 @@ bool EWAntennaFF::init(Event &event, int iMotIn, int iRecIn, int iSysIn,
 
   // Find coefficients for overestimates.
   c0Sum = c1Sum = c2Sum = c3Sum = 0;
-  for (int i = 0; i < (int)brVec.size(); i++) {
+  for (int i = 0; i < int(brVec.size()); i++) {
     if (brVec[i].c0 > 0.) {
       c0Sum += brVec[i].c0; c0SumSoFar.insert({c0Sum, i});}
     if (brVec[i].c1 > 0.) {
@@ -2930,7 +2947,8 @@ double EWAntennaFF::generateTrial(double q2Start, double q2End,
     if (verbose >= VinciaConstants::DEBUG) {
       stringstream ss;
       ss << "Returning saved trial for " << iMot << " = "<< q2Trial;
-      printOut(__METHOD_NAME__, ss.str());}
+      printOut(__METHOD_NAME__, ss.str());
+    }
     return q2Trial;
   }
   if (verbose >= VinciaConstants::DEBUG) {
@@ -2943,8 +2961,11 @@ double EWAntennaFF::generateTrial(double q2Start, double q2End,
   // All branching are generated in one go.
   // This implementation overestimates z ranges in massless approx.
   alpha = alphaIn;
-  double q2StartLocal(min(q2Start, mAnt2)), zTrial(0), zMin(0), zMax(0),
-    zFrac(q2End/(mAnt2 - mRec2));
+  const double q2StartLocal(min(q2Start, mAnt2));
+  const double zFrac(q2End/(mAnt2 - mRec2));
+  double zTrial(0);
+  double zMin(0);
+  double zMax(0);
   // Antenna mass is too small for radiation.
   if (1. - 4*zFrac < 0) return 0;
   // Expand square root to prevent numerical issues.
@@ -2955,12 +2976,14 @@ double EWAntennaFF::generateTrial(double q2Start, double q2End,
   }
 
   // Zeta integrals and trial generation weights.
-  double Iz0(zMax - zMin), Iz1(log(zMax/zMin)), Iz2(log(zMax/zMin)),
-    Iz3(0.5*(pow2(zMax) - pow2(zMin)));
-  double w0 = alpha*Iz0*c0Sum*mAnt2/sqrtKallen/4./M_PI;
-  double w1 = alpha*Iz1*c1Sum*mAnt2/sqrtKallen/4./M_PI;
-  double w2 = alpha*Iz2*c2Sum*mAnt2/sqrtKallen/4./M_PI;
-  double w3 = alpha*Iz3*c3Sum*mMot2*mAnt2/sqrtKallen/4./M_PI;
+  const double Iz0(zMax - zMin);
+  const double Iz1(log(zMax/zMin));
+  const double Iz2(log(zMax/zMin));
+  const double Iz3(0.5*(pow2(zMax) - pow2(zMin)));
+  const double w0 = alpha*Iz0*c0Sum*mAnt2/sqrtKallen/4./M_PI;
+  const double w1 = alpha*Iz1*c1Sum*mAnt2/sqrtKallen/4./M_PI;
+  const double w2 = alpha*Iz2*c2Sum*mAnt2/sqrtKallen/4./M_PI;
+  const double w3 = alpha*Iz3*c3Sum*mMot2*mAnt2/sqrtKallen/4./M_PI;
   if (verbose >= VinciaConstants::DEBUG) {
     stringstream ss;
     ss << "q2Start " << q2StartLocal << " q2End " << q2End;
@@ -2976,99 +2999,125 @@ double EWAntennaFF::generateTrial(double q2Start, double q2End,
     printOut(__METHOD_NAME__, ss.str());
   }
 
-  // Find the highest new trial scale and generate scale from c0.
+  // Generate a new trial scale for each of the four trial generators:
+  //   q2Trial0, q2Trial1, q2Trial2, q2Trial3.
+  // New trial scale, q2TrialMax, is the highest of these.
+
+  // 0) Generate trial scale from c0.
   int idi, idj;
   double mi2, mj2;
-  q2Trial = 0;
+  double q2TrialMax(0.);
   if (c0Sum > NANO) {
-    double q2_0 = q2StartLocal*pow(rndmPtr->flat(), 1./w0);
+    double q2Trial0 = q2StartLocal*pow(rndmPtr->flat(), 1./w0);
     if (verbose >= VinciaConstants::DEBUG) {
       stringstream ss;
-      ss << "Generating q2Trial from c0: " << q2_0;
+      ss << "Generating q2Trial from c0: " << q2Trial0;
       printOut(__METHOD_NAME__, ss.str());
     }
 
     // Compute the trial invariants. Use the kinematic mass of pMot here.
-    if (q2_0 > q2Trial) {
+    if (q2Trial0 > q2TrialMax) {
       zTrial = zMin + (zMax - zMin)*rndmPtr->flat();
-      if (!selectChannel(0, c0Sum, c0SumSoFar, idi, idj, mi2, mj2)) return 0;
-      sijTrial = q2_0/zTrial - mi2 - mj2 + mMot2;
-      sjkTrial = zTrial*mAnt2 - mj2;
-      q2Trial  = q2_0;
+      // Select channel (returns nullptr in case of failure).
+      EWBranching* brNow = selectChannel(0, c0Sum, c0SumSoFar,
+        idi, idj, mi2, mj2);
+      if (brNow == nullptr) return 0;
+      // If we got a non-null channel, set brTrial and compute invariants.
+      brTrial    = brNow;
+      q2TrialMax = q2Trial0;
+      sijTrial   = q2Trial0/zTrial - mi2 - mj2 + mMot2;
+      sjkTrial   = zTrial*mAnt2 - mj2;
     }
   }
 
-  // Generate scale from c1.
+  // 1) Generate trial scale from c1. Save if larger than current q2TrialMax.
   if (c1Sum > NANO) {
-    double q2_1 = q2StartLocal*pow(rndmPtr->flat(), 1./w1);
+    double q2Trial1 = q2StartLocal*pow(rndmPtr->flat(), 1./w1);
     if (verbose >= VinciaConstants::DEBUG) {
       stringstream ss;
-      ss << "Generating q2Trial from c1: " << q2_1;
+      ss << "Generating q2Trial from c1: " << q2Trial1;
       printOut(__METHOD_NAME__, ss.str());
     }
 
     // Compute the trial invariants. Use the kinematic mass of pMot here.
-    if (q2_1 > q2Trial) {
+    if (q2Trial1 > q2TrialMax) {
       zTrial = zMin * pow(zMax/zMin, rndmPtr->flat());
-      if (!selectChannel(1, c1Sum, c1SumSoFar, idi, idj, mi2, mj2)) return 0;
-      sijTrial = q2_1/((1-zTrial) - mRec2/mAnt2) - mi2 - mj2 + mMot2;
-      sjkTrial = (1 - zTrial)*mAnt2 - mj2 - mRec2;
-      q2Trial = q2_1;
+      // Select channel (returns nullptr in case of failure).
+      EWBranching* brNow = selectChannel(1, c1Sum, c1SumSoFar,
+        idi, idj, mi2, mj2);
+      if (brNow == nullptr) return 0;
+      // If we got a non-null channel, set brTrial and compute invariants.
+      brTrial    = brNow;
+      q2TrialMax = q2Trial1;
+      sijTrial   = q2Trial1/((1-zTrial) - mRec2/mAnt2) - mi2 - mj2 + mMot2;
+      sjkTrial   = (1 - zTrial)*mAnt2 - mj2 - mRec2;
     }
   }
 
-  // Generate scale from c2.
+  // 2) Generate trial scale from c2. Save if larger than current q2TrialMax.
   if (c2Sum > NANO) {
     // Local veto is required for this trial.
-    double q2_2 = q2StartLocal;
-    double sijNow = 0, sjkNow = 0, zNow = 0;
+    double q2Trial2 = q2StartLocal;
+    double sijNow = 0;
+    double sjkNow = 0;
+    double zNow = 0;
     double pAccept;
+    EWBranching* brNow = nullptr;
     do {
-      q2_2 = q2_2*pow(rndmPtr->flat(), 1./w2);
-      if (q2_2 < q2End) break;
+      q2Trial2 = q2Trial2*pow(rndmPtr->flat(), 1./w2);
+      if (q2Trial2 < q2End) break;
       if (verbose >= VinciaConstants::DEBUG) {
         stringstream ss;
-        ss << "Generating q2Trial from c2: " << q2_2;
+        ss << "Generating q2Trial from c2: " << q2Trial2;
         printOut(__METHOD_NAME__, ss.str());
       }
 
       // Compute the trial invariants. Use the kinematic mass of pMot here.
       zNow = zMin * pow(zMax/zMin, rndmPtr->flat());
-      if (!selectChannel(2, c2Sum, c2SumSoFar, idi, idj, mi2, mj2)) return 0;
-      sijNow = q2_2/zNow - mi2 - mj2 + mMot2;
+      // Select channel (returns nullptr in case of failure).
+      brNow = selectChannel(2, c2Sum, c2SumSoFar, idi, idj, mi2, mj2);
+      if (brNow == nullptr) return 0;
+      // If we got a non-null channel, compute invariants.
+      sijNow = q2Trial2/zNow - mi2 - mj2 + mMot2;
       sjkNow = zNow*mAnt2 - mj2;
 
       // Local veto probability to fix the trial distribution.
       // Note that pAccept may be > 1 if sijNow < 0.
       // This is not an issue because these trials get vetoed in acceptTrial.
       pAccept = zNow/(zNow + sijNow/mAnt2);
-    } while(rndmPtr->flat() > pAccept && q2_2 > q2Trial);
+    } while(rndmPtr->flat() > pAccept && q2Trial2 > q2TrialMax);
 
     // Save the trial.
-    if (q2_2 > q2Trial) {
-      q2Trial  = q2_2;
-      zTrial   = zNow;
-      sijTrial = sijNow;
-      sjkTrial = sjkNow;
+    if (brNow != nullptr && q2Trial2 > q2TrialMax) {
+      brTrial    = brNow;
+      q2TrialMax = q2Trial2;
+      zTrial     = zNow;
+      sijTrial   = sijNow;
+      sjkTrial   = sjkNow;
     }
   }
 
-  // Generate scale from c3.
+  // 3) Generate trial scale from c3. Save if larger than current q2TrialMax.
   if (c3Sum > NANO) {
-    double q2_3 = w3*q2StartLocal/(w3 - q2StartLocal*log(rndmPtr->flat()));
+    double q2Trial3 = w3*q2StartLocal/(w3 - q2StartLocal*log(rndmPtr->flat()));
     if (verbose >= VinciaConstants::DEBUG) {
       stringstream ss;
-      ss << "Generating q2Trial from c3: " << q2_3;
+      ss << "Generating q2Trial from c3: " << q2Trial3;
       printOut(__METHOD_NAME__, ss.str());
     }
 
     // Compute the trial invariants. Use the kinematic mass of pMot here.
-    if (q2_3 > q2Trial) {
+    if (q2Trial3 > q2TrialMax) {
       zTrial = sqrt(pow2(zMin) + rndmPtr->flat()*(pow2(zMax) - pow2(zMin)));
-      if (!selectChannel(3, c3Sum, c3SumSoFar, idi, idj, mi2, mj2)) return 0;
-      sijTrial = q2_3/zTrial - mi2 - mj2 + mMot2;
-      sjkTrial = zTrial*mAnt2 - mj2;
-      q2Trial  = q2_3;
+      // Select channel (returns nullptr in case of failure).
+      EWBranching* brNow = selectChannel(3, c3Sum, c3SumSoFar,
+        idi, idj, mi2, mj2);
+      if (brNow == nullptr) return 0;
+      // If we got a non-null channel, set brTrial and compute invariants.
+      brTrial    = brNow;
+      q2TrialMax = q2Trial3;
+      sijTrial   = q2Trial3/zTrial - mi2 - mj2 + mMot2;
+      sjkTrial   = zTrial*mAnt2 - mj2;
     }
   }
 
@@ -3076,11 +3125,12 @@ double EWAntennaFF::generateTrial(double q2Start, double q2End,
   if (verbose >= VinciaConstants::DEBUG) {
     stringstream ss;
     ss << "Generated q2Trial = "
-       << q2Trial <<" zTrial = " << zTrial << " sijTrial = " << sijTrial
+       << q2TrialMax <<" zTrial = " << zTrial << " sijTrial = " << sijTrial
        << " sjkTrial = "<< sjkTrial;
     printOut(__METHOD_NAME__, ss.str());
   }
-  if (isnan(zTrial)) q2Trial = 0;
+  if (isnan(zTrial)) q2TrialMax = 0;
+  q2Trial = q2TrialMax;
   return q2Trial;
 
 }
@@ -3095,10 +3145,15 @@ bool EWAntennaFF::acceptTrial(Event &event) {
   hasTrial = false;
 
   // Get some variables.
-  int idi(brTrial->idi), idj(brTrial->idj);
-  double mi(ampCalcPtr->dataPtr->mass(idi)),
-    mj(ampCalcPtr->dataPtr->mass(idj)), mi2(pow2(mi)), mj2(pow2(mj)),
-    sij(sijTrial), sjk(sjkTrial), sik(mAnt2 - sij - sjk - mi2 - mj2 - mRec2);
+  const int idi(brTrial->idi);
+  const int idj(brTrial->idj);
+  const double mi(ampCalcPtr->dataPtr->mass(idi));
+  const double mj(ampCalcPtr->dataPtr->mass(idj));
+  const double mi2(pow2(mi));
+  const double mj2(pow2(mj));
+  const double sij(sijTrial);
+  const double sjk(sjkTrial);
+  const double sik(mAnt2 - sij - sjk - mi2 - mj2 - mRec2);
   if (verbose >= VinciaConstants::DEBUG) {
     stringstream ss;
     ss << "Branching is ("
@@ -3106,7 +3161,8 @@ bool EWAntennaFF::acceptTrial(Event &event) {
     printOut(__METHOD_NAME__, ss.str());
     ss.str("");
     ss << "Invariants sij = " << sij << ", sjk = " << sjk << ", sik = " << sik;
-    printOut(__METHOD_NAME__, ss.str());}
+    printOut(__METHOD_NAME__, ss.str());
+  }
 
   // Check on-shell phase space.
   if (sij < 0 || sjk < 0 || sik < 0 || sqrt(mAnt2) < mi + mj + mRec ||
@@ -3118,10 +3174,9 @@ bool EWAntennaFF::acceptTrial(Event &event) {
   }
 
   // Make sure any new qqbar pair has at least the invariant mass
-  // of the lightest meson.
-  // sijMin is 0 if these are not quarks.
-  double sijMin = vinComPtr->mHadMin(idi, idj);
-  if (sij < sijMin) return false;
+  // of the lightest meson (mHadMin is 0 if these are not quarks).
+  const double mHadMin = vinComPtr->mHadMin(idi, idj);
+  if (sij + mi2 + mj2 < pow2(mHadMin)) return false;
 
   // Construct veto probability, alpha ratio.
   double pAccept =  alphaPtr->alphaEM(q2Trial) / alpha;
@@ -3140,7 +3195,7 @@ bool EWAntennaFF::acceptTrial(Event &event) {
   // Sums and cumulants for spin states.
   double aPhysSum = 0;
   map<double,int> aPhysCumulative;
-  for (int i = 0; i < (int)aPhys.size(); i++) {
+  for (int i = 0; i < int(aPhys.size()); i++) {
     double aNow = aPhys[i].val;
     if (isnan(aNow) || isinf(aNow)) {
       string msg("amplitude is " + string(isnan(aNow) ? "NAN" : "infinite"));
@@ -3165,7 +3220,8 @@ bool EWAntennaFF::acceptTrial(Event &event) {
   if (verbose >= VinciaConstants::DEBUG) {
     stringstream ss;
     ss << "Accepting with probability " << pAccept;
-    printOut(__METHOD_NAME__, ss.str());}
+    printOut(__METHOD_NAME__, ss.str());
+  }
 
   // Accept/Reject step.
   double rAccept  = rndmPtr->flat();
@@ -3258,8 +3314,10 @@ void EWAntennaFF::updateEvent(Event &event) {
   Particle parti, partj, partk;
 
   // Fetch ids and kinematic masses.
-  int idi(brTrial->idi), idj(brTrial->idj);
-  double mi(pNew[0].mCalc()), mj(pNew[1].mCalc());
+  const int idi(brTrial->idi);
+  const int idj(brTrial->idj);
+  const double mi(pNew[0].mCalc());
+  const double mj(pNew[1].mCalc());
 
   // If new particles are qqbar pair, we need new color indices.
   if (idi > 0 && idi < 7 && idj < 0 && idj > -7) {
@@ -3270,7 +3328,8 @@ void EWAntennaFF::updateEvent(Event &event) {
       poljTrial);
   // Otherwise carry I color indices to i.
   } else {
-    int col(event[iMot].col()), acol(event[iMot].acol());
+    int col(event[iMot].col());
+    int acol(event[iMot].acol());
     parti = Particle(idi, 51, iMot, 0, 0, 0, col, acol, pNew[0], mi, 0,
       poliTrial);
     partj = Particle(idj, 51, iMot, 0, 0, 0, 0, 0, pNew[1], mj, 0,
@@ -3280,8 +3339,9 @@ void EWAntennaFF::updateEvent(Event &event) {
   partk.p(pNew[2]);
   partk.statusCode(52);
   partk.mothers(iRec, iRec);
-  int iEv(event.append(parti)), jEv(event.append(partj)),
-    kEv(event.append(partk));
+  const int iEv(event.append(parti));
+  const int jEv(event.append(partj));
+  const int kEv(event.append(partk));
 
   // Adjust old particles.
   event[iMot].daughters(iEv, jEv);
@@ -3350,7 +3410,8 @@ double EWAntennaFFres::generateTrial(double q2Start, double q2End,
       stringstream ss;
       ss << "Decaying resonance with"
          << "q2Dec = " << q2Dec << " > q2Start = " << q2Start;
-      printOut(__METHOD_NAME__, ss.str());}
+      printOut(__METHOD_NAME__, ss.str());
+    }
     q2Trial = q2Start;
     trialIsResDecay = true;
     return q2Trial;
@@ -3362,7 +3423,8 @@ double EWAntennaFFres::generateTrial(double q2Start, double q2End,
     if (verbose >= VinciaConstants::DEBUG) {
       stringstream ss;
       ss << "Returning q2Dec = " << q2Dec;
-      printOut(__METHOD_NAME__, ss.str());}
+      printOut(__METHOD_NAME__, ss.str());
+    }
     q2Trial = q2Dec;
     trialIsResDecay = true;
     return q2Trial;
@@ -3386,7 +3448,8 @@ double EWAntennaFFres::generateTrial(double q2Start, double q2End,
       printOut(__METHOD_NAME__, ss.str());
       ss.str("");
       ss << "Resonance decay at offshellness " << q2Dec;
-      printOut(__METHOD_NAME__, ss.str());}
+      printOut(__METHOD_NAME__, ss.str());
+    }
 
     // Set q2Trial equal to the resonance offshelless.
     q2Trial = q2Dec;
@@ -3448,17 +3511,21 @@ void EWAntennaFFres::updateEvent(Event &event) {
   shat = 0.;
 
   // Fetch ids, masses, trial vectors.
-  int idi(brTrial->idi), idj(brTrial->idj);
-  double mi(pNew[0].mCalc()), mj(pNew[1].mCalc());
-  Vec4 piTrial(pNew[0]), pjTrial(pNew[1]);
+  const int idi(brTrial->idi);
+  const int idj(brTrial->idj);
+  const double mi(pNew[0].mCalc());
+  const double mj(pNew[1].mCalc());
+  const Vec4 piTrial(pNew[0]);
+  const Vec4 pjTrial(pNew[1]);
 
   // If this is not a 1->2 decay, we need a temporary entry for resonance just
   // prior to decay with recoiled momentum and with special status code(57).
   int iResNew = iMot;
   if (!trialIsResDecay) {
     Vec4 pRes = piTrial+pjTrial;
-    int resCol(event[iMot].col()), resAcol(event[iMot].acol()),
-      resPol(event[iMot].pol());
+    int resCol(event[iMot].col());
+    int resAcol(event[iMot].acol());
+    int resPol(event[iMot].pol());
     Particle partRes(idMot, 57, iMot, iMot, 0, 0, resCol, resAcol, pRes,
       pRes.mCalc(), sqrt(q2Trial), resPol);
     iResNew = event.append(partRes);
@@ -3492,13 +3559,15 @@ void EWAntennaFFres::updateEvent(Event &event) {
       poljTrial);
   // Otherwise carry I color indices to i.
   } else {
-    int col(event[iMot].col()), acol(event[iMot].acol());
+    const int col(event[iMot].col());
+    const int acol(event[iMot].acol());
     parti = Particle(idi, 51, iResNew, 0, 0, 0, col, acol, piTrial, mi, 0,
       poliTrial);
     partj = Particle(idj, 51, iResNew, 0, 0, 0, 0, 0, pjTrial, mj, 0,
       poljTrial);
   }
-  int iEv(event.append(parti)), jEv(event.append(partj));
+  const int iEv(event.append(parti));
+  const int jEv(event.append(partj));
 
   // Update the resonance.
   event[iResNew].daughters(iEv, jEv);
@@ -3520,7 +3589,8 @@ bool EWAntennaFFres::genForceDecay(Event &event) {
     stringstream ss;
     ss << "Performing non-shower resonance decay."
        << " IdI = " << idMot << " q2Dec = " << q2Dec;
-    printOut(__METHOD_NAME__, ss.str());}
+    printOut(__METHOD_NAME__, ss.str());
+  }
 
   // Check if allowed to decay (according to Pythia decay table).
   const ParticleDataEntryPtr motDataPtr =
@@ -3528,29 +3598,39 @@ bool EWAntennaFFres::genForceDecay(Event &event) {
   if (!motDataPtr->mayDecay()) return false;
 
   // Resonance mass to be used in decay, total and partial width.
-  double m(pMot.mCalc()), m2(pow2(m)), totWidthOffshell(0);
+  const double m(pMot.mCalc());
+  const double m2(pow2(m));
+  double totWidthOffshell(0);
   map<double, int> partialWidthCumulatives;
-  for (int iChannel = 0; iChannel < (int)brVec.size(); iChannel++) {
+  for (int iChannel = 0; iChannel < int(brVec.size()); iChannel++) {
     // Fetch daughter ids.
-    int idi(brVec[iChannel].idi), idj(brVec[iChannel].idj);
+    const int idi(brVec[iChannel].idi);
+    const int idj(brVec[iChannel].idj);
 
-    // Check if Pythia thinks this channel should be switched off.
-    bool isOn = true;
+    // Check if Pythia thinks this channel should be switched off, respecting
+    // charge conjugation for antiparticles, as well as onMode = 2 or 3.
+    bool foundChannel = false;
+    bool isOn = false;
+    const int idMin(min(idi, idj));
+    const int idMax(max(idi, idj));
     for (int i = 0; i < motDataPtr->sizeChannels(); ++i) {
-      int multi = motDataPtr->channel(i).multiplicity();
+      const DecayChannel& channel = motDataPtr->channel(i);
       // EW shower only does 1->2 decays so ignore any others.
-      if (multi != 2) continue;
-      int nUnmatched = 2;
-      for (int j = 0; j < multi; ++j) {
-        int idNow =  abs(motDataPtr->channel(i).product(j));
-        if (idNow == abs(idi) || idNow == abs(idj)) --nUnmatched;
+      if (channel.multiplicity() != 2) continue;
+      int id1(channel.product(0));
+      int id2(channel.product(1));
+      if (idMot < 0) {
+        id1 = infoPtr->particleDataPtr->antiId(id1);
+        id2 = infoPtr->particleDataPtr->antiId(id2);
       }
-      if (nUnmatched == 0) {
-        // Found mode. Check if it is on.
-        if (motDataPtr->channel(i).onMode() <= 0) isOn = false;
-        break;
-      }
+      if (min(id1, id2) != idMin || max(id1, id2) != idMax) continue;
+      // Found mode. Check if it is on for this particle/antiparticle.
+      foundChannel = true;
+      int onMode = channel.onMode();
+      if (onMode == 1 || (onMode == 2 && idMot > 0)
+        || (onMode == 3 && idMot < 0)) isOn = true;
     }
+    if (!foundChannel) isOn = true;
 
     // Add partial width.
     if (isOn) totWidthOffshell +=
@@ -3609,7 +3689,8 @@ bool EWAntennaFFres::genForceDecay(Event &event) {
     ss << "Selected channel ("
        << brTrial->idMot << " - > " << brTrial->idi << ", " << brTrial->idj
        << ")";
-    printOut(__METHOD_NAME__, ss.str());}
+    printOut(__METHOD_NAME__, ss.str());
+  }
 
   // Next step is to sample angles for the decay in the CM frame.
   // The azimuthal angle is uniformly distributed.
@@ -3619,16 +3700,19 @@ bool EWAntennaFFres::genForceDecay(Event &event) {
   // spin-summed amplitudes.
   // It is not uniform due to the polarization of the resonance.
   // The distribution always looks like r0 + r1 * c + r2 * c^2,
-  // where c = cosTheta.
+  // where c = cosTheta, with theta the polar angle of daughter i with
+  // respect to the helicity axis of the resonance, in its rest frame.
   // First determine these coefficients for this decay.
   double r0, r1, r2;
 
-  // Top decay - amplitudes are identical for t and tbar.
+  // Top decay. Sign of cosTheta term differs between t and tbar.
   if (abs(idMot) == 6) {
-    r0 =        (1. + yi - yj)*(y0 + yi + 2*yj) - 4*yi*sqrt(y0);
-    r1 = polMot*(1. + yi - yj)*(y0 - yi - 2*yj);
+    const double topSign = (idMot > 0) ? 1. : -1.;
+    const double r1sign  = -polMot * topSign;
+    r0 = (1. + yi - yj)*(y0 + yi + 2*yj) - 4*yi*sqrt(y0);
+    r1 = r1sign * (1. + yi - yj)*(y0 - yi - 2*yj);
     r2 = 0;
-  // Higgs decay - no polarization, so uniform distribution.
+  // Higgs decay: no polarization, so uniform distribution.
   } else if (abs(idMot) == 25) {
     r0 = 1;
     r1 = 0;
@@ -3636,25 +3720,30 @@ bool EWAntennaFFres::genForceDecay(Event &event) {
   // Vector boson decay.
   } else {
     // Get fermion couplings.
-    double v = ampCalcPtr->vMap.at(make_pair(abs(idi), abs(idMot)));
-    double a = ampCalcPtr->aMap.at(make_pair(abs(idi), abs(idMot)));
-    double v2(pow2(v)), a2(pow2(a));
+    const double v = ampCalcPtr->vMap.at(make_pair(abs(idi), abs(idMot)));
+    const double a = ampCalcPtr->aMap.at(make_pair(abs(idi), abs(idMot)));
+    const double v2(pow2(v));
+    const double a2(pow2(a));
+
+    // Mass dependence: cosTheta terms go with beta = 2|p|/m = sqrt(lambda).
+    const double lam     = max(0., kallenFunction(1., yi, yj));
+    const double sqrtLam = sqrt(lam);
 
     // Positive transverse polarization.
     if (polMot == 1) {
       r0 = (v2 + a2)*(1 - yi + yj)*(1 + yi - yj) + 4*(v2 - a2)*sqrt(yi*yj);
-      r1 = 4*v*a*(1 - yi + yj)*(1 + yi - yj);
-      r2 = (v2 + a2)*(1 - yi + yj)*(1 + yi - yj);
+      r1 = -4 * v * a * sqrtLam;
+      r2 = (v2 + a2) * lam;
     // Negative transverse polarization.
     } else if (polMot == -1) {
       r0 = (v2 + a2)*(1 - yi + yj)*(1 + yi - yj) + 4*(v2 - a2)*sqrt(yi*yj);
-      r1 = -4*v*a*(1 - yi + yj)*(1 + yi - yj);
-      r2 = (v2 + a2)*(1 - yi + yj)*(1 + yi - yj);
+      r1 = 4 * v * a * sqrtLam;
+      r2 = (v2 + a2) * lam;
     // Longitudinal polarization.
     } else {
       r0 = (v2 + a2)*(1 - yi - yj) + (v2 - a2)*(2*sqrt(yi)*sqrt(yj));
       r1 = 0;
-      r2 = -(v2 + a2)*(1 - yi + yj)*(1 + yi - yj);
+      r2 = -(v2 + a2) * lam;
     }
   }
   if (verbose >= VinciaConstants::DEBUG) {
@@ -3663,7 +3752,8 @@ bool EWAntennaFFres::genForceDecay(Event &event) {
     stringstream ss;
     ss << "p(cosTheta) = "
        << r0 << " + " << r1 << "*cosTheta + " << r2 << "*cosTheta^2";
-    printOut(__METHOD_NAME__, ss.str());}
+    printOut(__METHOD_NAME__, ss.str());
+  }
 
   // Without too much loss of efficiency,
   // we can overestimate the distribution with a constant function.
@@ -3679,7 +3769,8 @@ bool EWAntennaFFres::genForceDecay(Event &event) {
   }
 
   // Rejection sampling loop.
-  double cosTheta(0), pAccept;
+  double cosTheta(0);
+  double pAccept;
   do {
     cosTheta = 2.*rndmPtr->flat() - 1.;
     pAccept  = max(0., (r0 + r1*cosTheta + r2*pow2(cosTheta))/rOver);
@@ -3692,12 +3783,14 @@ bool EWAntennaFFres::genForceDecay(Event &event) {
       if (verbose >= Logger::NORMAL) {
         stringstream ss;
         ss << "Failed to determine overestimate. P = " << pAccept;
-        printOut(__METHOD_NAME__, ss.str());}
+        printOut(__METHOD_NAME__, ss.str());
+      }
       return false;
     }
   } while (rndmPtr->flat() > pAccept);
 
-  // Fetch the momenta for this decay channel.
+  // Fetch the momenta for this decay channel, with theta defined with respect
+  // to the direction of motion of the resonance (i.e., its helicity axis).
   double theta = acos(cosTheta);
   if (!vinComPtr->map1to2RF(pNew, pMot, mi, mj, theta, phi)) {
     loggerPtr->ERROR_MSG("failed kinematics while phase space is open");
@@ -3706,7 +3799,8 @@ bool EWAntennaFFres::genForceDecay(Event &event) {
   if (verbose >= VinciaConstants::DEBUG) {
     stringstream ss;
     ss << "Decay product momenta " << pNew[0] << pNew[1];
-    printOut(__METHOD_NAME__, ss.str());}
+    printOut(__METHOD_NAME__, ss.str());
+  }
 
   // Now select a spin channel - use the polarise function.
   vector<Particle> state;
@@ -3785,12 +3879,24 @@ bool EWAntennaII::init(Event &event, int iMotIn, int iRecIn, int iSysIn,
   hasTrial = false;
   // Set system.
   iSys = iSysIn;
+  // Is the incoming parton from beam A or beam B?
+  if (partonSystemsPtr != nullptr && iSys >= 0
+    && iSys < partonSystemsPtr->sizeSys() && partonSystemsPtr->hasInAB(iSys)
+    && (partonSystemsPtr->getInA(iSys) == iMot
+      || partonSystemsPtr->getInB(iSys) == iMot))
+    isIA = (partonSystemsPtr->getInA(iSys) == iMot);
+  else {
+    // Fall back to pz > 0 if not found in partonSystems.
+    loggerPtr->WARNING_MSG("incoming parton not found in PartonSystems");
+    isIA = (pMot.pz() > 0.);
+  }
+
   // Store branchings.
   brVec = branchings;
   // Find coefficients for overestimates.
   c0Sum = c1Sum = c2Sum = c3Sum = 0;
   // Only use c0 for initial state radiation.
-  for (int i = 0; i < (int)brVec.size(); i++)
+  for (int i = 0; i < int(brVec.size()); i++)
     if (brVec[i].c0 > 0.) {
       c0Sum += brVec[i].c0;
       c0SumSoFar.insert({c0Sum, i});
@@ -3813,7 +3919,8 @@ double EWAntennaII::generateTrial(double q2Start, double q2End,
       stringstream ss;
       ss << "Returning saved trial for "
          << iMot << " = " << q2Trial;
-      printOut(__METHOD_NAME__, ss.str());}
+      printOut(__METHOD_NAME__, ss.str());
+    }
     return q2Trial;
   }
 
@@ -3829,7 +3936,8 @@ double EWAntennaII::generateTrial(double q2Start, double q2End,
   }
 
   // Zeta boundaries.
-  double zMin(0), zMax(0);
+  double zMin(0);
+  double zMax(0);
   if (shh == 0. || sAnt >= shh) {
     if (verbose >=VinciaConstants::DEBUG) printOut(__METHOD_NAME__,
       "Phase space is closed.");
@@ -3841,7 +3949,7 @@ double EWAntennaII::generateTrial(double q2Start, double q2End,
   // Find largest mj2 in branchings.
   // Required due to the asymmetric phase space bounds.
   double mj2Max = 0;
-  for (int i = 0; i < (int)brVec.size(); i++) {
+  for (int i = 0; i < int(brVec.size()); i++) {
     double mj2Test = pow2(ampCalcPtr->dataPtr->mass(brVec[i].idj));
     if (mj2Test > mj2Max) mj2Max = mj2Test;
   }
@@ -3869,8 +3977,9 @@ double EWAntennaII::generateTrial(double q2Start, double q2End,
   }
 
   // Zeta integral and trial generation weight; generate a new scale.
-  double Iz(log(zMax*(1.-zMin)/zMin/(1.-zMax))), w(alpha*Iz*c0Sum/4./M_PI),
-    pAccept;
+  const double Iz(log(zMax*(1.-zMin)/zMin/(1.-zMax)));
+  const double w(alpha*Iz*c0Sum/4./M_PI);
+  double pAccept(0.);
   q2Trial = q2Start;
   do {
     q2Trial = q2Trial*pow(rndmPtr->flat(), 1./w);
@@ -3879,9 +3988,12 @@ double EWAntennaII::generateTrial(double q2Start, double q2End,
     double A = pow(exp(Iz), rndmPtr->flat());
     zTrial = A*zMin / (1. - (1 - A)*zMin);
 
-    // Select channel and get invariants.
+    // Select c0 channel and get invariants.
     double mi2, mj2; int idi, idj;
-    if (!selectChannel(0, c0Sum, c0SumSoFar, idi, idj, mi2, mj2)) return 0;
+    EWBranching* brNow = selectChannel(0, c0Sum, c0SumSoFar, idi, idj,
+      mi2, mj2);
+    if (brNow == nullptr) return 0;
+    brTrial  = brNow;
     sijTrial = (q2Trial + mj2 + zTrial*sAnt)/(1.-zTrial);
     sjkTrial = q2Trial/zTrial + mj2;
 
@@ -3896,7 +4008,8 @@ double EWAntennaII::generateTrial(double q2Start, double q2End,
     stringstream ss;
     ss << "Generating q2Trial from c: " << q2Trial;
     printOut(__METHOD_NAME__, ss.str());
-    printOut(__METHOD_NAME__, "end", DASHLEN);}
+    printOut(__METHOD_NAME__, "end", DASHLEN);
+  }
   return q2Trial;
 
 }
@@ -3911,17 +4024,22 @@ bool EWAntennaII::acceptTrial(Event &event) {
   hasTrial = false;
 
   // Indices, on-shell mass, phase space invariants.
-  int idi(brTrial->idi), idj(brTrial->idj);
-  double mj(ampCalcPtr->dataPtr->mass(idj)), mj2(pow2(mj)),
-    q2(q2Trial), sij(sijTrial), sjk(sjkTrial), sik(sAnt + sij + sjk - mj2);
+  const int idi(brTrial->idi);
+  const int idj(brTrial->idj);
+  const double mj(ampCalcPtr->dataPtr->mass(idj));
+  const double mj2(pow2(mj));
+  const double q2(q2Trial);
+  const double sij(sijTrial);
+  const double sjk(sjkTrial);
+  const double sik(sAnt + sij + sjk - mj2);
 
-  // Check if I is A or B
-  bool isIA = pMot.pz() > 0;
+  // Verbose output.
   if (verbose >= VinciaConstants::DEBUG) {
     stringstream ss;
     ss << "sAnt = " << sAnt << " sij = " << sij
        << " sjk = " << sjk << " sik = " << sik;
-    printOut(__METHOD_NAME__, ss.str());}
+    printOut(__METHOD_NAME__, ss.str());
+  }
 
   // Check on-shell phase space.
   if (sij < 0 || sjk < 0 || sik < 0 || sik*sij*sjk - pow2(sik)*mj2 < 0) {
@@ -3940,13 +4058,17 @@ bool EWAntennaII::acceptTrial(Event &event) {
   if (verbose >= VinciaConstants::DEBUG) {
     stringstream ss;
     ss << "New momentum fractions " << xi << " " << xk;
-    printOut(__METHOD_NAME__, ss.str());}
+    printOut(__METHOD_NAME__, ss.str());
+  }
 
   // Check if new energies don't exceed hadronic maxima.
   // First add up all initial state energies.
-  double eaUsed(0), ebUsed(0);
+  double eaUsed(0);
+  double ebUsed(0);
   int nSys = partonSystemsPtr->sizeSys();
   for (int i = 0; i < nSys; i++) {
+    // Skip systems that do not have incoming partons (e.g., decays).
+    if ( !partonSystemsPtr->hasInAB(i) ) continue;
     eaUsed += event[partonSystemsPtr->getInA(i)].e();
     ebUsed += event[partonSystemsPtr->getInB(i)].e();
   }
@@ -3988,15 +4110,17 @@ bool EWAntennaII::acceptTrial(Event &event) {
   pAccept *= Rpdf;
 
   // Compute the trial kernel and collinear momentum fractions.
-  double Q2(sij - mj2), xA((sAnt + sij)/sik), xj((sij + sjk - mj2)/sik),
-    aTrial(brTrial->c0*(sik/sAnt)/Q2/xj);
+  double Q2(sij - mj2);
+  double xA((sAnt + sij)/sik);
+  double xj((sij + sjk - mj2)/sik);
+  double aTrial(brTrial->c0*(sik/sAnt)/Q2/xj);
 
   // Physical kernel.
   vector<AntWrapper> aPhys = ampCalcPtr->antFuncII(Q2, xA, xj,
     idMot, idi, idj, 0, 0, mj, polMot);
   double aPhysSum = 0;
   map<double,int> aPhysCumulative;
-  for (int i = 0; i < (int)aPhys.size(); i++) {
+  for (int i = 0; i < int(aPhys.size()); i++) {
     double aNow = aPhys[i].val;
     if (isnan(aNow) || isinf(aNow)) {
       string msg("amplitude is " + string(isnan(aNow) ? "NAN" : "infinite"));
@@ -4016,7 +4140,8 @@ bool EWAntennaII::acceptTrial(Event &event) {
     stringstream ss;
     ss << "Rpdf = " << Rpdf << " aPhys/aTrial = "
        << aPhysSum/aTrial << " pAccept = " << pAccept;
-    printOut(__METHOD_NAME__, ss.str());}
+    printOut(__METHOD_NAME__, ss.str());
+  }
 
   // Check if the veto probability is valid.
   if (pAccept > 1) {
@@ -4080,7 +4205,7 @@ bool EWAntennaII::acceptTrial(Event &event) {
   // Generate phi.
   double phi = rndmPtr->flat()*2*M_PI;
   Vec4 pSumBefore = pOld[0] + pOld[1];
-  for (int i=0; i<(int)pRecVec.size(); i++) pSumBefore -= pRecVec[i];
+  for (int i = 0; i < int(pRecVec.size()); i++) pSumBefore -= pRecVec[i];
 
   // Kinematics and return.
   if (!vinComPtr->map2to3II(pNew, pRecVec, pOld, sAnt, sij, sjk, sikKin, phi,
@@ -4103,9 +4228,11 @@ void EWAntennaII::updateEvent(Event &event) {
   iReplace.clear();
   shat = 0.;
   Particle parti, partj, partk;
-  int idi( brTrial->idi), idj(brTrial->idj);
+  int idi(brTrial->idi);
+  int idj(brTrial->idj);
   double mj = pNew[1].mCalc();
-  int col(event[iMot].col()), acol(event[iMot].acol());
+  int col(event[iMot].col());
+  int acol(event[iMot].acol());
   parti = Particle(idi, -41, 0, 0, 0, 0, col, acol, pNew[0], 0, 0, poliTrial);
   partj = Particle(idj, 43, 0, 0, 0, 0, 0, 0, pNew[1], mj, 0, poljTrial);
   partk = event[iRec];
@@ -4141,8 +4268,9 @@ void EWAntennaII::updateEvent(Event &event) {
 
   // Update beam daughters.
   if (iSys == 0) {
-    bool founda(false), foundb(false);
-    for (int i = 0; i < (int)event.size(); i++) {
+    bool founda(false);
+    bool foundb(false);
+    for (int i = 0; i < int(event.size()); i++) {
       if (!founda && event[i].daughter1() == iMot) {
           event[i].daughters(iEv, 0);
           founda = true;
@@ -4158,7 +4286,7 @@ void EWAntennaII::updateEvent(Event &event) {
   // Update event for global recoil.
   for (int j = 0; j < event.size(); j++)
     if (event[j].isFinal())
-      for (int k=0; k<(int)iRecVec.size(); k++)
+      for (int k = 0; k < int(iRecVec.size()); k++)
         if (iRecVec[k] == j) {
           // Copy the recoiler.
           int inew = event.copy(j, 44);
@@ -4208,7 +4336,8 @@ bool EWSystem::buildSystem(Event &event) {
     stringstream ss;
     ss << "Building system " << iSysSav;
     printOut(__METHOD_NAME__, ss.str());
-    event.list(); partonSystemsPtr->list();}
+    event.list(); partonSystemsPtr->list();
+  }
 
   // Clear out previous antennae and check for initial state.
   // (Assumes iSysSav set by prior call to prepare()).
@@ -4219,8 +4348,8 @@ bool EWSystem::buildSystem(Event &event) {
       printOut(__METHOD_NAME__, "Setting up initial antennae");
 
     // Get initial state particles.
-    int indexA = partonSystemsPtr->getInA(iSysSav);
-    int indexB = partonSystemsPtr->getInB(iSysSav);
+    const int indexA = partonSystemsPtr->getInA(iSysSav);
+    const int indexB = partonSystemsPtr->getInB(iSysSav);
 
     // Check if the initial state is polarized.
     if (event[indexA].pol() == 9 || event[indexB].pol() == 9) {
@@ -4289,11 +4418,25 @@ bool EWSystem::buildSystem(Event &event) {
   // Return all OK if nothing to do.
   if (indexFinal.size() == 0) return true;
 
+  // If only doing resonance decays, indexFinal only contains resonances.
+  // Set up each of them as a pure decay (no recoiler), so that no EW shower
+  // branchings (including emissions off the resonances) are generated.
+  if (resDecOnlySav) {
+    if (verbose >= VinciaConstants::DEBUG)
+      printOut(__METHOD_NAME__, "Setting up resonance decays only");
+    for (int i = 0; i < int(indexFinal.size()); ++i) {
+      EWAntennaFFres antRes;
+      addAntenna(antRes, antVecRes, event, indexFinal[i], 0, brMapResonance);
+    }
+    return true;
+  }
+
   // Set up final antennae. If there is only one final state particle.
   if (verbose >= VinciaConstants::DEBUG)
     printOut(__METHOD_NAME__, "Finding recoilers for final antennae");
   if (indexFinal.size() == 1) {
-    int iEv(indexFinal[0]), idAbs(event[iEv].idAbs());
+    const int iEv(indexFinal[0]);
+    const int idAbs(event[iEv].idAbs());
     // Check if it is a resonance. In that case it can only decay.
     if (ampCalcPtr->dataPtr->isRes(idAbs)) {
       if (verbose >= VinciaConstants::DEBUG)
@@ -4308,32 +4451,30 @@ bool EWSystem::buildSystem(Event &event) {
   } else if (indexFinal.size() == 2) {
     if (verbose >= VinciaConstants::DEBUG)
       printOut(__METHOD_NAME__, "Single recoiler available");
-    int iEv(indexFinal[0]), jEv(indexFinal[1]);
-    if (!resDecOnlySav) {
-      EWAntennaFF antFF;
-      addAntenna(antFF, antVecFinal, event, iEv, jEv, brMapFinal);
-      addAntenna(antFF, antVecFinal, event, jEv, iEv, brMapFinal);
-    }
+    const int iEv(indexFinal[0]);
+    const int jEv(indexFinal[1]);
+    EWAntennaFF antFF;
+    addAntenna(antFF, antVecFinal, event, iEv, jEv, brMapFinal);
+    addAntenna(antFF, antVecFinal, event, jEv, iEv, brMapFinal);
     EWAntennaFFres antRes;
     addAntenna(antRes, antVecRes, event, iEv, jEv, brMapResonance);
     addAntenna(antRes, antVecRes, event, jEv, iEv, brMapResonance);
   } else {
-    for (int i = 0; i < (int)indexFinal.size(); i++) {
-      int iEv(indexFinal[i]), idi(event[iEv].id()), poli(event[iEv].pol());
-      Vec4 pi = event[iEv].p();
+    for (int i = 0; i < int(indexFinal.size()); i++) {
+      const int iEv(indexFinal[i]);
+      const int idi(event[iEv].id());
+      const int poli(event[iEv].pol());
+      const Vec4 pi = event[iEv].p();
 
       // Filter out gluons immediately.
-      if (idi == 21) continue;
+      if ( idi == 21 ) continue;
 
-      // If last scale was below q2cut only consider resonances.
-      // (as these still have to decay).
-      if (lastWasBelowCut && !ampCalcPtr->dataPtr->isRes(idi)) continue;
-      if (resDecOnlySav && !ampCalcPtr->dataPtr->isRes(idi)) continue;
-      if (verbose >= VinciaConstants::DEBUG) {
+      if ( verbose >= VinciaConstants::DEBUG ) {
         stringstream ss;
         ss << "Searching for recoiler for "
            << iEv << " which is a " << idi;
-        printOut(__METHOD_NAME__, ss.str());}
+        printOut(__METHOD_NAME__, ss.str());
+      }
 
       // Check if there are any branchings of this particle.
       auto itFinal = brMapFinal->find(make_pair(idi, poli));
@@ -4345,8 +4486,10 @@ bool EWSystem::buildSystem(Event &event) {
       vector<int> jEvCluster, jEvBackup;
       double aTotalSum = 0.;
       map<double, int> aSumSoFar;
-      for (int j = 0; j < (int)indexFinal.size(); j++) {
-        int jEv(indexFinal[j]), idj(event[jEv].id()), polj(event[jEv].pol());
+      for (int j = 0; j < int(indexFinal.size()); j++) {
+        const int jEv(indexFinal[j]);
+        const int idj(event[jEv].id());
+        const int polj(event[jEv].pol());
         Vec4 pj = event[jEv].p();
 
         // Don't recoil against yourself.
@@ -4354,11 +4497,15 @@ bool EWSystem::buildSystem(Event &event) {
         if (verbose >= VinciaConstants::DEBUG) {
           stringstream ss;
           ss << "  Candidate " << jEv << " which is a " << idj;
-          printOut(__METHOD_NAME__, ss.str());}
+          printOut(__METHOD_NAME__, ss.str());
+        }
         double aSum = 0;
-        int idiCluster(idi), idjCluster(idj), poliCluster(poli),
-          poljCluster(polj);
-        Vec4 piCluster(pi), pjCluster(pj);
+        int idiCluster(idi);
+        int idjCluster(idj);
+        int poliCluster(poli);
+        int poljCluster(polj);
+        Vec4 piCluster(pi);
+        Vec4 pjCluster(pj);
 
         // Check if there are any clusterings.
         auto cluIt = cluMapFinal->find(make_pair(idi, idj));
@@ -4379,22 +4526,28 @@ bool EWSystem::buildSystem(Event &event) {
             pjCluster = pi;
           // We didn't find any clusterings.
           // Add the recoiler to the list of backups.
-          } else {jEvBackup.push_back(jEv); continue;}
+          } else {
+            jEvBackup.push_back(jEv);
+            continue;
+          }
         }
 
         // This is a vector of all possible clusterings of idi and idj.
-        vector<pair<int, int> > cluVec = cluIt->second;
+        const vector<pair<int, int> >& cluVec = cluIt->second;
         if (verbose >= VinciaConstants::DEBUG) {
           stringstream ss;
           ss << "  Found " << cluVec.size() << " clusterings.";
-          printOut(__METHOD_NAME__, ss.str());}
+          printOut(__METHOD_NAME__, ss.str());
+        }
 
         // Loop over cluster options for k.
-        for (int k = 0; k < (int)cluVec.size(); k++) {
-          int idMotCluster(cluVec[k].first), polMotCluster(cluVec[k].second);
+        for (int k = 0; k < int(cluVec.size()); k++) {
+          int idMotCluster(cluVec[k].first);
+          int polMotCluster(cluVec[k].second);
 
           // Get the on-shell mass for idMotCluster.
-          double mMotCluster(ampCalcPtr->dataPtr->mass(idMotCluster)), aNew(0);
+          double mMotCluster(ampCalcPtr->dataPtr->mass(idMotCluster));
+          double aNew(0);
 
           // Check in case we are considering the products of an on-shell
           // decay. In that case, we will find infinite branching kernel.
@@ -4428,7 +4581,8 @@ bool EWSystem::buildSystem(Event &event) {
             ss << "    Clustered to ("
                << cluVec[k].first << ", " << cluVec[k].second << ") a = "
                << aNew;
-            printOut(__METHOD_NAME__, ss.str());}
+            printOut(__METHOD_NAME__, ss.str());
+          }
         }
 
         // Store candidate recoiler if aSum > 0.
@@ -4461,10 +4615,8 @@ bool EWSystem::buildSystem(Event &event) {
         }
         jEvRecoiler = it->second;
       }
-      if (!resDecOnlySav) {
-        EWAntennaFF antFF;
-        addAntenna(antFF,antVecFinal,event,iEv,jEvRecoiler,brMapFinal);
-      }
+      EWAntennaFF antFF;
+      addAntenna(antFF,antVecFinal,event,iEv,jEvRecoiler,brMapFinal);
       EWAntennaFFres antRes;
       addAntenna(antRes,antVecRes,event,iEv,jEvRecoiler,brMapResonance);
     }
@@ -4472,7 +4624,9 @@ bool EWSystem::buildSystem(Event &event) {
 
   // Return.
   if (verbose >= VinciaConstants::DEBUG) {
-    printOut(__METHOD_NAME__, "Printing system"); printAntennae();}
+    printOut(__METHOD_NAME__, "Printing system");
+    printAntennae();
+  }
   return true;
 
 }
@@ -4487,18 +4641,23 @@ double EWSystem::q2Next(double q2Start,double q2End) {
     ss << "begin (with " << antVecFinal.size() << " FF radiators, "
        << antVecInitial.size() << " II radiators, and " << antVecRes.size()
        << " resonance decays)";
-    printOut(__METHOD_NAME__, ss.str(), DASHLEN);}
+    printOut(__METHOD_NAME__, ss.str(), DASHLEN);
+  }
 
   // Generate a scale, clear saved trial information.
   double alphaMax = al->alphaEM(q2Start);
   clearLastTrial();
 
-  // Generate from FF EW antennae. Stop evolution at the EW cutoff.
-  double q2EndLocal = max(q2End,q2Cut);
-  generateTrial(antVecFinal,q2Start,q2EndLocal,alphaMax);
-
-  // Generate from II EW antennae. Stop evolution at the EW cutoff.
-  generateTrial(antVecInitial,q2Start,q2EndLocal,alphaMax);
+  // Generate from FF and II EW antennae. Stop evolution at the EW cutoff,
+  // so that only resonance decays can occur below it. If the system was
+  // prepared for resonance decays only, no FF or II antennae should have
+  // been built, but skip them explicitly here as well, so that this does
+  // not depend on how the antennae were set up.
+  if (!resDecOnlySav) {
+    double q2EndLocal = max(q2End,q2Cut);
+    generateTrial(antVecFinal,q2Start,q2EndLocal,alphaMax);
+    generateTrial(antVecInitial,q2Start,q2EndLocal,alphaMax);
+  }
 
   // Generate from res decay EW antennae.
   // Resonances must decay, so permit "evolution" all the way down to zero.
@@ -4587,8 +4746,10 @@ bool VinciaEW::prepare(int iSysIn, Event &event, int scaleRegionIn) {
   if (verbose >= VinciaConstants::DEBUG) printOut(__METHOD_NAME__, "begin",
     DASHLEN);
 
-  // Prepare system
-  if (!ewSystem.prepare(event, iSysIn, q2minSav, scaleRegionIn)) {
+  // Prepare system. Below the hadronisation scale (scaleRegionIn >= 1),
+  // only resonance decays are left to do.
+  const bool resDecOnly = (scaleRegionIn >= 1);
+  if (!ewSystem.prepare(event, iSysIn, q2minSav, resDecOnly)) {
     loggerPtr->WARNING_MSG("failed to prepare EW shower system");
     return false;
   }
@@ -4641,9 +4802,10 @@ void VinciaEW::load() {
         vector<EWBranching> brVecResonance = itRes->second;
 
         // Loop over all branchings and compare.
-        for (int i = 0; i < (int)brVecFinal.size(); i++) {
-          int idi(brVecFinal[i].idi), idj(brVecFinal[i].idj);
-          for (int j = 0; j < (int)brVecResonance.size(); j++) {
+        for (int i = 0; i < int(brVecFinal.size()); i++) {
+          const int idi(brVecFinal[i].idi);
+          const int idj(brVecFinal[i].idj);
+          for (int j = 0; j < int(brVecResonance.size()); j++) {
             if (idi == brVecResonance[j].idi && idj == brVecResonance[j].idj) {
               loggerPtr->ERROR_MSG(
                 "duplicates between final and resonance shower");
@@ -4713,21 +4875,21 @@ void VinciaEW::printBranchings() {
   cout << sep << "  Final-state branchings\n" << sep;
   for (auto it = brMapFinal.begin(); it != brMapFinal.end(); it++) {
     vector<EWBranching> brVec = it->second;
-    for (int i = 0; i < (int)brVec.size(); i++) brVec[i].print();
+    for (int i = 0; i < int(brVec.size()); i++) brVec[i].print();
   }
 
   // Print resonance branchings.
   cout << "\n" << sep << "  Resonance-decay branchings\n" << sep;
   for (auto it = brMapResonance.begin(); it != brMapResonance.end(); it++) {
     vector<EWBranching> brVec = it->second;
-    for (int i = 0; i < (int)brVec.size(); i++) brVec[i].print();
+    for (int i = 0; i < int(brVec.size()); i++) brVec[i].print();
   }
 
   // Print initial-state branchings.
   cout << "\n" << sep << "  Initial-state branchings\n" << sep;
   for (auto it = brMapInitial.begin(); it != brMapInitial.end(); it++) {
     vector<EWBranching> brVec = it->second;
-    for (int i = 0; i < (int)brVec.size(); i++) brVec[i].print();
+    for (int i = 0; i < int(brVec.size()); i++) brVec[i].print();
   }
   cout << "\n" << sep;
 
@@ -4817,15 +4979,18 @@ bool VinciaEW::attributeValue(string line, string attribute, string& val) {
   size_t iBegAttri = line.find(attribute);
   if (iBegAttri > line.length()) {
     loggerPtr->ERROR_MSG("failed to find attribute " + attribute);
-    return false;}
+    return false;
+  }
   size_t iBegQuote = line.find('"', iBegAttri + 1);
   if (iBegQuote > line.length()) {
     loggerPtr->ERROR_MSG("failed to extract value for attribute " + attribute);
-    return false;}
+    return false;
+  }
   size_t iEndQuote = line.find('"', iBegQuote + 1);
   if (iEndQuote > line.length()) {
     loggerPtr->ERROR_MSG("failed to extract value for attribute " + attribute);
-    return false;}
+    return false;
+  }
   val = line.substr(iBegQuote + 1, iEndQuote - iBegQuote - 1);
   return true;
 }
@@ -4940,15 +5105,24 @@ void VinciaEWVetoHook::init(shared_ptr<VinciaEW> ewShowerPtrIn) {
   ewShowerPtr = ewShowerPtrIn;
   bool vinOn  = (settingsPtr->mode("PartonShowers:model") == 2);
   bool doWeak = settingsPtr->mode("Vincia:EWmode") >= 3;
-  deltaR      = settingsPtr->parm("Vincia:EWoverlapVetoDeltaR");
+  ktCluR2     = pow2(settingsPtr->parm("Vincia:EWoverlapVetoDeltaR"));
   q2EW        = pow2(settingsPtr->parm("Vincia:EWscale"));
   verbose     = settingsPtr->mode("Vincia:verbose");
 
+  // Settings for whether to ignore clusterings that lead to no qqbar pairs
+  // (e.g., gg->Z does not exist, so gg->Zqqbar should not be allowed to
+  // cluster to gg->Zg), and which resonances are allowed to couple to pure
+  // glue (e.g., gg->H does exist in HEFT), from the Vincia-wide setting.
+  requireQuarkLine = settingsPtr->flag("Vincia:EWoverlapVetoMinQQbar");
+  idGluonCoupled.clear();
+  for (int id : settingsPtr->mvec("Vincia:gluonCoupledSinglets")) {
+    if (id != 0) idGluonCoupled.insert(abs(id));
+  }
+
   // Decide whether or not to activate vetoing.
   mayVeto = vinOn && doWeak && settingsPtr->flag("Vincia:EWOverlapVeto");
-  if (mayVeto) printOut(__METHOD_NAME__, "EW+QCD PS merging veto is active.");
-  else printOut(__METHOD_NAME__, "EW+QCD PS merging veto is NOT active.");
-
+  if (mayVeto) printOut(__METHOD_NAME__, "EW+QCD PS overlap veto is active.");
+  else printOut(__METHOD_NAME__, "EW+QCD PS overlap veto is NOT active.");
 }
 
 //--------------------------------------------------------------------------
@@ -5032,7 +5206,8 @@ bool VinciaEWVetoHook::doVetoEmission(int sizeOld, const Event& event,
       ss << "Last emission was QCD with kT2 = "
          << lastkT2 << " comparing to lowest EW clustering kT2 = "
          << ewWinnerkT2;
-      printOut(__METHOD_NAME__, ss.str());}
+      printOut(__METHOD_NAME__, ss.str());
+    }
   // Compare to QCD winner.
   } else {
     double qcdWinnerkT2 = findQCDScale(sizeOld, event, iSys);
@@ -5042,7 +5217,8 @@ bool VinciaEWVetoHook::doVetoEmission(int sizeOld, const Event& event,
       ss << "Last emission was EW with kT2 = "
          << lastkT2 << " comparing to lowest QCD clustering kT2 = "
          << qcdWinnerkT2;
-      printOut(__METHOD_NAME__, ss.str());}
+      printOut(__METHOD_NAME__, ss.str());
+    }
   }
   if (verbose >= VinciaConstants::DEBUG)
     printOut(__METHOD_NAME__, doVeto ? "Veto emission." : "Pass.");
@@ -5058,6 +5234,9 @@ double VinciaEWVetoHook::findQCDScale(int sizeOld, const Event& event,
   int iSys) {
   unordered_map<int, int> acolToIndex, colToIndex;
   unordered_map<int, vector<int> > qFlavToIndex;
+  // Does the current state contain any colour-singlet particles that
+  // require a quark line (i.e., that cannot couple to pure glue)?
+  bool hasSinglet = false;
 
   // Note that partonSystem isn't up to date. We look through all old
   // things in partonSystems and add in the new stuff.
@@ -5084,6 +5263,11 @@ double VinciaEWVetoHook::findQCDScale(int sizeOld, const Event& event,
     }
     if (event[inB].col() > 0) acolToIndex[event[inB].col()]  = inB;
     if (event[inB].acol() > 0) colToIndex[event[inB].acol()] = inB;
+    // Check for incoming colour singlets (e.g., leptons or photons).
+    if (event[inA].colType() == 0 && needsQuarkLine(event, inA))
+      hasSinglet = true;
+    if (event[inB].colType() == 0 && needsQuarkLine(event, inB))
+      hasSinglet = true;
   }
 
   // Loop over parton systems.
@@ -5106,6 +5290,8 @@ double VinciaEWVetoHook::findQCDScale(int sizeOld, const Event& event,
       if (event[indexNow].acol() > 0)
         acolToIndex[event[indexNow].acol()] = indexNow;
     }
+    // Outgoing colour singlets (e.g., EW bosons or leptons).
+    else if (needsQuarkLine(event, indexNow)) hasSinglet = true;
   }
 
   // Loop over new entries and update maps.
@@ -5126,6 +5312,8 @@ double VinciaEWVetoHook::findQCDScale(int sizeOld, const Event& event,
       if (event[indexNow].acol() > 0)
         acolToIndex[event[indexNow].acol()] = indexNow;
     }
+    // Outgoing colour singlets (e.g., EW bosons or leptons).
+    else if (needsQuarkLine(event, indexNow)) hasSinglet = true;
   }
 
   // Number of colour lines should match.
@@ -5138,7 +5326,8 @@ double VinciaEWVetoHook::findQCDScale(int sizeOld, const Event& event,
   // Find all colour- connected clusterings.
   auto it = acolToIndex.begin();
   while(it != acolToIndex.end()) {
-    int colTag(it->first), index(it->second);
+    int colTag(it->first);
+    int index(it->second);
     if (colToIndex.find(colTag) != colToIndex.end()) {
       int colPartner = colToIndex[colTag];
       // qg or gg.
@@ -5160,34 +5349,69 @@ double VinciaEWVetoHook::findQCDScale(int sizeOld, const Event& event,
     it = acolToIndex.begin();
   }
 
+  // Gluon splittings and quark conversions reduce the number of qqbar pairs.
+  // Optionally require that at least one pair remains if the state contains
+  // colour singlets, so that the clustered state has a valid tree-level Born
+  // topology. (With incoming quarks counted as outgoing antiquarks.)
+  int nQQbar = 0;
+  for (const auto& flavInds : qFlavToIndex)
+    if (flavInds.first > 0) nQQbar += flavInds.second.size();
+  if (requireQuarkLine && hasSinglet && nQQbar <= 1) return kT2Smallest;
+
   // Find all gluon splittings.  These can't be identified from the
   // colour structure. Loop over all quark flavours.
   for (int flav = 1; flav <= 6; flav++) {
-    // No pairings of this flavour: skip.
-    if (qFlavToIndex.find(flav) == qFlavToIndex.end() ||
-        qFlavToIndex.find(-flav) == qFlavToIndex.end()) continue;
-    auto itQuark   = qFlavToIndex[flav].begin();
-    auto endQuark  = qFlavToIndex[flav].end();
-    auto itaQuark  = qFlavToIndex[-flav].begin();
-    auto endaQuark = qFlavToIndex[-flav].end();
+    // Skip if no pairings for this flavour.
+    auto itQ  = qFlavToIndex.find(flav);
+    auto itaQ = qFlavToIndex.find(-flav);
+    if (itQ == qFlavToIndex.end() || itaQ == qFlavToIndex.end()) continue;
 
-    // Make all possible same flavour pairings.
-    for (; itQuark != endQuark; ++itQuark) {
-      for (; itaQuark != endaQuark; ++itaQuark) {
+    // Make all possible same flavour pairings. (Note: the antiquark loop
+    // must restart for each quark.)
+    for (int iQ : itQ->second) {
+      for (int iaQ : itaQ->second) {
         // Don't cluster colour singlets.
-        int col = event[*itQuark].isFinal() ?
-          event[*itQuark].col() : event[*itQuark].acol();
-        int acol = event[*itaQuark].isFinal() ?
-          event[*itaQuark].acol() : event[*itaQuark].col();
+        int col  = event[iQ].isFinal() ?
+          event[iQ].col() : event[iQ].acol();
+        int acol = event[iaQ].isFinal() ?
+          event[iaQ].acol() : event[iaQ].col();
 
         // Should not be colour singlets
         if (col == acol) continue;
-        double kT2Now = findktQCD(event, *itQuark, *itaQuark);
+        double kT2Now = findktQCD(event, iQ, iaQ);
         if (kT2Now < kT2Smallest && kT2Now > 0) kT2Smallest = kT2Now;
       }
     }
   }
   return kT2Smallest;
+
+}
+
+//--------------------------------------------------------------------------
+
+// Check if a colour-singlet particle requires a quark line, i.e., if it
+// cannot couple to pure glue (cf. Vincia:gluonCoupledSinglets).
+// Attribute decay products of colour-singlet resonances to the (top copy of
+// the) decaying resonance, recursively.
+
+bool VinciaEWVetoHook::needsQuarkLine(const Event& event, int iPtcl) {
+
+  // Always return true if no colour singlets couple to glue.
+  if (idGluonCoupled.empty()) return true;
+
+  // Step up through colour-singlet resonance decays.
+  int iNow = event[iPtcl].iTopCopyId();
+  const int maxStepToMot = 100;
+  for (int nStep = 0; nStep < maxStepToMot; ++nStep) {
+    if (idGluonCoupled.count(event[iNow].idAbs()) > 0) return false;
+    int iMot1 = event[iNow].mother1();
+    int iMot2 = event[iNow].mother2();
+    if (iMot1 <= 0 || (iMot2 != 0 && iMot2 != iMot1)) break;
+    const Particle& mot = event[iMot1];
+    if (mot.colType() != 0 || !mot.isResonance()) break;
+    iNow = mot.iTopCopyId();
+  }
+  return true;
 
 }
 
@@ -5200,7 +5424,8 @@ double VinciaEWVetoHook::findEWScale(int sizeOld, const Event& event,
 
   // Set up a list of EW charges
   vector<int> ewfsCharges;
-  int inA = 0, inB = 0;
+  int inA = 0;
+  int inB = 0;
 
   // First deal with initial state.
   bool hasInitialState = partonSystemsPtr->hasInAB(iSys);
@@ -5237,8 +5462,9 @@ double VinciaEWVetoHook::findEWScale(int sizeOld, const Event& event,
   double kT2Smallest = numeric_limits<double>::max();
 
   // Do the initial state first.
-  for (int i=0; i < (int)ewfsCharges.size(); i++) {
-    int indexi(ewfsCharges[i]), idi(event[indexi].id());
+  for (int i = 0; i < int(ewfsCharges.size()); i++) {
+    const int indexi(ewfsCharges[i]);
+    const int idi(event[indexi].id());
 
     // Is there a clustering?
     if (inA != 0) {
@@ -5262,9 +5488,10 @@ double VinciaEWVetoHook::findEWScale(int sizeOld, const Event& event,
   }
 
   // Loop over all pairs of final-state electroweak charges.
-  for (int i = 0; i < (int)ewfsCharges.size(); i++) {
+  for (int i = 0; i < int(ewfsCharges.size()); i++) {
     for (int j = 0; j < i; j++) {
-      int indexi(ewfsCharges[i]), indexj(ewfsCharges[j]);
+      int indexi(ewfsCharges[i]);
+      int indexj(ewfsCharges[j]);
       // Compute kT measure.
       double kT2Now = findktEW(event, indexi, indexj);
       // Returns -1 if not a branching we count
@@ -5277,26 +5504,33 @@ double VinciaEWVetoHook::findEWScale(int sizeOld, const Event& event,
 
 //--------------------------------------------------------------------------
 
-// Evaluate Durham kt measure for two particles i and j.
+// Evaluate (longitudinally invariant) kT measure for two particles i and j.
+//   min(kT2i, kT2j) * DeltaR2ij / R2 if both are in the final state,
+//   kT2 of the final-state one if the other is incoming.
 
 double VinciaEWVetoHook::ktMeasure(const Event &event, int indexi, int indexj,
   double mMot2) {
-  if(indexi >= event.size() || indexj > event.size()) {
+  // Check that both indices refer to particles in the event record.
+  // Note: assumes index 0 is *never* used for a physical particle.
+  if (indexi <= 0 || indexj <= 0
+    || indexi >= event.size() || indexj >= event.size()) {
     loggerPtr->ERROR_MSG(
       "failed to find clustering candidates in event record");
     return -1;
   }
-  Vec4 pi(event[indexi].p()), pj(event[indexj].p());
-  double mi2(pi.m2Calc()), mj2(pj.m2Calc());
-  double pTi_2 = pi.pT2() + fabs(mi2 + mj2 - mMot2);
-  double pTj_2 = pj.pT2() + fabs(mi2 + mj2 - mMot2);
+  Vec4 pi(event[indexi].p());
+  Vec4 pj(event[indexj].p());
+  double mi2(pi.m2Calc());
+  double mj2(pj.m2Calc());
+  double kT2i = pi.pT2() + fabs(mi2 + mj2 - mMot2);
+  double kT2j = pj.pT2() + fabs(mi2 + mj2 - mMot2);
 
   // If one of the particles is in the initial state, just return kt2
   // of the other. If both are in the initial state, return -1.
-  if (!event[indexi].isFinal() && event[indexj].isFinal()) return pTj_2;
-  else if (event[indexi].isFinal() && !event[indexj].isFinal()) return pTi_2;
+  if (!event[indexi].isFinal() && event[indexj].isFinal()) return kT2j;
+  else if (event[indexi].isFinal() && !event[indexj].isFinal()) return kT2i;
   else if (!event[indexi].isFinal() && !event[indexj].isFinal()) return -1.;
-  return min(pTi_2, pTj_2) * pow2(RRapPhi(pi, pj))/deltaR;
+  return min(kT2i, kT2j) * pow2(RRapPhi(pi, pj))/ktCluR2;
 
 }
 
@@ -5332,7 +5566,8 @@ double VinciaEWVetoHook::findktQCD(const Event& event, int indexi,
 
 double VinciaEWVetoHook::findktEW(const Event& event, int indexi,
   int indexj) {
-  int idi(event[indexi].id()), idj(event[indexj].id());
+  int idi(event[indexi].id());
+  int idj(event[indexj].id());
 
   // See if there are any clusterings.
   auto it = ewShowerPtr->cluMapFinal.find(make_pair(idi, idj));
@@ -5362,7 +5597,7 @@ double VinciaEWVetoHook::findktEW(const Event& event, int indexi,
     if (abs(idi) == 24) mMot2 = q2EW;
     // f -> f'W. Get the f id from clustering
     else
-      mMot2 = max(0., pow2(ewShowerPtr->ewData.mass(it->second[0].second)));
+      mMot2 = max(0., pow2(ewShowerPtr->ewData.mass(it->second[0].first)));
   }
   return ktMeasure(event, indexi, indexj, mMot2);
 
@@ -5379,7 +5614,8 @@ bool VinciaEWVetoHook::setLastFSREmission(int sizeOld, const Event &event) {
   vector<int> status51, status52;
   for (int iPart = sizeOld; iPart < event.size(); ++iPart) {
     if (event[iPart].status() == 51) {
-      int moth1(event[iPart].mother1()), moth2(event[iPart].mother2());
+      int moth1(event[iPart].mother1());
+      int moth2(event[iPart].mother2());
       // Is it an emission?
       if (moth1 > 0 && moth2 > 0 && moth1 != moth2) iEmit = iPart;
       else status51.push_back(iPart);
@@ -5405,8 +5641,11 @@ bool VinciaEWVetoHook::setLastFSREmission(int sizeOld, const Event &event) {
     event[status51[0]].mother1() > 0 && event[status51[0]].mother2() == 0 &&
     event[status51[1]].mother1() > 0 && event[status51[1]].mother2() == 0 &&
     event[status51[0]].mother1() == event[status51[1]].mother1()) {
-    int moth(event[status51[0]].mother1()), d1(status51[0]), d2(status51[1]),
-      id1(event[d1].id()), id2(event[d2].id());
+    int moth(event[status51[0]].mother1());
+    int d1(status51[0]);
+    int d2(status51[1]);
+    int id1(event[d1].id());
+    int id2(event[d2].id());
 
     // It could be a g->qqbar.
     if (event[moth].isGluon() && event[d1].isQuark()
@@ -5451,7 +5690,8 @@ bool VinciaEWVetoHook::setLastISREmission(int sizeOld, const Event& event){
     lastIsQCD = true;
 
     // Find colour-connected partners.
-    int rad1(0), rad2(0);
+    int rad1(0);
+    int rad2(0);
 
     // Check status 41.
     // 2 x 41: II.
@@ -5465,13 +5705,14 @@ bool VinciaEWVetoHook::setLastISREmission(int sizeOld, const Event& event){
         return false;
       }
       // Loop over outgoing until find colour connected leg
-      for(int irad = 0; irad < (int)status44.size(); ++irad) {
+      for(int irad = 0; irad < int(status44.size()); ++irad) {
         int radNow = status44.at(irad);
         if ( (event[radNow].col() > 0 &&
               event[radNow].col() == event[iEmit].acol() ) ||
              (event[radNow].acol() > 0 &&
               event[radNow].acol() == event[iEmit].col() ) ) {
-          rad2 = radNow; break;}
+          rad2 = radNow; break;
+        }
       }
     } else {
       loggerPtr->ERROR_MSG("wrong number of status 41 in event record");

@@ -159,6 +159,10 @@ public:
   int    id2()             const {return id2Save;}
   double x1()              const {return x1Save;}
   double x2()              const {return x2Save;}
+  double x1ResolvedGamma()  const {return x1ResolvedGammaSave;}
+  double x2ResolvedGamma()  const {return x2ResolvedGammaSave;}
+  bool hasExternalX1Gamma() const {return hasXgamma1sampled;}
+  bool hasExternalX2Gamma() const {return hasXgamma2sampled;}
 
   // Optional: give back info on parton density values of event.
   bool   pdfIsSet()        const {return pdfIsSetSave;}
@@ -200,15 +204,17 @@ protected:
     xErrSumSave(), getPDFSave(), getScale(),  getScaleShowers(),
     id1InSave(), id2InSave(), id1pdfInSave(), id2pdfInSave(), x1InSave(),
     x2InSave(), x1pdfInSave(), x2pdfInSave(), scalePDFInSave(),
-    pdf1InSave(), pdf2InSave(), scaleShowersInSave(), fileName("void"),
-    dateNow(), timeNow(), strategySave(strategyIn), idBeamASave(),
-    idBeamBSave(), eBeamASave(), eBeamBSave(), pdfGroupBeamASave(),
-    pdfGroupBeamBSave(), pdfSetBeamASave(), pdfSetBeamBSave(), idProc(),
-    weightProc(), scaleProc(), alphaQEDProc(), alphaQCDProc(),
-    pdfIsSetSave(), scaleShowersIsSetSave(false), id1Save(),
+    pdf1InSave(), pdf2InSave(), scaleShowersInSave(),
+    x1ResolvedGammaInSave(), x2ResolvedGammaInSave(),
+    fileName("void"), dateNow(), timeNow(), strategySave(strategyIn),
+    idBeamASave(), idBeamBSave(), eBeamASave(), eBeamBSave(),
+    pdfGroupBeamASave(), pdfGroupBeamBSave(), pdfSetBeamASave(),
+    pdfSetBeamBSave(), idProc(), weightProc(), scaleProc(), alphaQEDProc(),
+    alphaQCDProc(), pdfIsSetSave(), scaleShowersIsSetSave(false), id1Save(),
     id2Save(), id1pdfSave(), id2pdfSave(), x1Save(), x2Save(), x1pdfSave(),
-    x2pdfSave(), scalePDFSave(), pdf1Save(), pdf2Save(), scaleShowersSave() {
-    processes.reserve(10); particles.reserve(20);
+    x2pdfSave(), scalePDFSave(), pdf1Save(), pdf2Save(), scaleShowersSave(),
+    hasXgamma1sampled(), hasXgamma2sampled(), x1ResolvedGammaSave(),
+    x2ResolvedGammaSave() { processes.reserve(10); particles.reserve(20);
     setBeamA( 0, 0., 0, 0); setBeamB( 0, 0., 0, 0); }
 
   // Allow conversion from mb to pb.
@@ -270,6 +276,18 @@ protected:
     x2pdfSave = x2pdfIn; scalePDFSave = scalePDFIn; pdf1Save = pdf1In;
     pdf2Save = pdf2In; pdfIsSetSave = pdfIsSetIn;}
 
+  // Optionally read in momentum fractions of resolved photons.
+  void setXResolvedGamma(double x1ResolvedGammaIn, double x2ResolvedGammaIn)
+    { x1ResolvedGammaSave = x1ResolvedGammaIn;
+    x2ResolvedGammaSave = x2ResolvedGammaIn;}
+
+  // Clear previously read-in xGamma values.
+  void clearResolvedGamma() {
+    x1ResolvedGammaSave = x1ResolvedGammaInSave = 0;
+    x2ResolvedGammaSave = x2ResolvedGammaInSave = 0;
+    hasXgamma1sampled   = hasXgamma2sampled = false;
+  }
+
   // Optionally input info on parton shower starting scale; two for DPS.
   void setScaleShowers( double scaleIn1, double scaleIn2 = 0.)
     { scaleShowersSave[0] = scaleIn1; scaleShowersSave[1] = scaleIn2;
@@ -303,6 +321,7 @@ protected:
   int    id1InSave, id2InSave, id1pdfInSave, id2pdfInSave;
   double x1InSave, x2InSave, x1pdfInSave, x2pdfInSave, scalePDFInSave,
          pdf1InSave, pdf2InSave, scaleShowersInSave[2];
+  double x1ResolvedGammaInSave, x2ResolvedGammaInSave;
 
   // File to which to write Les Houches Event File information.
   string fileName;
@@ -336,6 +355,8 @@ protected:
   int    id1Save, id2Save, id1pdfSave, id2pdfSave;
   double x1Save, x2Save, x1pdfSave, x2pdfSave, scalePDFSave, pdf1Save,
          pdf2Save, scaleShowersSave[2];
+  bool   hasXgamma1sampled, hasXgamma2sampled;
+  double x1ResolvedGammaSave, x2ResolvedGammaSave;
 
 };
 

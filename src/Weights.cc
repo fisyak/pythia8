@@ -735,7 +735,7 @@ void WeightsMerging::setLHEFvariationMapping() {
 // Fragmentation variations destructor.
 
 WeightsFragmentation::~WeightsFragmentation() {
-  if (zSelPtr != nullptr) delete zSelPtr;
+  if (zSelPtr != nullptr && !isHV) delete zSelPtr;
 }
 
 //--------------------------------------------------------------------------
@@ -751,10 +751,14 @@ void WeightsFragmentation::init() {
 
   // Read weight groups into a dictionary.
   map<string, map<string, double> > weightGroups;
-  parse("VariationFrag:list", weightGroups);
+  parse(isHV ? "HiddenValley:VariationFrag" : "VariationFrag:list",
+    weightGroups);
 
   // Define the ordering of the parameters and key mapping.
   weightParms.resize(keyOrder.size());
+
+  // Hidden-Valley weights need the HV selectors, see initHV.
+  if (isHV && zSelPtr == nullptr) return;
 
   // Initialize the flavor selector.
   StringFlav flavSel;
@@ -765,14 +769,15 @@ void WeightsFragmentation::init() {
   if (zSelPtr == nullptr) {
     zSelPtr = new StringZ();
     zSelPtr->initInfoPtr(*infoPtr);
-    zSelPtr->init();
   }
+  // HV z selector initialized by HiddenValleyFragmentation.
+  if (!isHV) zSelPtr->init();
 
   // Initialize the pT selector.
   StringPT pTSel;
   pTSel.initInfoPtr(*infoPtr);
   pTSel.init();
-  pTBase = {pTSel.sigmaQ};
+  if (!isHV) pTBase = {pTSel.sigmaQ};
 
   // Create a map from variation keys to standard keys.
   vector<map<string, string> > keyMap(keyOrder.size());
@@ -787,9 +792,20 @@ void WeightsFragmentation::init() {
     flavBase.push_back(flavSel.getFlavourSpinRatios(0, idx));
   for (int iFac = 0; iFac < (int)keyOrder.size(); ++iFac) {
     for(auto &key : keyOrder[iFac]) {
-      baseParms[iFac][key.first] = settingsPtr->parm(key.second);
+      baseParms[iFac][key.first] = isHV ? 0. : settingsPtr->parm(key.second);
       if (iFac == Flav) flavBase.push_back(baseParms[iFac][key.first]);
     }
+  }
+
+  // Hidden-Valley baseline parameters are taken from the HV selectors.
+  if (isHV) {
+    vector<double> zBase = {zSelPtr->aLund, zSelPtr->bLund};
+    for (double rFact : settingsPtr->pvec("HiddenValley:rFact"))
+      zBase.push_back(rFact);
+    zBase.resize(keyOrder[Z].size());
+    for (int iKey = 0; iKey < (int)zBase.size(); ++iKey)
+      baseParms[Z][keyOrder[Z][iKey].first] = zBase[iKey];
+    baseParms[PT][keyOrder[PT][0].first] = sqrt(2.) * pTBase[0];
   }
 
   // Loop over the groups and determine the parameter variations.
@@ -839,6 +855,26 @@ void WeightsFragmentation::init() {
     }
   }
 
+}
+
+//--------------------------------------------------------------------------
+
+// Hidden-Valley fragmentation variations initialization. The HV
+// selectors are owned by HiddenValleyFragmentation, and are connected
+// here to the weights, as done for the standard selectors in their init.
+
+void WeightsFragmentation::initHV(StringZ* zSelIn, StringPT* pTSelIn) {
+  zSelPtr = zSelIn;
+  pTBase  = {pTSelIn->sigmaQ};
+  init();
+  Settings* settingsPtr = infoPtr->settingsPtr;
+  zSelIn->zHead    = settingsPtr->parm("VariationFrag:zHead");
+  zSelIn->posthoc  = settingsPtr->flag("VariationFrag:z");
+  zSelIn->wgtsPtr  = zSelIn->posthoc || !weightParms[Z].empty()
+    ? this : nullptr;
+  pTSelIn->posthoc = settingsPtr->flag("VariationFrag:pT");
+  pTSelIn->wgtsPtr = pTSelIn->posthoc || !weightParms[PT].empty()
+    ? this : nullptr;
 }
 
 //--------------------------------------------------------------------------
@@ -938,10 +974,10 @@ double WeightsFragmentation::flavWeight(const vector<double>& parms,
 //--------------------------------------------------------------------------
 
 // Calculate a z weight for a single break, given the derived
-// parameters and break info.
+// parameters and break info. The parameters are {aLund, bLund, rFactC,
+// rFactB}, or {aLund, bLund, rFact[0], ..., rFact[7]} for Hidden Valley.
 
-double WeightsFragmentation::zWeight(double aLund, double bLund,
-  double rFactC, double rFactB,
+double WeightsFragmentation::zWeight(const vector<double>& parms,
   int idOld, int idNew, double mT2, double z, double fPrel) {
 
   // Positive mT2 is an accepted break.
@@ -956,6 +992,7 @@ double WeightsFragmentation::zWeight(double aLund, double bLund,
     fPrel, zSelPtr->zHead);
 
   // Determine the varied a, b, and c parameters.
+  double aLund = parms[0], bLund = parms[1];
   double ap = zSelPtr->aShape;
   if (aLund > 0) {
     ap = aLund;
@@ -975,10 +1012,12 @@ double WeightsFragmentation::zWeight(double aLund, double bLund,
 
   // When b is changed, so is c.
   double rFactmsq = 0.;
-  if (zSelPtr->idFrag == 4)
-    rFactmsq = (rFactC >= 0 ? rFactC : zSelPtr->rFactC)*zSelPtr->mc2;
+  if (isHV) rFactmsq = parms[1 + zSelPtr->idFrag % 10]
+    * pow2(infoPtr->particleDataPtr->m0(zSelPtr->idFrag));
+  else if (zSelPtr->idFrag == 4)
+    rFactmsq = (parms[2] >= 0 ? parms[2] : zSelPtr->rFactC)*zSelPtr->mc2;
   else if (zSelPtr->idFrag == 5)
-    rFactmsq = (rFactB >= 0 ? rFactB : zSelPtr->rFactB)*zSelPtr->mb2;
+    rFactmsq = (parms[3] >= 0 ? parms[3] : zSelPtr->rFactB)*zSelPtr->mb2;
   double cp = 1 + rFactmsq * bp;
   if (zSelPtr->isOldSQuark)  cp -= zSelPtr->aExtraSQuark;
   if (zSelPtr->isNewSQuark)  cp += zSelPtr->aExtraSQuark;
@@ -1138,6 +1177,7 @@ vector<double> WeightContainer::weightValueVector() {
     weightsLHEF.collectWeightValues(ret,collWgtNom);
     weightsShowerPtr->collectWeightValues(ret,collWgtNom);
     weightsFragmentation.collectWeightValues(ret,collWgtNom);
+    weightsFragmentationHV.collectWeightValues(ret,collWgtNom);
   }
   weightsUserHooks.collectWeightValues(ret,collWgtNom);
   weightsMerging.collectWeightValues(ret,collWgtNom);
@@ -1163,6 +1203,7 @@ vector<string> WeightContainer::weightNameVector() {
     weightsLHEF.collectWeightNames(ret);
     weightsShowerPtr->collectWeightNames(ret);
     weightsFragmentation.collectWeightNames(ret);
+    weightsFragmentationHV.collectWeightNames(ret);
   }
   weightsUserHooks.collectWeightNames(ret);
   weightsMerging.collectWeightNames(ret);
@@ -1181,6 +1222,7 @@ void WeightContainer::clear() {
   weightsLHEF.clear();
   if (weightsShowerPtr != nullptr) weightsShowerPtr->clear();
   weightsFragmentation.clear();
+  weightsFragmentationHV.clear();
   weightsUserHooks.clear();
   weightsMerging.clear();
 }
@@ -1207,6 +1249,7 @@ void WeightContainer::initPtrs(Info* infoPtrIn) {
   weightsLHEF.setPtrs(infoPtrIn);
   weightsShowerPtr->setPtrs(infoPtrIn);
   weightsFragmentation.setPtrs(infoPtrIn);
+  weightsFragmentationHV.setPtrs(infoPtrIn);
   weightsUserHooks.setPtrs(infoPtrIn);
   weightsMerging.setPtrs(infoPtrIn);
 }
@@ -1218,6 +1261,7 @@ void WeightContainer::initPtrs(Info* infoPtrIn) {
 void WeightContainer::init( bool doMerging ) {
   weightsShowerPtr->init(doMerging);
   weightsFragmentation.init();
+  weightsFragmentationHV.init();
   weightsUserHooks.init();
   weightsMerging.init();
   doSuppressAUXweights = infoPtr->settingsPtr->

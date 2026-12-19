@@ -38,22 +38,19 @@ bool PythiaParallel::readFile(string fileName, bool warn, int subrun) {
 }
 
 bool PythiaParallel::readFile(istream& is, bool warn, int subrun) {
-  bool valid = true;
   // Read in the stream for reuse.
   std::stringstream ss;
   ss << is.rdbuf();
+  bool valid = pythiaHelper.readFile(ss, warn, subrun);
   // Loop over the Pythia instances.
   for (int i = 0; i < (int)pythiaObjects.size(); ++i) {
     if (pythiaObjects[i] == nullptr) continue;
     // Return to the beginning of the stream and read the file.
     ss.clear();
     ss.seekg(0);
-    valid = valid && pythiaObjects[i]->readFile(ss, warn, subrun);
+    valid = pythiaObjects[i]->readFile(ss, warn, subrun) && valid;
   }
-  // Return to the beginining of the stream and read the file.
-  ss.clear();
-  ss.seekg(0);
-  return valid && pythiaHelper.readFile(ss, warn, subrun);
+  return valid;
 }
 
 //--------------------------------------------------------------------------
@@ -120,7 +117,8 @@ bool PythiaParallel::init(function<bool(Pythia*)> customInit) {
   bool initSuccess = true;
 
   for (int iPythia = 0; iPythia < numThreads; iPythia += 1) {
-    initThreads.emplace_back([=, &seeds, &initSuccess]() {
+    initThreads.emplace_back([
+        this, iPythia, customInit, &seeds, &initSuccess]() {
       if (pythiaObjects[iPythia] == nullptr) {
         Pythia* pythiaPtr = new Pythia(settings, particleData, false);
         pythiaObjects[iPythia] = unique_ptr<Pythia>(pythiaPtr);
@@ -229,19 +227,41 @@ vector<long> PythiaParallel::run(long nEvents,
   // Zero the counters.
   weightSumSave = 0.;
   sigmaGenSave = 0.;
+  map<int, double> sigmaSumM, nNormM, nSelM, nAccM;
 
   // Wait for each thread to finish.
   for (int iPythia = 0; iPythia < numThreadsNow; ++iPythia) {
     threads[iPythia].join();
     logger.errorCombine(pythiaObjects[iPythia]->logger);
+    const Info& infoNow = pythiaObjects[iPythia]->info;
+    weightSumSave += infoNow.weightSum();
 
-    double weightSumNow = pythiaObjects[iPythia]->info.weightSum();
-    weightSumSave += weightSumNow;
-    sigmaGenSave  += weightSumNow * pythiaObjects[iPythia]->info.sigmaGen();
+    // For each process, undo the normalization of the cross section in
+    // ProcessContainer::sigmaDelta, so the threads combine as a single run.
+    // Without a breakdown by process (second hard process) use the total.
+    LHAupPtr lhaUpNow = pythiaObjects[iPythia]->getLHAupPtr();
+    bool lhaNoUnw = lhaUpNow != nullptr && abs(lhaUpNow->strategy()) >= 3;
+    vector<int> codes = infoNow.codesHard();
+    if (codes.empty()) codes.push_back(0);
+    for (const int& code : codes) {
+      double nSel  = infoNow.nSelected(code);
+      double nAcc  = infoNow.nAccepted(code);
+      double nNorm = (code == 9999 && lhaNoUnw) ? nAcc : infoNow.nTried(code);
+      if (nAcc > 0) sigmaSumM[code] += infoNow.sigmaGen(code) * nNorm * nSel
+        / nAcc;
+      nNormM[code] += nNorm;
+      nSelM[code]  += nSel;
+      nAccM[code]  += nAcc;
+    }
   }
 
   // Set generated cross section and return.
-  sigmaGenSave /= weightSumSave;
+  for (map<int, double>::const_iterator sigmaSum = sigmaSumM.begin();
+    sigmaSum != sigmaSumM.end(); ++sigmaSum) {
+    int code = sigmaSum->first;
+    sigmaGenSave += sigmaSum->second / nNormM[code] * nAccM[code]
+      / nSelM[code];
+  }
   return eventsPerThread;
 
 }

@@ -72,7 +72,10 @@ public:
   //--------------------------------------------------------------------------
 
   // Perform the Rivet analysis.
-  void onEndEvent(Status) override {
+  void onEndEvent(Status status) override {
+
+    // Skip aborted events, i.e. those where Pythia::next returns false.
+    if (status != COMPLETE) return;
 
     // Optionally skip zero-weight events.
     if (flag("Rivet:skipZeroWeights") && pythiaPtr->info.weight() == 0) {

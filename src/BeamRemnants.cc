@@ -26,6 +26,10 @@ const bool   BeamRemnants::ALLOWCOLOURTWICE = true;
 const int    BeamRemnants::NTRYCOLMATCH     = 10;
 const int    BeamRemnants::NTRYKINMATCH     = 10;
 
+// Draw limits for pair constraints alone and pair plus remnant constraints.
+const int    BeamRemnants::NTRYKTSAMPLE     = 1000;
+const int    BeamRemnants::NTRYKTSAMPLEJOINT = 160;
+
 // Overall correction step for energy-momentum conservation; only
 // becomes relevant in rescattering scenarios when FSR dipole emissions
 // and primordial kT is added. Should hopefully not be needed.
@@ -343,8 +347,181 @@ bool BeamRemnants::addNew( Event& event) {
 
 //--------------------------------------------------------------------------
 
-// Set up trial transverse and longitudinal kinematics for each beam
-// separately. Final decisions involve comparing the two beams.
+// Test whether the two beam remnants fit in the remaining light-cone budget.
+static bool remnantsFit(double wPosRem, double wNegRem,
+  const double w2Beam[2]) {
+  return wPosRem >= 0. && wNegRem >= 0.
+    && sqrt(wPosRem * wNegRem) >= sqrt(w2Beam[0]) + sqrt(w2Beam[1]);
+}
+
+//--------------------------------------------------------------------------
+
+// Draw Gaussian kicks and remnant fractions, balance the transverse recoil,
+// and reject unphysical configurations before reconstructing momenta.
+
+bool BeamRemnants::samplePrimordialKT( Event& event,
+  const vector<double>& sHatSys, const vector<double>& kTwidth,
+  const vector<double>& kTcomp, double kTcompSumA, double kTcompSumB,
+  bool constrainRemnants, double xSum[2], double w2Beam[2]) {
+
+  BeamParticle& beamA = *beamAPtr;
+  BeamParticle& beamB = *beamBPtr;
+  double xInvM[2];
+  const int cap = constrainRemnants ? NTRYKTSAMPLEJOINT : NTRYKTSAMPLE;
+  const int nSample = doPrimordialKT ? cap : 1;
+  for (int iSample = 0; iSample < nSample; ++iSample) {
+    // Loop over the two beams.
+    for (int iBeam = 0; iBeam < 2; ++iBeam) {
+      BeamParticle& beam = (iBeam == 0) ? beamA : beamB;
+      int nPar = beam.size();
+
+      // Generate Gaussian pT for initiator partons inside hadrons.
+      // Store/restore rescattered parton momenta before primordial kT.
+      if ( (beam.isHadron() || beam.isGamma()) && doPrimordialKT ) {
+        double pxSum = 0.;
+        double pySum = 0.;
+        for (int iPar = 0; iPar < nPar; ++iPar) {
+          // Do nothing if initiator parton from gamma->qqbar
+          // where gamma is the original beam particle or for
+          // the other valence arising from the same splitting.
+          if ( iPar == beam.gamVal() || ( beam.gamVal() >= 0 &&
+              ( iPar != beam.gamVal() && beam[iPar].isValence()) ) )
+            continue;
+          else if ( beam[iPar].isFromBeam() ) {
+            pair<double, double> gauss2 = rndmPtr->gauss2();
+            double px = kTwidth[iPar] * gauss2.first;
+            double py = kTwidth[iPar] * gauss2.second;
+            beam[iPar].px(px);
+            beam[iPar].py(py);
+            pxSum += px;
+            pySum += py;
+          } else {
+            int iInAB = (iBeam == 0) ? partonSystemsPtr->getInA(iPar)
+                                     : partonSystemsPtr->getInB(iPar);
+            beam[iPar].p( event[iInAB].p() );
+          }
+        }
+
+        // Share recoil between all initiator partons, rescatterers excluded.
+        double kTcompSum = (iBeam == 0) ? kTcompSumA : kTcompSumB;
+
+        // If parton from gamma->qqbar in ISR, set pT accordingly.
+        if ( beam.gamVal() >= 0 ) {
+
+          // Get the pT2 value for the given gamma->qqbar splitting.
+          double pT2corr = beam.pT2gamma2qqbar();
+
+          // Sample the direction and set px and py.
+          double phi = 2*M_PI*rndmPtr->flat();
+          double px = cos(phi) * sqrt(pT2corr);
+          double py = sin(phi) * sqrt(pT2corr);
+          beam[beam.gamVal()].px(px);
+          beam[beam.gamVal()].py(py);
+          pxSum += px;
+          pySum += py;
+
+          // Do not change the momentum of these partons when sharing recoil.
+          kTcompSum -= kTcomp[beam.gamVal()];
+
+          // Other valence parton takes (most of) the recoil but this will
+          // still be part of pT balancing.
+          for (int iPar = 0; iPar < nPar; ++iPar)
+            if ( iPar != beam.gamVal() && beam[iPar].isValence() ) {
+              beam[iPar].px(-px);
+              beam[iPar].py(-py);
+              pxSum += -px;
+              pySum += -py;
+              break;
+            }
+        }
+
+        for (int iPar = 0; iPar < nPar; ++iPar) {
+          if (beam[iPar].isFromBeam() && iPar != beam.gamVal() ) {
+            beam[iPar].px( beam[iPar].px() - pxSum * kTcomp[iPar] / kTcompSum);
+            beam[iPar].py( beam[iPar].py() - pySum * kTcomp[iPar] / kTcompSum);
+          }
+        }
+
+      // Without primordial kT: still need to store rescattered partons.
+      } else if ( beam.isHadron() || beam.isGamma() ) {
+        for (int iPar = 0; iPar < nPar; ++iPar) {
+          if ( !beam[iPar].isFromBeam() ) {
+            int iInAB = (iBeam == 0) ? partonSystemsPtr->getInA(iPar)
+                                     : partonSystemsPtr->getInB(iPar);
+            beam[iPar].p( event[iInAB].p() );
+          }
+        }
+
+        // And set the pT in case gamma->qqbar splitting with MPIs.
+        if ( beam.gamVal() >= 0 ) {
+          double phi = 2*M_PI*rndmPtr->flat();
+          double px = cos(phi) * sqrt(beam.pT2gamma2qqbar());
+          double py = sin(phi) * sqrt(beam.pT2gamma2qqbar());
+          beam[beam.gamVal()].px(px);
+          beam[beam.gamVal()].py(py);
+
+          // Other valence parton takes the recoil but this will still be
+          // part of pT balancing.
+          for (int iPar = 0; iPar < nPar; ++iPar) {
+            if ( iPar != beam.gamVal() && beam[iPar].isValence() ) {
+              beam[iPar].px(-px);
+              beam[iPar].py(-py);
+              break;
+            }
+          }
+        }
+
+      }
+
+      // Pick unrescaled x values for remnants. Sum up (unscaled) p+ and p-.
+      xSum[iBeam]  = 0.;
+      xInvM[iBeam] = 0.;
+      for (int iRem = nSys; iRem < nPar; ++iRem) {
+        double xPrel = beam.xRemnant( iRem);
+        beam[iRem].x(xPrel);
+        xSum[iBeam]  += xPrel;
+        xInvM[iBeam] += beam[iRem].mT2()/xPrel;
+      }
+
+      // Squared transverse mass for each beam, using lightcone x.
+      w2Beam[iBeam] = xSum[iBeam] * xInvM[iBeam];
+
+    // End separate treatment of the two beams.
+    }
+
+    // Reject the full draw if any normal incoming pair is unphysical.
+    bool accepted = true;
+    double wPosRem = eCM;
+    double wNegRem = eCM;
+    if (doPrimordialKT) {
+      for (int iSys = 0; iSys < nSys; ++iSys) {
+        if (!beamA[iSys].isFromBeam() || !beamB[iSys].isFromBeam()) continue;
+        double sHatT = sHatSys[iSys]
+          + pow2(beamA[iSys].px() + beamB[iSys].px())
+          + pow2(beamA[iSys].py() + beamB[iSys].py());
+        double mTA = sqrtpos(beamA[iSys].mT2());
+        double mTB = sqrtpos(beamB[iSys].mT2());
+        if (sHatT <= pow2(mTA + mTB)) {accepted = false; break;}
+
+        // Keeping each subsystem's mass and rapidity fixed determines the
+        // light-cone momentum it uses after adding transverse recoil.
+        if (constrainRemnants) {
+          double rescale = sqrt(sHatT / sHatSys[iSys]);
+          wPosRem -= rescale * (beamA[iSys].x() * eCM);
+          wNegRem -= rescale * (beamB[iSys].x() * eCM);
+        }
+      }
+    }
+    if (accepted && (!constrainRemnants || remnantsFit(wPosRem, wNegRem,
+      w2Beam))) return true;
+  }
+  return false;
+
+}
+
+//--------------------------------------------------------------------------
+
+// Reconstruct the transverse and longitudinal kinematics of the collision.
 
 bool BeamRemnants::setKinematics( Event& event) {
 
@@ -457,6 +634,8 @@ bool BeamRemnants::setKinematics( Event& event) {
   // Loop over all subsystems. Default values. Find invariant mass.
   double kTcompSumA   = 0.;
   double kTcompSumB   = 0.;
+  bool constrainRemnants = doPrimordialKT && !allowRescatter
+    && beamA.isHadron() && beamB.isHadron();
   for (int iSys = 0; iSys < nSys; ++iSys) {
     // Safety check. All parton systems now remaining should be 2->N.
     if (!partonSystemsPtr->hasInAB(iSys)) {
@@ -509,6 +688,8 @@ bool BeamRemnants::setKinematics( Event& event) {
     else beamA[iSys].m( event[iInA].m() );
     if (beamB[iSys].isFromBeam()) kTcompSumB += mHatDamp;
     else beamB[iSys].m( event[iInB].m() );
+    constrainRemnants = constrainRemnants && beamA[iSys].isFromBeam()
+      && beamB[iSys].isFromBeam();
   }
 
   // Primordial kT and compensation power among remnants.
@@ -521,141 +702,23 @@ bool BeamRemnants::setKinematics( Event& event) {
   kTcompSumA += beamA.size() - nSys;
   kTcompSumB += beamB.size() - nSys;
 
-  // Allow ten tries to construct kinematics (but normally works first).
-  bool physical;
-  double xSum[2], xInvM[2], w2Beam[2], wPosRem, wNegRem, w2Rem;
-  for (int iTry = 0; iTry < NTRYKINMATCH; ++iTry) {
+  // A draw satisfying both constraints needs one reconstruction. In other
+  // cases a failure of the reconstruction can require a new Gaussian draw.
+  const int nReconstruct = constrainRemnants ? 1 : NTRYKINMATCH;
+  bool physical = false;
+  double xSum[2], w2Beam[2], wPosRem = 0., wNegRem = 0.;
+  for (int iTry = 0; iTry < nReconstruct; ++iTry) {
     physical = true;
 
-    // Loop over the two beams.
-    for (int iBeam = 0; iBeam < 2; ++iBeam) {
-      BeamParticle& beam = (iBeam == 0) ? beamA : beamB;
-      int nPar = beam.size();
-
-      // Generate Gaussian pT for initiator partons inside hadrons.
-      // Store/restore rescattered parton momenta before primordial kT.
-      if ( (beam.isHadron() || beam.isGamma()) && doPrimordialKT ) {
-        double pxSum = 0.;
-        double pySum = 0.;
-        for (int iPar = 0; iPar < nPar; ++iPar) {
-          // Do nothing if initiator parton from gamma->qqbar
-          // where gamma is the original beam particle or for
-          // the other valence arising from the same splitting.
-          if ( iPar == beam.gamVal() || ( beam.gamVal() >= 0 &&
-              ( iPar != beam.gamVal() && beam[iPar].isValence()) ) ) ;
-          else if ( beam[iPar].isFromBeam() ) {
-            pair<double, double> gauss2 = rndmPtr->gauss2();
-            double px = kTwidth[iPar] * gauss2.first;
-            double py = kTwidth[iPar] * gauss2.second;
-            // Emergency pT reduction/zeroing if in trouble.
-            if (iTry == NTRYKINMATCH - 2) {px *= 0.5; py *= 0.5;}
-            if (iTry == NTRYKINMATCH - 1) {px = 0.001; py = 0.001;}
-            beam[iPar].px(px);
-            beam[iPar].py(py);
-            pxSum += px;
-            pySum += py;
-          } else {
-            int iInAB = (iBeam == 0) ? partonSystemsPtr->getInA(iPar)
-                                     : partonSystemsPtr->getInB(iPar);
-            beam[iPar].p( event[iInAB].p() );
-          }
-        }
-
-        // Share recoil between all initiator partons, rescatterers excluded.
-        double kTcompSum = (iBeam == 0) ? kTcompSumA : kTcompSumB;
-
-        // If parton from gamma->qqbar in ISR, set pT accordingly.
-        if ( beam.gamVal() >= 0 ) {
-
-          // Get the pT2 value for the given gamma->qqbar splitting.
-          double pT2corr = beam.pT2gamma2qqbar();
-
-          // Sample the direction and set px and py.
-          double phi = 2*M_PI*rndmPtr->flat();
-          double px = cos(phi) * sqrt(pT2corr);
-          double py = sin(phi) * sqrt(pT2corr);
-          beam[beam.gamVal()].px(px);
-          beam[beam.gamVal()].py(py);
-          pxSum += px;
-          pySum += py;
-
-          // Do not change the momentum of these partons when sharing recoil.
-          kTcompSum -= kTcomp[beam.gamVal()];
-
-          // Other valence parton takes (most of) the recoil but this will
-          // still be part of pT balancing.
-          for (int iPar = 0; iPar < nPar; ++iPar)
-            if ( iPar != beam.gamVal() && beam[iPar].isValence() ) {
-              beam[iPar].px(-px);
-              beam[iPar].py(-py);
-              pxSum += -px;
-              pySum += -py;
-              break;
-            }
-        }
-
-        for (int iPar = 0; iPar < nPar; ++iPar) {
-          if (beam[iPar].isFromBeam() && iPar != beam.gamVal() ) {
-            beam[iPar].px( beam[iPar].px() - pxSum * kTcomp[iPar] / kTcompSum);
-            beam[iPar].py( beam[iPar].py() - pySum * kTcomp[iPar] / kTcompSum);
-          }
-        }
-
-      // Without primordial kT: still need to store rescattered partons.
-      } else if ( beam.isHadron() || beam.isGamma() ) {
-        for (int iPar = 0; iPar < nPar; ++iPar) {
-          if ( !beam[iPar].isFromBeam() ) {
-            int iInAB = (iBeam == 0) ? partonSystemsPtr->getInA(iPar)
-                                     : partonSystemsPtr->getInB(iPar);
-            beam[iPar].p( event[iInAB].p() );
-          }
-        }
-
-        // And set the pT in case gamma->qqbar splitting with MPIs.
-        if ( beam.gamVal() >= 0 ) {
-          double phi = 2*M_PI*rndmPtr->flat();
-          double px = cos(phi) * sqrt(beam.pT2gamma2qqbar());
-          double py = sin(phi) * sqrt(beam.pT2gamma2qqbar());
-          beam[beam.gamVal()].px(px);
-          beam[beam.gamVal()].py(py);
-
-          // Other valence parton takes the recoil but this will still be
-          // part of pT balancing.
-          for (int iPar = 0; iPar < nPar; ++iPar) {
-            if ( iPar != beam.gamVal() && beam[iPar].isValence() ) {
-              beam[iPar].px(-px);
-              beam[iPar].py(-py);
-              break;
-            }
-          }
-        }
-
+    if (!samplePrimordialKT(event, sHatSys, kTwidth, kTcomp,
+      kTcompSumA, kTcompSumB, constrainRemnants, xSum, w2Beam)) {
+      if (constrainRemnants) {
+        loggerPtr->ERROR_MSG("no allowed Gaussian kicks and remnant fractions "
+          "after " + to_string(NTRYKTSAMPLEJOINT) + " draws");
+        return false;
       }
-
-      // Pick unrescaled x values for remnants. Sum up (unscaled) p+ and p-.
-      xSum[iBeam]  = 0.;
-      xInvM[iBeam] = 0.;
-      double summT = 0.;
-      for (int iRem = nSys; iRem < nPar; ++iRem)
-        summT += sqrtpos(beam[iRem].mT2());
-      for (int iRem = nSys; iRem < nPar; ++iRem) {
-        double xPrel = beam.xRemnant( iRem);
-        // Emergency zooming in on equal-velocity scenario if in trouble.
-        if (summT != 0) {
-          if (iTry == NTRYKINMATCH - 2)
-            xPrel = 0.5 * (xPrel + sqrtpos(beam[iRem].mT2()) / summT);
-          if (iTry == NTRYKINMATCH - 1)
-            xPrel = sqrtpos(beam[iRem].mT2()) / summT;
-        }
-        beam[iRem].x(xPrel);
-        xSum[iBeam]  += xPrel;
-        xInvM[iBeam] += beam[iRem].mT2()/xPrel;
-      }
-
-      // Squared transverse mass for each beam, using lightcone x.
-      w2Beam[iBeam] = xSum[iBeam] * xInvM[iBeam];
-
-    // End separate treatment of the two beams.
+      physical = false;
+      continue;
     }
 
     // Recalculate kinematics of initiator systems with primordial kT.
@@ -838,19 +901,19 @@ bool BeamRemnants::setKinematics( Event& event) {
     }
 
     // Check that remaining momentum is enough for remnants.
-    if (wPosRem < 0. || wNegRem < 0.) physical = false;
-    w2Rem = wPosRem * wNegRem;
-    if (sqrtpos(w2Rem) < sqrt(w2Beam[0]) + sqrt(w2Beam[1]))
-      physical = false;
+    physical = physical && remnantsFit(wPosRem, wNegRem, w2Beam);
 
-    // End of loop over ten tries. Do not loop when solution found.
+    // Stop once the momenta have been reconstructed.
     if (physical) break;
   }
 
-  // If no solution after ten tries then failed.
   if (!physical) {
-    loggerPtr->ERROR_MSG("kinematics construction failed after "
-    "retrying "+to_string(NTRYKINMATCH)+" times" );
+    if (constrainRemnants)
+      loggerPtr->ERROR_MSG("kinematics construction failed after "
+        "constrained sampling");
+    else
+      loggerPtr->ERROR_MSG("kinematics construction failed after "
+        "retrying " + to_string(NTRYKINMATCH) + " times");
     return false;
   }
 
@@ -934,16 +997,15 @@ bool BeamRemnants::setKinematics( Event& event) {
    // Reset energy and momentum sum, to be compensated by beam remnants.
     wPosRem = eCM - (pSumOut.e() + pSumOut.pz());
     wNegRem = eCM - (pSumOut.e() - pSumOut.pz());
-    w2Rem    = wPosRem * wNegRem;
-    if ( wPosRem < 0. || wNegRem < 0.
-      || sqrtpos(w2Rem) < sqrt(w2Beam[0]) + sqrt(w2Beam[1])) {
+    if (!remnantsFit(wPosRem, wNegRem, w2Beam)) {
       loggerPtr->ERROR_MSG(
         "kinematics construction failed owing to recoil mismatch");
       return false;
     }
   }
 
-  // Construct x rescaling factors for the two remants.
+  // Construct x rescaling factors for the two remnants.
+  double w2Rem = wPosRem * wNegRem;
   double lambdaRoot = sqrtpos( pow2(w2Rem - w2Beam[0] - w2Beam[1])
     - 4. * w2Beam[0] * w2Beam[1] );
   double rescaleA   = (w2Rem + w2Beam[0] - w2Beam[1] + lambdaRoot)

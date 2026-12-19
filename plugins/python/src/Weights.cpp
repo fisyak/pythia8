@@ -1,3 +1,4 @@
+#include <Pythia8/FragmentationFlavZpT.h>
 #include <Pythia8/LHEF3.h>
 #include <Pythia8/Weights.h>
 #include <functional>
@@ -26,7 +27,7 @@
 	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
 #endif
 
-// Pythia8::WeightsSimpleShower file:Pythia8/Weights.h line:165
+// Pythia8::WeightsSimpleShower file:Pythia8/Weights.h line:166
 struct PyCallBack_Pythia8_WeightsSimpleShower : public Pythia8::WeightsSimpleShower {
 	using Pythia8::WeightsSimpleShower::WeightsSimpleShower;
 
@@ -201,7 +202,7 @@ struct PyCallBack_Pythia8_WeightsSimpleShower : public Pythia8::WeightsSimpleSho
 	}
 };
 
-// Pythia8::WeightsMerging file:Pythia8/Weights.h line:237
+// Pythia8::WeightsMerging file:Pythia8/Weights.h line:238
 struct PyCallBack_Pythia8_WeightsMerging : public Pythia8::WeightsMerging {
 	using Pythia8::WeightsMerging::WeightsMerging;
 
@@ -324,7 +325,7 @@ struct PyCallBack_Pythia8_WeightsMerging : public Pythia8::WeightsMerging {
 	}
 };
 
-// Pythia8::WeightsLHEF file:Pythia8/Weights.h line:315
+// Pythia8::WeightsLHEF file:Pythia8/Weights.h line:316
 struct PyCallBack_Pythia8_WeightsLHEF : public Pythia8::WeightsLHEF {
 	using Pythia8::WeightsLHEF::WeightsLHEF;
 
@@ -447,7 +448,7 @@ struct PyCallBack_Pythia8_WeightsLHEF : public Pythia8::WeightsLHEF {
 	}
 };
 
-// Pythia8::WeightsFragmentation file:Pythia8/Weights.h line:355
+// Pythia8::WeightsFragmentation file:Pythia8/Weights.h line:356
 struct PyCallBack_Pythia8_WeightsFragmentation : public Pythia8::WeightsFragmentation {
 	using Pythia8::WeightsFragmentation::WeightsFragmentation;
 
@@ -572,7 +573,7 @@ struct PyCallBack_Pythia8_WeightsFragmentation : public Pythia8::WeightsFragment
 
 void bind_Pythia8_Weights(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
-	{ // Pythia8::WeightsSimpleShower file:Pythia8/Weights.h line:165
+	{ // Pythia8::WeightsSimpleShower file:Pythia8/Weights.h line:166
 		pybind11::class_<Pythia8::WeightsSimpleShower, std::shared_ptr<Pythia8::WeightsSimpleShower>, PyCallBack_Pythia8_WeightsSimpleShower, Pythia8::WeightsShower> cl(M("Pythia8"), "WeightsSimpleShower", "");
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_WeightsSimpleShower const &o){ return new PyCallBack_Pythia8_WeightsSimpleShower(o); } ) );
 		cl.def( pybind11::init( [](Pythia8::WeightsSimpleShower const &o){ return new Pythia8::WeightsSimpleShower(o); } ) );
@@ -611,7 +612,7 @@ void bind_Pythia8_Weights(std::function< pybind11::module &(std::string const &n
 		cl.def("getMuRWeightVector", (class std::vector<double> (Pythia8::WeightsSimpleShower::*)()) &Pythia8::WeightsSimpleShower::getMuRWeightVector, "C++: Pythia8::WeightsSimpleShower::getMuRWeightVector() --> class std::vector<double>");
 		cl.def("assign", (class Pythia8::WeightsSimpleShower & (Pythia8::WeightsSimpleShower::*)(const class Pythia8::WeightsSimpleShower &)) &Pythia8::WeightsSimpleShower::operator=, "C++: Pythia8::WeightsSimpleShower::operator=(const class Pythia8::WeightsSimpleShower &) --> class Pythia8::WeightsSimpleShower &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::WeightsMerging file:Pythia8/Weights.h line:237
+	{ // Pythia8::WeightsMerging file:Pythia8/Weights.h line:238
 		pybind11::class_<Pythia8::WeightsMerging, std::shared_ptr<Pythia8::WeightsMerging>, PyCallBack_Pythia8_WeightsMerging, Pythia8::WeightsBase> cl(M("Pythia8"), "WeightsMerging", "");
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_WeightsMerging const &o){ return new PyCallBack_Pythia8_WeightsMerging(o); } ) );
 		cl.def( pybind11::init( [](Pythia8::WeightsMerging const &o){ return new Pythia8::WeightsMerging(o); } ) );
@@ -644,7 +645,7 @@ void bind_Pythia8_Weights(std::function< pybind11::module &(std::string const &n
 		cl.def("collectWeightValues", (void (Pythia8::WeightsMerging::*)(class std::vector<double> &, double)) &Pythia8::WeightsMerging::collectWeightValues, "C++: Pythia8::WeightsMerging::collectWeightValues(class std::vector<double> &, double) --> void", pybind11::arg("outputWeights"), pybind11::arg("norm"));
 		cl.def("assign", (class Pythia8::WeightsMerging & (Pythia8::WeightsMerging::*)(const class Pythia8::WeightsMerging &)) &Pythia8::WeightsMerging::operator=, "C++: Pythia8::WeightsMerging::operator=(const class Pythia8::WeightsMerging &) --> class Pythia8::WeightsMerging &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::WeightsLHEF file:Pythia8/Weights.h line:315
+	{ // Pythia8::WeightsLHEF file:Pythia8/Weights.h line:316
 		pybind11::class_<Pythia8::WeightsLHEF, std::shared_ptr<Pythia8::WeightsLHEF>, PyCallBack_Pythia8_WeightsLHEF, Pythia8::WeightsBase> cl(M("Pythia8"), "WeightsLHEF", "");
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_WeightsLHEF const &o){ return new PyCallBack_Pythia8_WeightsLHEF(o); } ) );
 		cl.def( pybind11::init( [](Pythia8::WeightsLHEF const &o){ return new Pythia8::WeightsLHEF(o); } ) );
@@ -660,11 +661,13 @@ void bind_Pythia8_Weights(std::function< pybind11::module &(std::string const &n
 		cl.def("identifyVariationsFromLHAinit", (void (Pythia8::WeightsLHEF::*)(class std::map<std::string, struct Pythia8::LHAweight> *)) &Pythia8::WeightsLHEF::identifyVariationsFromLHAinit, "C++: Pythia8::WeightsLHEF::identifyVariationsFromLHAinit(class std::map<std::string, struct Pythia8::LHAweight> *) --> void", pybind11::arg("weights"));
 		cl.def("assign", (class Pythia8::WeightsLHEF & (Pythia8::WeightsLHEF::*)(const class Pythia8::WeightsLHEF &)) &Pythia8::WeightsLHEF::operator=, "C++: Pythia8::WeightsLHEF::operator=(const class Pythia8::WeightsLHEF &) --> class Pythia8::WeightsLHEF &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::WeightsFragmentation file:Pythia8/Weights.h line:355
+	{ // Pythia8::WeightsFragmentation file:Pythia8/Weights.h line:356
 		pybind11::class_<Pythia8::WeightsFragmentation, std::shared_ptr<Pythia8::WeightsFragmentation>, PyCallBack_Pythia8_WeightsFragmentation, Pythia8::WeightsBase> cl(M("Pythia8"), "WeightsFragmentation", "");
+		cl.def( pybind11::init( [](){ return new Pythia8::WeightsFragmentation(); }, [](){ return new PyCallBack_Pythia8_WeightsFragmentation(); } ), "doc");
+		cl.def( pybind11::init<bool>(), pybind11::arg("isHVIn") );
+
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_WeightsFragmentation const &o){ return new PyCallBack_Pythia8_WeightsFragmentation(o); } ) );
 		cl.def( pybind11::init( [](Pythia8::WeightsFragmentation const &o){ return new Pythia8::WeightsFragmentation(o); } ) );
-		cl.def( pybind11::init( [](){ return new Pythia8::WeightsFragmentation(); }, [](){ return new PyCallBack_Pythia8_WeightsFragmentation(); } ) );
 
 		pybind11::enum_<Pythia8::WeightsFragmentation::FactIndex>(cl, "FactIndex", pybind11::arithmetic(), "")
 			.value("Z", Pythia8::WeightsFragmentation::Z)
@@ -680,6 +683,7 @@ void bind_Pythia8_Weights(std::function< pybind11::module &(std::string const &n
 		cl.def_readwrite("zDblBreaks", &Pythia8::WeightsFragmentation::zDblBreaks);
 		cl.def_readwrite("pTBreaks", &Pythia8::WeightsFragmentation::pTBreaks);
 		cl.def("init", (void (Pythia8::WeightsFragmentation::*)()) &Pythia8::WeightsFragmentation::init, "C++: Pythia8::WeightsFragmentation::init() --> void");
+		cl.def("initHV", (void (Pythia8::WeightsFragmentation::*)(class Pythia8::StringZ *, class Pythia8::StringPT *)) &Pythia8::WeightsFragmentation::initHV, "C++: Pythia8::WeightsFragmentation::initHV(class Pythia8::StringZ *, class Pythia8::StringPT *) --> void", pybind11::arg("zSelIn"), pybind11::arg("pTSelIn"));
 		cl.def("clear", (void (Pythia8::WeightsFragmentation::*)()) &Pythia8::WeightsFragmentation::clear, "C++: Pythia8::WeightsFragmentation::clear() --> void");
 		cl.def("nWeightGroups", (int (Pythia8::WeightsFragmentation::*)() const) &Pythia8::WeightsFragmentation::nWeightGroups, "C++: Pythia8::WeightsFragmentation::nWeightGroups() const --> int");
 		cl.def("getGroupName", (std::string (Pythia8::WeightsFragmentation::*)(int) const) &Pythia8::WeightsFragmentation::getGroupName, "C++: Pythia8::WeightsFragmentation::getGroupName(int) const --> std::string", pybind11::arg("iGN"));
@@ -691,6 +695,7 @@ void bind_Pythia8_Weights(std::function< pybind11::module &(std::string const &n
 		cl.def("flavWeight", (double (Pythia8::WeightsFragmentation::*)(const class std::vector<double> &)) &Pythia8::WeightsFragmentation::flavWeight, "C++: Pythia8::WeightsFragmentation::flavWeight(const class std::vector<double> &) --> double", pybind11::arg("parms"));
 		cl.def("flavWeight", (double (Pythia8::WeightsFragmentation::*)(const class std::vector<double> &, const class std::vector<int> &)) &Pythia8::WeightsFragmentation::flavWeight, "C++: Pythia8::WeightsFragmentation::flavWeight(const class std::vector<double> &, const class std::vector<int> &) --> double", pybind11::arg("parms"), pybind11::arg("breaks"));
 		cl.def("zWeight", (double (Pythia8::WeightsFragmentation::*)(double, double, double, double, int, int, double, double, double)) &Pythia8::WeightsFragmentation::zWeight, "C++: Pythia8::WeightsFragmentation::zWeight(double, double, double, double, int, int, double, double, double) --> double", pybind11::arg("aLund"), pybind11::arg("bLund"), pybind11::arg("rFactC"), pybind11::arg("rFactB"), pybind11::arg("idOld"), pybind11::arg("idNew"), pybind11::arg("mT2"), pybind11::arg("z"), pybind11::arg("fPrel"));
+		cl.def("zWeight", (double (Pythia8::WeightsFragmentation::*)(const class std::vector<double> &, int, int, double, double, double)) &Pythia8::WeightsFragmentation::zWeight, "C++: Pythia8::WeightsFragmentation::zWeight(const class std::vector<double> &, int, int, double, double, double) --> double", pybind11::arg("parms"), pybind11::arg("idOld"), pybind11::arg("idNew"), pybind11::arg("mT2"), pybind11::arg("z"), pybind11::arg("fPrel"));
 		cl.def("pTWeight", (double (Pythia8::WeightsFragmentation::*)(double, double)) &Pythia8::WeightsFragmentation::pTWeight, "C++: Pythia8::WeightsFragmentation::pTWeight(double, double) --> double", pybind11::arg("sigma"), pybind11::arg("pT2"));
 	}
 }

@@ -909,6 +909,31 @@ private:
 
 //==========================================================================
 
+// Photon flux from leptons accounting for non-logarithmic correction,
+// S. Frixione, M. L. Mangano, P. Nason and G. Ridolfi, Phys. Lett. B 319,
+// 339 (1993). Applicaple with the EPAexternal flux,
+
+class Lepton2gammaNL : public PDF {
+
+public:
+
+  // Constructor.
+  Lepton2gammaNL(int idBeamIn, double m2leptonIn)
+    : PDF(idBeamIn), m2lepton(m2leptonIn) {}
+
+private:
+
+  // Stored parameters.
+  static const double ALPHAEM;
+  double m2lepton;
+
+  // Update PDF values.
+  void xfUpdate(int , double x, double Q2) override;
+
+};
+
+//==========================================================================
+
 // Gives photon parton distribution when unresolved.
 
 class GammaPoint : public PDF {
@@ -946,6 +971,31 @@ private:
   // Update PDF values.
   void xfUpdate(int , double x, double Q2) override;
   double fluxQ2dependence(double Q2) override;
+
+};
+
+//==========================================================================
+
+// Unresolved proton: equivalent photon spectrum accounting for
+// proton mass, form factor and magnetic moment. For further details
+// see: https://jyx.jyu.fi/jyx/Record/jyx_123456789_84037
+
+class Proton2gammaEPA : public PDF {
+
+public:
+
+  // Constructor.
+  Proton2gammaEPA(int idBeamIn = 2212, double m2protonIn = 0.879844)
+    : PDF(idBeamIn), m2proton(m2protonIn) {}
+
+private:
+
+  // Stored parameters.
+  static const double ALPHAEM, Q20, MUP;
+  double m2proton;
+
+  // Update PDF values.
+  void xfUpdate(int , double x, double Q2) override;
 
 };
 

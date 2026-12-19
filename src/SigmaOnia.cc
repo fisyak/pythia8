@@ -506,7 +506,7 @@ void Sigma2gg2QQbar3S11gm::initProc() {
     + "(3S1)[3S1(1)] gamma";
 
   // Squared quark charge.
-  qEM2 = particleDataPtr->charge((codeSave - codeSave%100)/100);
+  qEM2 = pow2(particleDataPtr->charge((codeSave - codeSave%100)/100));
 
 }
 

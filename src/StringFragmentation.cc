@@ -2173,6 +2173,7 @@ bool StringFragmentation::fragmentToJunction(Event& event,
 
     if (iTryOuter > NTRYJNMATCH) {
       loggerPtr->ERROR_MSG("Too many attempts to fragment junction");
+      event.popBack( iPartonMin.size() + iPartonMid.size() );
       return false;
     }
 
@@ -2217,6 +2218,7 @@ bool StringFragmentation::fragmentToJunction(Event& event,
             if (abs(idPos) > 10)
               loggerPtr->ERROR_MSG("diquark too close to junction");
             else loggerPtr->ERROR_MSG("caught in junction flavour loop");
+            event.popBack( iPartonMin.size() + iPartonMid.size() );
             return false;
           }
 

@@ -113,6 +113,8 @@ bool PartonLevel::init( TimeShowerPtr timesDecPtrIn,
   if (doNonDiff || doDiffraction)        doMPIinit = true;
   if (!settings.flag("ProcessLevel:all")
     || !settings.flag("PartonLevel:all")) doMPIinit = false;
+  // No MPI when only FSR in resonance decays, e.g. no beams in LHEF.
+  if (timesPtr == nullptr && spacePtr == nullptr) doMPIinit = false;
 
   // Nature of MPI matching also used here for one case.
   pTmaxMatchMPI      = settings.mode("MultipartonInteractions:pTmaxMatch");

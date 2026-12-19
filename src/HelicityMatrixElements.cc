@@ -740,8 +740,8 @@ complex HMEW2TwoFermions::calculateME(vector<int> h) {
   complex answer(0,0);
   for (int mu = 0; mu <= 3; mu++) {
     answer +=
-      u[0][h[pMap[0]]](mu) * (u[2][h[pMap[2]]] * gamma[mu]
-                              * (p2CV + p2CA * gamma[5]) *  u[1][h[pMap[1]]]);
+      u[0][h[pMap[0]]](mu) * gamma[4](mu,mu) * (u[2][h[pMap[2]]] * gamma[mu]
+        * (p2CV + p2CA * gamma[5]) *  u[1][h[pMap[1]]]);
   }
   return answer;
 
@@ -763,7 +763,8 @@ complex HMEGamma2TwoFermions::calculateME(vector<int> h) {
   complex answer(0,0);
   for (int mu = 0; mu <= 3; mu++) {
     answer +=
-      u[0][h[pMap[0]]](mu) * (u[2][h[pMap[2]]] * gamma[mu] * u[1][h[pMap[1]]]);
+      u[0][h[pMap[0]]](mu) * gamma[4](mu,mu)
+      * (u[2][h[pMap[2]]] * gamma[mu] * u[1][h[pMap[1]]]);
   }
   return answer;
 }
@@ -803,7 +804,7 @@ complex HMEZ2TwoFermions::calculateME(vector<int> h) {
   complex answer(0,0);
   for (int mu = 0; mu <= 3; mu++) {
     answer +=
-      u[0][h[pMap[0]]](mu) * (u[2][h[pMap[2]]] * gamma[mu]
+      u[0][h[pMap[0]]](mu) * gamma[4](mu,mu) * (u[2][h[pMap[2]]] * gamma[mu]
                               * (p2CV - p2CA * gamma[5]) *  u[1][h[pMap[1]]]);
   }
   return answer;

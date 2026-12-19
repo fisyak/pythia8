@@ -7,6 +7,11 @@
 <body>
  
 <h2>Top Processes</h2> 
+<ol id="toc">
+  <li><a href="#section0">Threshold enhancements</a></li>
+  <li><a href="#section1">Angular correlations</a></li>
+</ol>
+
  
 Different ways to produce top quarks, singly or in pairs. 
  
@@ -91,7 +96,8 @@ have therefore now been reimplemented in full. The above-threshold
 enhancements are straightforward to implement, but the below-threshold 
 "toponium" are less transparent, and different scenarios are explored. 
 A first study was presented in [<a href="Bibliography.html#refSjo25" target="page">Sjo25</a>], and a more detailed 
-one is in preparation. 
+one is found in [<a href="Bibliography.html#refSjo26" target="page">Sjo26</a>]. Further updates have made since, 
+presented in meetings but not yet written up. 
  
 <p/> 
 During the course of these studies the understanding of the 1990 
@@ -108,6 +114,9 @@ introduces a new option for streamlined setup of width, adds
 handling of top thresholds in <i>e^+e^-</i> annihilation, 
 with a new <code>main373.cc</code> example, includes various minor 
 improvements and bug fixes, and adds more information for the user. 
+Version 8.319 introduces a new option to simulate the limit of 
+delta-function-like resonance peaks before top mass smearing is 
+considered, and also vector-state decay angular correlations. 
  
 <p/> 
 The key issue addressed in 8.317 is how the top mass 
@@ -140,15 +149,22 @@ discrete bound-state peaks in the <i>t+tbar</i> mass spectrum, which
 becomes messy to handle properly. Notably the initialization step may not 
 fully catch the peaks, which later leads to some events receiving weights 
 above unity to compensate. This kind of top width is regulated by the 
-<code>tWidthGreen</code> parameter below. 
+<code>tWidthGreen</code> parameter below. In 8.319 a new option is 
+introduced, wherein the bound-state peaks are represented by delta 
+functions, and thus <code>tWidthGreen</code> becomes superfluous. 
+This is made possible by starting out from a smeared energy spectrum 
+that is reassigned to delta functions, while preserving the relevant 
+cross-section "areas". 
  
 <p/>In 8.317 the above-threshold top quark width and the Green's 
 function width can be mixed freely. In 8.318 a new 
-(recommended) option is introduced, wherein the two can be mixed, 
+option is introduced, wherein the two can be mixed, 
 but such that the sum of the two adds up to give the physical top width. 
 (Recall that the convolution of two nonrelativistic Breit-Wigners 
 give a new Breit-Wigner with a width that is the sum of the 
-constituent two, <i>Gamma = Gamma_1 + Gamma_2</i>.) 
+constituent two, <i>Gamma = Gamma_1 + Gamma_2</i>.) In 8.319 
+it becomes possible to eliminate the Green's function width altogether, 
+as mentioned above. 
  
 <p/> 
 Relevant code is implemented as a new class <code>TopThreshold</code> 
@@ -160,12 +176,21 @@ The implemented scenarios and free parameters within them are as follows.
  
 <a name="anchor9"></a>
 <p/><code>mode&nbsp; </code><strong> TopThreshold:model &nbsp;</strong> 
- (<code>default = <strong>0</strong></code>; <code>minimum = 0</code>; <code>maximum = 3</code>)<br/>
+ (<code>default = <strong>-1</strong></code>; <code>minimum = -1</code>; <code>maximum = 4</code>)<br/>
 The choice of threshold behaviour for the three <i>t tbar</i> 
 production processes. If you want to switch on this functionality, 
-the recommended choice is option 3; see above. 
+the recommended choices are options 3 and 4; see above. 
+<br/><code>option </code><strong> -1</strong> : a "backwards compatibility" mode, without access to 
+any of the options below, representing the top pair handling up to and 
+including version 8.315. This means pure Born (leading order) matrix 
+elements, with <code>ggSingletFrac = qqSingletFrac = 0</code>, and 
+none of the new correlated top decay angles. 
+   
 <br/><code>option </code><strong> 0</strong> : no modifications to threshold, i.e. pure Born 
-(leading order) matrix elements. 
+(leading order) matrix elements. Unlike option -1 it is still possible 
+to select <code>ggSingletFrac</code>, <code>qqSingletFrac</code>, 
+and the top pair decay angles according to the options below, and 
+their default values are used. 
    
 <br/><code>option </code><strong> 1</strong> : the simple Coulomb enhancement, which only works 
 above the threshold, <i>E = mHat(t + tbar) - m(t) - m(tbar) &gt; 0</i>. 
@@ -181,6 +206,23 @@ lead to doublecounting of mass smearing.
 width <code>mWidth - tWidthGreen</code> such that total mass smearing 
 is at the physically expected level. 
    
+<br/><code>option </code><strong> 4</strong> : the Green's function in the limit of vanishing top 
+width, such that it reduces to a set of delta functions below threshold 
+and agrees with the Coulomb enhancement above it. See eq. (17) in 
+[<a href="Bibliography.html#refSjo26" target="page">Sjo26</a>] and related discussion why this could be a meaningful 
+approach. The whole smearing then comes from the regular top quark width. 
+The <code>tWidthGreen</code>, <code>thrRegion</code> and <code>nTerms</code> 
+settings play no role here. 
+<br/>Warning: the 4 option is untrustworthy for lepton colliders. 
+It is based on the assumption of a smoothly varying invariant mass 
+spectrum of the incoming partons. If so, a delta function can be 
+represented by a box of finite width in energy, for a first sampling, 
+and if accepted inside this box the sampled energy is replaced by the 
+respective delta-function value. This approach is valid e.g. for the 
+<i>gg</i> flux in in hadron colliders, but not for the sharp peak 
+at <i>x = 1</i> in lepton colliders. It does not work at all when 
+bremsstrahlung is switched off or handled externally. 
+   
    
  
 <a name="anchor10"></a>
@@ -191,7 +233,8 @@ for the issue this parameter is intended to address. Also note that
 the smaller <code>tWidthGreen</code> is, the more event weights above 
 unity you will get from the narrow resonance peaks below threshold, 
 leading to degrading numerical precision. The default value therefore 
-is a reasonable lower limit for most applications. 
+is a reasonable lower limit for most applications. This parameter is 
+only used in models 2 and 3. 
    
  
 <a name="anchor11"></a>
@@ -224,11 +267,26 @@ top threshold factors (and nowhere else).
  (<code>default = <strong>0.118</strong></code>; <code>minimum = 0.10</code>; <code>maximum = 0.25</code>)<br/>
 the <i>alpha_strong</i> value at scale <i>M_Z^2</i>, that then runs 
 according to the order defined above. 
+<br/><b>Note:</b> Irrespective of the order of running chosen here, 
+the Fadin-Khoze model is based on a lowest-order Coulomb potential 
+<i>V(r) ~ 1/r</i>. Higher-order QCD corrections enhance the strength 
+of the QCD potential, whether attractive or repulsive, and also modifies 
+its shape [<a href="Bibliography.html#refStr91" target="page">Str91</a>]. The main effect is that bound states obtain 
+an increased binding energy. Therefore, in the absense of an internal 
+NLO model, an external NLO (or NNLO) calculation of the binding energy 
+of the 1s lowest-lying state could be used to set the <i>alpha_s</i> 
+value above to match that binding energy. When you use model 4, this 
+energy is calculated already during initialization, and can thereafter 
+be read out using <code>pythia.info.toponiumEbind</code>. 
+<br/>Also photon and Higgs exchange contribute to the potential, and 
+here always attractively. Insofar as the main interest lies in the 
+bound-state phenomenology, the 1s binding energy including also these 
+effects can again be used to set <i>alpha_s</i>. 
    
  
 <a name="anchor14"></a>
 <p/><code>parm&nbsp; </code><strong> TopThreshold:ggSingletFrac &nbsp;</strong> 
- (<code>default = <strong>0.</strong></code>; <code>minimum = 0.</code>; <code>maximum = 1.</code>)<br/>
+ (<code>default = <strong>0.2857</strong></code>; <code>minimum = 0.</code>; <code>maximum = 1.</code>)<br/>
 in the <i>g g &rarr; t tbar</i> process, colour factors gives 2/7 singlet 
 and the rest octet, but dynamics might modify this. Historically, a 
 vanishing singlet fraction has been assumed for top production, 
@@ -270,45 +328,34 @@ top width and the current energy. If you pick a <code>nTerms</code>
 value above 20, however, that is the number of terms summed. The main 
 application is for convergence checks, where a very large number 
 (10000 say) could be used, at the expense of slower execution. 
-   
- 
-<a name="anchor18"></a>
-<p/><code>flag&nbsp; </code><strong> TopThreshold:pseudoscalar &nbsp;</strong> 
- (<code>default = <strong>off</strong></code>)<br/>
-distribute angles of the consecutive <i>t</i>, <i>tbar</i>, <i>W+</i> 
-and <i>W-</i> decays as if the <i>t+tbar</i> pair is in a pseudoscalar 
-state, giving specific angular correlations otherwise absent. This only 
-applies for the <i>gg &rarr; ttbar</i> process, while the 
-<i>qqbar &rarr; g^* &rarr; ttbar</i> and 
-<i>ffbar &rarr; gamma^*/Z^0 &rarr; ttbar</i> vector-state (dominated) 
-correlations currently are not modelled. Furthermore it only applies 
-in the threshold region, while at higher energies a transition to 
-independent <i>t</i> and <i>tbar</i> decays is assumed, see next two 
-parameters. When on it affects all top threshold models, also the default 
-pure Born level. 
-   
- 
-<a name="anchor19"></a>
-<p/><code>parm&nbsp; </code><strong> TopThreshold:psEBeginDamp &nbsp;</strong> 
- (<code>default = <strong>10.</strong></code>)<br/>
-when <code>TopThreshold:pseudoscalar = on</code> then the correlated 
-decays are used up until this many GeV above the threshold energy. 
-After that a linear damping is introduced, with the slack being taken 
-over by independent <i>t</i> and <i>tbar</i> decays, until the 
-latter completely takes over at the next scale. 
-   
- 
-<a name="anchor20"></a>
-<p/><code>parm&nbsp; </code><strong> TopThreshold:psEEndDamp &nbsp;</strong> 
- (<code>default = <strong>20.</strong></code>)<br/>
-the linear damping introduced in the previous parameter ends at the 
-current one, so above this scale (relative to the threshold energy) 
-only independent <i>t</i> and <i>tbar</i> decays remain. Must be 
-chosen larger than the previous parameter. 
+Not used in model option 4. 
    
  
 <br/> 
-<br/><b>Note 1:</b> Models 2 and 3, for <i>E &lt; 0</i>  redefine 
+<br/><b>Note 1:</b>In addition to the settings above, also others 
+are of relevance for the simulation of <i>ttbar</i> production. 
+One key example is the allowed range of <i>ttbar</i> pair masses, 
+regulated by <code>PhaseSpace:mHatMin</code> and 
+<code>PhaseSpace:mHatMax</code>. The former has a default of 4 GeV, 
+which obviously is insufficient, so 
+<code>PhaseSpace::MHATMINTTBAR = 200</code> GeV offers a "safety net" 
+lowest value for the key processes. The user is strongly recommended 
+to set a more realistic lower limit, like 
+<code>PhaseSpace:mHatMin = 300</code> GeV. 
+<br/>In addition to the pair invariant mass, it is also possible to 
+restrict the tails of the top Breit-Wigner shape. Default is a lower 
+limit <code>6:mMin = 86</code> GeV, with no upper one in 
+<code>6:mMax</code>. To avoid unphysical configurations, generated 
+<i>ttbar</i> pair masses are always restricted to be above twice 
+<code>6:mMin</code> plus <code>PhaseSpace::MHATEXTRATTBAR = 4</code> 
+GeV. 
+<br/>More generally, low individual or pair top masses implies that 
+non-resonant Feynman graphs cannot be neglected. Then a full 
+simulation of <i>bW^+bbarW^-</i> states is required, which goes 
+beyond the current modelling. 
+ 
+<br/> 
+<br/><b>Note 2:</b> Models 2 - 4, for <i>E &lt; 0</i>, redefine 
 the <i>t</i> and <i>tbar</i> mass values to achieve a new 
 <i>E' &gt; 0</i>. In order still to have access to the original 
 quantities, before the new masses were selected, the following 
@@ -320,7 +367,7 @@ original <i>t</i> and <i>tbar</i> masses, which are larger than the
 <i>m'</i> ones found in the event record. 
  
 <br/> 
-<br/><b>Note 2:</b> Also some other event information is stored. 
+<br/><b>Note 3:</b> Also some other event information is stored. 
 <br/><code>pythia.info.toponiumEnhance</code> gives the mixed 
 enhance/suppression weight that multiplies the rest of the cross 
 section. For <i>E &gt; 0</i> a division by it can be used to 
@@ -335,16 +382,19 @@ octet changes the original colour-factor mix (notably relative to
 used to decide at random whether it should be a singlet or not - 
 can be retrieved with 
 <br/><code>pythia.info.toponiumSingletFrac</code>. 
+<br/>In model 4, <code>pythia.info.toponiumEbind</code> gives the 
+(negative) binding energy of the 1s state, i.e. the lowest-lying 
+one. Not set in other models. 
  
 <br/> 
-<br/><b>Note 3:</b> For technical reasons a <code>MASSMARGIN = 0.01</code> 
+<br/><b>Note 4:</b> For technical reasons a <code>MASSMARGIN = 0.01</code> 
 GeV is used to avoid kinematical situations where numerics may become 
 unstable. This means that the range <i>0 &lt; E &lt; 0.01</i> GeV 
 is not populated in some scenarios. Overall effects are negligible, 
 but it can give rise to visible dips in some high-resolution plots. 
  
 <br/> 
-<br/><b>Note 4:</b> Six main programs explore the usage of this code: 
+<br/><b>Note 5:</b> Seven main programs explore the usage of this code: 
 <br/><code>main368.cc</code> plots the shape of the pure singlet and octet 
 enhancements; 
 <br/><code>main369.cc</code> and <code>main370.cc</code> histogram 
@@ -354,9 +404,95 @@ with code for parallelization using either OpenMP or
 <br/><code>main371.cc</code> histograms a wider set of quantities, but only 
 for one model at a time; 
 <br/><code>main372.cc</code> studies angular correlations between outgoing 
-fermions. 
+fermions; 
 <br/><code>main373.cc</code> shows the threshold cross section in 
-<i>e^+e^-</i> colliders. 
+<i>e^+e^-</i> colliders; 
+<br/><code>main374.cc</code> histograms a wider set of quantities 
+agreed on at a DESY meeting, for one model, and can provide results 
+as tables, for comparisons between several top-threshold programs. 
+ 
+<a name="section1"></a> 
+<h3>Angular correlations</h3> 
+ 
+Although developed together with the threshold machinery above, the issue 
+of angular correlations in the top pair decay chain 
+<br/>instate <i> &rarr; t tbar &rarr; b W^+ bbar W^- &rarr; 
+b f_1 fbar_2 bbar f_3 fbar_4 </i> 
+<br/>(with <i>f</i> a fermion) is relevant also above the threshold. 
+An implementation of such correlations has therefore begun, but is not 
+yet completed. Four basic cases are available so far, when the 
+<i>ttbar</i> is either in a (1) scalar, (2) pseudoscalar, (3) vector 
+or (4) axial vector. These options are available below, but only some 
+of them are recommended, and therefore listed in the respective case. 
+ 
+<a name="anchor18"></a>
+<p/><code>mode&nbsp; </code><strong> TopPair:ggAngles &nbsp;</strong> 
+ (<code>default = <strong>2</strong></code>; <code>minimum = 0</code>; <code>maximum = 4</code>)<br/>
+distribute top decay angles in the <i>gg &rarr; ttbar</i> decay chain. 
+In the threshold region this is a pseudoscalar state, which therefore 
+is the recommended choice. Above threshold the behaviour is more 
+complicated, and not (yet) modelled. At higher energies the <i>t</i> 
+and <i>tbar</i> decays are almost uncorrelated. As a crude 
+approximation, the two parameters below therefore dampen correlations 
+above threshold. 
+<br/><code>option </code><strong> 0</strong> : no angular correlations between the <i>t</i> and 
+<i>tbar</i> decays, but still inside the <i>t</i> and <i>tbar</i> 
+separately. 
+   
+<br/><code>option </code><strong> 2</strong> : correlations as for <i>ttbar</i> in a pseudoscalar 
+state, damped above threshold as described below. 
+   
+   
+ 
+<a name="anchor19"></a>
+<p/><code>parm&nbsp; </code><strong> TopPair:ggAnglesBeginDamp &nbsp;</strong> 
+ (<code>default = <strong>10.</strong></code>)<br/>
+in the <i>gg &rarr; ttbar</i> production process the correlated 
+(pseudoscalar) decays are used up until this many GeV above the threshold 
+energy. After that a linear damping is introduced, with the slack being 
+taken over by independent <i>t</i> and <i>tbar</i> decays, until the 
+latter completely takes over at the next scale. 
+   
+ 
+<a name="anchor20"></a>
+<p/><code>parm&nbsp; </code><strong> TopPair:ggAnglesEndDamp &nbsp;</strong> 
+ (<code>default = <strong>20.</strong></code>)<br/>
+the linear damping introduced in the previous parameter ends at the 
+current one, so above this scale (relative to the threshold energy) 
+only independent <i>t</i> and <i>tbar</i> decays remain. Must be 
+chosen larger than the previous parameter. 
+   
+ 
+<a name="anchor21"></a>
+<p/><code>mode&nbsp; </code><strong> TopPair:qqbarAngles &nbsp;</strong> 
+ (<code>default = <strong>3</strong></code>; <code>minimum = 0</code>; <code>maximum = 4</code>)<br/>
+distribute top decay angles in the 
+<i>qqbar &rarr; g^* &rarr; ttbar</i> decay chain. 
+This is a pure <i>s</i>-channel process, so the vector nature holds 
+at all energies. 
+<br/><code>option </code><strong> 0</strong> : no angular correlations between the <i>t</i> and 
+<i>tbar</i> decays, but still inside the <i>t</i> and <i>tbar</i> 
+separately. 
+   
+<br/><code>option </code><strong> 3</strong> : correlations as for <i>ttbar</i> in a vector state. 
+   
+   
+ 
+<a name="anchor22"></a>
+<p/><code>mode&nbsp; </code><strong> TopPair:ffbarAngles &nbsp;</strong> 
+ (<code>default = <strong>3</strong></code>; <code>minimum = 0</code>; <code>maximum = 4</code>)<br/>
+distribute top decay angles in the 
+<i>ffbar &rarr; gamma^*/Z^0 &rarr; ttbar</i> decay chain. 
+This is a pure <i>s</i>-channel process, and at threshold energies 
+of a vector nature. At higher energies also axial vector contributes, 
+but the mix of these two has not yet been implemented. 
+<br/><code>option </code><strong> 0</strong> : no angular correlations between the <i>t</i> and 
+<i>tbar</i> decays, but still inside the <i>t</i> and <i>tbar</i> 
+separately. 
+   
+<br/><code>option </code><strong> 3</strong> : correlations as for <i>ttbar</i> in a vector state. 
+   
+   
  
 </body>
 </html>

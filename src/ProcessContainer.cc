@@ -100,6 +100,12 @@ bool ProcessContainer::init(bool isFirst, ResonanceDecays* resDecaysPtrIn,
   bool beamBhasGamma = flag("PDF:beamB2gamma");
   beamHasGamma = beamAhasGamma || beamBhasGamma;
 
+  // Additional flags to enable simulatenous direct and resolved
+  // photoproduction with LHA events.
+  lhaGammaA   = isLHA && beamAhasGamma && !beamAPtr->isGamma();
+  lhaGammaB   = isLHA && beamBhasGamma && !beamBPtr->isGamma();
+  mixLHAgamma = (lhaGammaA || lhaGammaB) && mode("Photon:ProcessType") == 0;
+
   // Pick and create phase space generator. Send pointers where required.
   if (phaseSpacePtr != 0) ;
   else if (isLHA)
@@ -194,7 +200,7 @@ bool ProcessContainer::init(bool isFirst, ResonanceDecays* resDecaysPtrIn,
 
   // Initialize also phaseSpace pointer.
   if (phaseSpacePtr) registerSubObject(*phaseSpacePtr);
-  phaseSpacePtr->init( isFirst, sigmaProcessPtr);
+  if (!phaseSpacePtr->init(isFirst, sigmaProcessPtr)) return false;
 
   // Send the pointer to gammaKinematics for sampling of soft QCD processes.
   if ( beamAhasResGamma || beamBhasResGamma )
@@ -281,8 +287,11 @@ bool ProcessContainer::trialProcess() {
 
   // For photon beams set PDF pointer to resolved or unresolved.
   // Do not reset VM states since they will be sampled in phaseSpace->trialKin.
-  if ( beamAPtr->isGamma() || beamBPtr->isGamma() || beamHasGamma )
+  if ( beamAPtr->isGamma() || beamBPtr->isGamma() || beamHasGamma ) {
+    beamAPtr->resetGammaInBeam();
+    beamBPtr->resetGammaInBeam();
     setBeamModes(false);
+  }
 
   // Loop over tries only occurs for Les Houches strategy = +-2.
   for (int iTry = 0;  ; ++iTry) {
@@ -295,6 +304,17 @@ bool ProcessContainer::trialProcess() {
 
     // For acceptable kinematics sample also kT for photons from leptons.
     if ( physical && !isSoftQCD() && beamHasGamma ) {
+
+      // Check whether resolved or direct photoproduction for LHA input
+      // with mixed event samples.
+      if (mixLHAgamma) {
+        if (lhaGammaA) beamAgammaMode = (lhaUpPtr->id(1) == 22) ? 2 : 1;
+        if (lhaGammaB) beamBgammaMode = (lhaUpPtr->id(2) == 22) ? 2 : 1;
+        setBeamModes(false);
+        beamAhasResGamma = beamAPtr->hasResGamma();
+        beamBhasResGamma = beamBPtr->hasResGamma();
+        beamHasResGamma  = beamAhasResGamma || beamBhasResGamma;
+      }
 
       // Save the x_gamma values for unresolved photons.
       if ( !beamAhasResGamma ) beamAPtr->xGamma( x1());
@@ -1029,7 +1049,7 @@ bool ProcessContainer::constructProcess( Event& process, bool isHardest) {
         pSumOut += process[iFinal[iF]].p();
       double e1 = 0.5 * (pSumOut.e() + pSumOut.pz());
       double e2 = 0.5 * (pSumOut.e() - pSumOut.pz());
-      if (max(e1, e2) > 0.500001 * process[0].e()) {
+      if (max(e1, e2) > 0.501 * process[0].e()) {
         loggerPtr->ERROR_MSG("setting mass failed");
         return false;
       }

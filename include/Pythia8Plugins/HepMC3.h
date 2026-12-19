@@ -140,6 +140,13 @@ public:
     // Reserve memory for the event.
     evt->reserve( hepevt_particles.size(), vertex_cache.size() );
 
+    // Beams have no production vertex and are attached to the root vertex,
+    // so store their (e.g. vertex-spread) position as the event position.
+    // Done before any vertex is added, so that only the root vertex moves.
+    if (pyev.size() > 0 && pyev[0].hasVertex())
+      evt->shift_position_to( FourVector(
+        pyev[0].xProd(), pyev[0].yProd(), pyev[0].zProd(), pyev[0].tProd() ) );
+
     // Add particles and vertices in topological order.
     evt->add_tree( beam_particles );
 
@@ -392,6 +399,13 @@ public:
 
     // Reserve memory for the event.
     evt->reserve(prts.size(), vrts.size());
+
+    // Beams have no production vertex and are attached to the root vertex,
+    // so store their (e.g. vertex-spread) position as the event position.
+    // Done before any vertex is added, so that only the root vertex moves.
+    if (pyev.size() > 0 && pyev[0].hasVertex())
+      evt->shift_position_to( FourVector(
+        pyev[0].xProd(), pyev[0].yProd(), pyev[0].zProd(), pyev[0].tProd() ) );
 
     // Add the vertices.
     for (auto& vrt : vrts)

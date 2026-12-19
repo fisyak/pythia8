@@ -1244,10 +1244,17 @@ getCollTypeProbs(const vector<double> & T) const {
   // Then spread out the summed probabilities for diffractive
   // scatterings in proportion to the available probabilities.
   for (int i = 0; i < 4; ++i) {
-    PTD[i] = PTD[4]*PNND[i]/PNND[4];
-    PDp[i] = PDp[4]*PNND[i]/PNND[4];
-    PDt[i] = PDt[4]*PNND[i]/PNND[4];
-    PDD[i] = PDD[4]*PNND[i]/PNND[4];
+    if ( PNND[4] > 0.0 ) {
+      PTD[i] = PTD[4]*PNND[i]/PNND[4];
+      PDp[i] = PDp[4]*PNND[i]/PNND[4];
+      PDt[i] = PDt[4]*PNND[i]/PNND[4];
+      PDD[i] = PDD[4]*PNND[i]/PNND[4];
+    } else {
+      PTD[i] = 0.0;
+      PDp[i] = 0.0;
+      PDt[i] = 0.0;
+      PDD[i] = 0.0;
+    }
     PNIN[4] += (PNIN[i] = PNND[i] - PTD[i]);
   }
 

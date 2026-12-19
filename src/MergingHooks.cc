@@ -2273,6 +2273,7 @@ void MergingHooks::init(){
                    || doUserMergingSave
                    || doNL3 || doUNLOPS || doUMEPS
                    || doPTLundMergingSave || doCutBasedMergingSave;
+  writeBanner = writeBanner && mode("Parallelism:index") <= 0;
 
   if (!writeBanner) return;
 

@@ -49,7 +49,7 @@ class ColourFlow {
 
   // Constructor.
   ColourFlow() : nChains(0), nBeamChainsMin(0), nBeamChainsMax(0), nRes(0) {
-    for(int i=0; i<4; i++) {countChainsByChargeIndex[i]=0;
+    for(int i = 0; i < 4; i++) {countChainsByChargeIndex[i]=0;
       countResByChargeIndex[i]=0;}}
 
   // Methods.
@@ -117,7 +117,7 @@ class ColourFlow {
   int getID(PseudoChain& psc) {
     int id = 0;
     int iChains = psc.chainlist.size()-1;
-    for (int iPwr(iChains); iPwr>=0; --iPwr)
+    for (int iPwr = iChains; iPwr >= 0; --iPwr)
       id += (psc.chainlist.at(iPwr)+1)*pow(10,iChains-iPwr);
     return id;
   }

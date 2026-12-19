@@ -606,7 +606,8 @@ public:
     BeamParticle* beamBPtrIn = nullptr) override;
 
   // Force reset at beginning of each event.
-  void onBeginEvent() override { isPrepared = false; }
+  void onBeginEvent() override {
+    isPrepared = false; isAfterRemnants = false;}
 
   // Determines if max pT limit should be imposed on first emission.
   // Note: in Vincia, the second argument is purely dummy.
@@ -651,7 +652,7 @@ public:
   double pTnextResDec() override {
     double pTresDecMax =  0.;
     iHardResDecSav = -1 ;
-    for (size_t i=0; i<pTresDecSav.size(); ++i) {
+    for (size_t i = 0; i < pTresDecSav.size(); ++i) {
       if (pTresDecSav[i] > pTresDecMax) {
         pTresDecMax    = pTresDecSav[i];
         iHardResDecSav = i;
@@ -896,6 +897,10 @@ private:
   // Main on/off switches.
   bool doFF{}, doRF{}, doII{}, doIF{}, doQED{}, doWeak{};
   int ewMode{}, qedModeMPI{};
+
+  // Set while showering after beam remnants have been added, when weak
+  // shower branchings are no longer allowed (only QCD and QED).
+  bool isAfterRemnants{};
 
   // Parameter setting which kind of 2->4 modifications (if any) are used.
   int mode2to4{};

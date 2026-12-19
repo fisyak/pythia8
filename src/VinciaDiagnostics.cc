@@ -59,7 +59,7 @@ void VinciaDiagnostics::stop(string name, string counter, double inc) {
   // Measure CPU runtime.
   isRunning[name] = false;
   clock_t stopTime = clock();
-  double runNow = 1000. * (double) (stopTime-startTime[name])/CLOCKS_PER_SEC;
+  double runNow = 1000. * double(stopTime-startTime[name])/CLOCKS_PER_SEC;
   if (runTime.find(name) == runTime.end()) {
     hRunTime[name] = Hist("runTime in milliseconds",100,0.0,10.);
     runTime[name]  = runNow;
@@ -78,7 +78,7 @@ void VinciaDiagnostics::stop(string name, string counter, double inc) {
 void VinciaDiagnostics::print() {
   cout<<"\n *-------  VINCIA Diagnostics and Profiling -------------------"
     "----------------------------------------------------------*\n";
-  double nEvent = max((double)infoPtr->nAccepted(),1.);
+  double nEvent = max(double(infoPtr->nAccepted()),1.);
   for (auto it = nStarts.begin(); it != nStarts.end(); ++it) {
     string name = it->first;
     cout<<" |\n"

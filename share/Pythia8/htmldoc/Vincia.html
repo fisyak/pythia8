@@ -13,10 +13,11 @@
   <li><a href="#section2">Main Shower Switches and Starting Scales</a></li>
   <li><a href="#section3">Kinematics and Recoils</a></li>
   <li><a href="#section4">Interleaved Resonance Decays</a></li>
-  <li><a href="#section5">Further Shower Settings</a></li>
-  <li><a href="#section6">VINCIA Tunes</a></li>
-  <li><a href="#section7">Expert Settings</a></li>
-  <li><a href="#section8">References</a></li>
+  <li><a href="#section5">Colour Singlets Coupling to Pure Glue</a></li>
+  <li><a href="#section6">Further Shower Settings</a></li>
+  <li><a href="#section7">VINCIA Tunes</a></li>
+  <li><a href="#section8">Expert Settings</a></li>
+  <li><a href="#section9">References</a></li>
 </ol>
 
  
@@ -548,6 +549,30 @@ implies, e.g., that the decay of a resonance which has <i>m = m0 &pm;
    
  
 <a name="section5"></a> 
+<h3>Colour Singlets Coupling to Pure Glue</h3> 
+ 
+<a name="anchor18"></a>
+<p/><code>mvec&nbsp; </code><strong> Vincia:gluonCoupledSinglets &nbsp;</strong> 
+ (<code>default = <strong>{25}</strong></code>)<br/>
+List of (absolute values of) particle IDs of colour-singlet particles 
+that can couple to pure glue via effective (e.g., loop-induced) 
+vertices, such as <i>gg &rarr; H</i> in the Higgs effective field 
+theory (HEFT). States in which all colour singlets are in this list do 
+not require a quark-antiquark pair to correspond to a valid tree-level 
+Born topology. This is used by the EW/QCD overlap veto, see 
+<code>Vincia:EWoverlapVetoMinQQbar</code> on the 
+<a href="VinciaEW.html" target="page">VINCIA QED/EW</a> page, and in the history 
+construction for <a href="VinciaMerging.html" target="page">VINCIA merging</a>. 
+The default is the SM Higgs boson. BSM colour singlets with effective 
+gluon couplings may be added, and an empty list, <code>{}</code>, means 
+that no colour singlet couples to pure glue. Note that adding a particle 
+allows all pure-glue states for it; e.g., adding the Z boson to describe 
+loop-induced <i>gg &rarr; ZZ</i> would also allow 
+<i>gg &rarr; Z</i> (+ jets), which vanishes by the Landau-Yang 
+theorem. 
+   
+ 
+<a name="section6"></a> 
 <h3>Further Shower Settings</h3> 
  
 <ul> 
@@ -559,7 +584,7 @@ are described <a href="VinciaEW.html" target="page">here</a>.</li>
 are described <a href="VinciaMECs.html" target="page">here</a>.</li> 
 </ul> 
  
-<a name="section6"></a> 
+<a name="section7"></a> 
 <h3>VINCIA Tunes</h3> 
  
 <p/> 
@@ -570,7 +595,7 @@ the command <code>include = tunes/settings.cmnd</code> where
 future the <code>Vincia:tune</code> setting will be removed in favor 
 of the <code>include</code> syntax. 
  
-<a name="anchor18"></a>
+<a name="anchor19"></a>
 <p/><code>mode&nbsp; </code><strong> Vincia:Tune &nbsp;</strong> 
  (<code>default = <strong>-1</strong></code>; <code>minimum = -1</code>; <code>maximum = 0</code>)<br/>
 <br/><code>option </code><strong> -1</strong> : None. No VINCIA-specific tune parameter settings 
@@ -624,7 +649,7 @@ alphaS values ~ 0.13 - 0.14. When explicit NLO corrections are
 included for the relevant observable(s), values comparable to other 
 NLO extractions should result, around 0.12. 
  
-<a name="section7"></a> 
+<a name="section8"></a> 
 <h3>Expert Settings</h3> 
  
 <b>Importante Note:</b> the parameters in this section are intended 
@@ -645,7 +670,7 @@ value of "half" the gluon splitting function on its finite end.  For
 sector showers, this parameter has no effect, as the collinear 
 singularities are combined within a single antenna function. 
  
-<a name="anchor19"></a>
+<a name="anchor20"></a>
 <p/><code>parm&nbsp; </code><strong> Vincia:octetPartitioning &nbsp;</strong> 
  (<code>default = <strong>0.0</strong></code>; <code>minimum = 0.0</code>; <code>maximum = 1.0</code>)<br/>
 Gluon-collinear &alpha; parameter. Only used for final-final global 
@@ -659,7 +684,7 @@ sector shower, the <code>octetPartitioning</code> is forced to
 is no sensible meaning of the parameter anymore.   
  
 <h4>Debugging</h4> 
-<a name="anchor20"></a>
+<a name="anchor21"></a>
 <p/><code>flag&nbsp; </code><strong> Vincia:debug &nbsp;</strong> 
  (<code>default = <strong>off</strong></code>)<br/>
 This flag is solely intended to assist authors for debugging purposes. 
@@ -667,7 +692,7 @@ This flag is solely intended to assist authors for debugging purposes.
  
 <h4>Numerical Checks</h4> 
  
-<a name="anchor21"></a>
+<a name="anchor22"></a>
 <p/><code>flag&nbsp; </code><strong> Vincia:CheckAntennae &nbsp;</strong> 
  (<code>default = <strong>on</strong></code>)<br/>
 By default, VINCIA checks antenna functions for positivity and absence 
@@ -675,14 +700,14 @@ of dead zones. Switch to control whether to perform antenna
 self-consistency checks or not. 
    
  
-<a name="anchor22"></a>
+<a name="anchor23"></a>
 <p/><code>mode&nbsp; </code><strong> Vincia:nPointsCheck &nbsp;</strong> 
  (<code>default = <strong>1000</strong></code>; <code>minimum = 0</code>; <code>maximum = 1000000</code>)<br/>
 Number of random points to check each antenna functions for 
 positivity. 
    
  
-<a name="anchor23"></a>
+<a name="anchor24"></a>
 <p/><code>parm&nbsp; </code><strong> Vincia:deadZoneAvoidance &nbsp;</strong> 
  (<code>default = <strong>0.0001</strong></code>; <code>minimum = 0.0</code>; <code>maximum = 1.0</code>)<br/>
 During initialisation, warnings are issued if any antenna functions 
@@ -704,7 +729,7 @@ step.
 Automated uncertainty bands are not available in this version of 
 the VINCIA code. 
  
-<a name="section8"></a> 
+<a name="section9"></a> 
 <h3>References</h3> 
  
 <p/> 

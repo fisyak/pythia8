@@ -709,6 +709,9 @@ double Sigma3ff2HfftZZ::sigmaHat() {
   double c1    = lf1S * lf2S + rf1S * rf2S;
   double c2    = lf1S * rf2S + rf1S * lf2S;
 
+  // Crossing one fermion line interchanges the two kinematics factors.
+  if (id1 * id2 < 0) swap(c1, c2);
+
   // Combine couplings and kinematics factors.
   double sigma = pow3(alpEM) * (c1 * sigma1 + c2 * sigma2) * pow2(coup2Z);
 
@@ -820,12 +823,15 @@ void Sigma3ff2HfftWW::sigmaKin() {
   // Required four-vector products.
   double pp12  = 0.5 * sH;
   double pp14  = 0.5 * mH * p4cm.pNeg();
+  double pp15  = 0.5 * mH * p5cm.pNeg();
+  double pp24  = 0.5 * mH * p4cm.pPos();
   double pp25  = 0.5 * mH * p5cm.pPos();
   double pp45  = p4cm * p5cm;
 
   // Cross section: kinematics part. Combine with couplings.
   double prop  = pow2( (2. * pp14 + mWS) * (2. * pp25 + mWS) );
   sigma0       = prefac * pp12 * pp45 * pow2(coup2W) / prop;
+  sigma1       = prefac * pp15 * pp24 * pow2(coup2W) / prop;
 
 }
 
@@ -842,8 +848,8 @@ double Sigma3ff2HfftWW::sigmaHat() {
     || (id1Abs%2 != id2Abs%2 && id1 * id2 < 0) ) return 0.;
 
   // Basic cross section. CKM factors for final states.
-  double sigma = sigma0 * pow3(alpEM) * coupSMPtr->V2CKMsum(id1Abs)
-    * coupSMPtr->V2CKMsum(id2Abs);
+  double sigma = (id1 * id2 > 0 ? sigma0 : sigma1) * pow3(alpEM)
+    * coupSMPtr->V2CKMsum(id1Abs) * coupSMPtr->V2CKMsum(id2Abs);
 
   // Secondary width for H0, H1, H2 or A3.
   sigma       *= openFrac;

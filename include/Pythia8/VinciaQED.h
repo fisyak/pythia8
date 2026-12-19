@@ -35,30 +35,33 @@ public:
   // Constuctor.
   QEDemitElemental() : rndmPtr(nullptr), partonSystemsPtr(nullptr), q2Sav(0.),
     zetaSav(0.), phiSav(0.), sxjSav(0.), syjSav(0.), alpha(0.), c(0.),
-    hasTrial(false), x(0), y(0), idx(0), idy(0), mx2(0.), my2(0.),
-    ex(0.), ey(0.), m2Ant(0.), sAnt(0.), QQ(0.), isII(false), isIF(false),
-    isFF(false), isRF(false), isIA(true), isDip(false), shh(0.),
-    isInitPtr(false), isInit(false), verbose(1) {;}
+    hasTrial(false), x(0), y(0), idx(0), idy(0), spinTypex(0), spinTypey(0),
+    mx2(0.), my2(0.), ex(0.), ey(0.), m2Ant(0.), sAnt(0.), QQ(0.), isII(false),
+    isIF(false), isFF(false), isRF(false), isIA(true), isDip(false),
+    shh(0.), isInitPtr(false), isInit(false), verbose(1) {;}
 
   // Initialize the pointers.
-  void initPtr(Rndm* rndmPtrIn, PartonSystems* partonSystemsPtrIn);
+  void initPtr(Rndm* rndmPtrIn, PartonSystems* partonSystemsPtrIn,
+    Logger* loggerPtrIn);
   // Initialize.
   void init(Event &event, int xIn, int yIn, double shhIn,
-    double verboseIn);
+    int verboseIn);
   // Initialize.
   void init(Event &event, int xIn, vector<int> iRecoilIn, double shhIn,
-    double verboseIn);
+    int verboseIn);
   // Generate a trial point.
   double generateTrial(Event &event, double q2Start, double q2Low,
     double alphaIn, double cIn);
 
+  // Helper function to check if an incoming parton is from beam A (or B).
+  bool isInBeamA(const Event& event, int iPos);
+
 private:
 
-  // Random pointer.
+  // Pointers from Pythia, set by initPtr().
   Rndm* rndmPtr{};
-
-  // Parton system pointer.
   PartonSystems* partonSystemsPtr{};
+  Logger* loggerPtr{};
 
   // Trial variables.
   double q2Sav, zetaSav, phiSav, sxjSav, syjSav, alpha, c;
@@ -83,7 +86,7 @@ private:
   // The negative of the product of charges.
   double QQ;
 
-  // Type switches.
+  // Type switches. (For II/IF, isIA = true if x is from beam A.)
   bool isII, isIF, isFF, isRF, isIA, isDip;
 
   // Hadronic invariant mass.
@@ -200,6 +203,12 @@ public:
   bool isInitial() override {return eleTrial->isII || eleTrial->isIF;}
   // Print the QED emit internal system.
   void print() override;
+  // Clear saved trials of all emit elementals, forcing new ones to be
+  // generated (e.g., when the evolution moves to the next window).
+  void clearTrials() {
+    for (int i = 0; i < int(eleVec.size()); ++i) eleVec[i].hasTrial = false;
+    for (int i = 0; i < int(eleMatrix.size()); ++i)
+      for (int j = 0; j < i; ++j) eleMatrix[i][j].hasTrial = false;}
 
   // Trial antenna function.
   double aTrial(QEDemitElemental* ele, double sxj, double syj, double sxy);
@@ -214,7 +223,7 @@ public:
   double shh;
 
   // Internal storage.
-  vector<vector<QEDemitElemental> > eleMat;
+  vector<vector<QEDemitElemental> > eleMatrix;
   vector<int> iCoh;
   double cMat;
   vector<QEDemitElemental> eleVec;
@@ -297,10 +306,10 @@ public:
 
   // Constructor.
   QEDsplitSystem() :
-    totIdWeight(-1.), hasTrial(false),
-    q2Trial(-1.), zTrial(-1.), phiTrial(-1.), idTrial(0), nQuark(-1),
-    nLepton(-1), q2Max(-1.), q2Cut(-1.), scaleRegion(0),
-    beamAPtr(nullptr), beamBPtr(nullptr), isInit(false), kMapTypeFinal(0) {;}
+    totIdWeight(-1.), hasTrial(false), idTrial(0), q2Trial(-1.), zTrial(-1.),
+    phiTrial(-1.),  nQuark(-1), nLepton(-1), q2Max(-1.), q2Cut(-1.),
+    scaleRegion(0), beamAPtr(nullptr), beamBPtr(nullptr), isInit(false),
+    kMapTypeFinal(0) {;}
 
   // Initialize.
   void init(BeamParticle* beamAPtrIn, BeamParticle* beamBPtrIn,
@@ -340,7 +349,8 @@ private:
 
   // Trial variables.
   bool hasTrial;
-  double q2Trial, zTrial, phiTrial, idTrial;
+  int  idTrial;
+  double q2Trial, zTrial, phiTrial;
   QEDsplitElemental* eleTrial{};
 
   // Settings.
@@ -371,10 +381,9 @@ public:
   // Constructor.
   QEDconvSystem() : totIdWeight(-1.), maxIdWeight(-1.), shh(-1.), s(-1.),
     iA(-1), iB(-1), isAPhot(false), isBPhot(false), hasTrial(false),
-    iPhotTrial(-1), iSpecTrial(-1), q2Trial(-1.), zTrial(-1.), phiTrial(-1.),
-    idTrial(-1), nQuark(-1), q2Cut(-1.),
-    scaleRegion(0), beamAPtr(nullptr), beamBPtr(nullptr),isInit(false),
-    TINYPDF(-1.) {;}
+    iPhotTrial(-1), iSpecTrial(-1), idTrial(-1), q2Trial(-1.), zTrial(-1.),
+    phiTrial(-1.), nQuark(-1), q2Cut(-1.), scaleRegion(0),
+    beamAPtr(nullptr), beamBPtr(nullptr),isInit(false), TINYPDF(-1.) {;}
 
   // Initialize.
   void init(BeamParticle* beamAPtrIn, BeamParticle* beamBPtrIn,
@@ -420,8 +429,8 @@ private:
 
   // Trial variables.
   bool hasTrial;
-  int iPhotTrial, iSpecTrial;
-  double q2Trial, zTrial, phiTrial, idTrial;
+  int iPhotTrial, iSpecTrial, idTrial;
+  double q2Trial, zTrial, phiTrial;
 
   // Settings.
   int nQuark;
@@ -597,8 +606,8 @@ public:
   // Getter for number of systems.
   unsigned int nBranchers() override {
     int sizeNow = emitSystems.size();
-    sizeNow = max(sizeNow, (int)splitSystems.size());
-    sizeNow = max(sizeNow, (int)convSystems.size());
+    sizeNow = max(sizeNow, int(splitSystems.size()));
+    sizeNow = max(sizeNow, int(convSystems.size()));
     return sizeNow;}
 
   // This module does not implement resonance decays.

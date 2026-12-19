@@ -21,7 +21,10 @@ necessary to provide such information, as it is not present in the
 Pythia MPI model. The information is provided through the 
 <aloc href="PartonVertexInformation">Parton Vertex</aloc> methods. The string 
 shoving mechanism is exemplified in the <code>main441.cc</code> example, 
-and the flavour ropes in <code>main442.cc</code>. 
+and the flavour ropes in <code>main442.cc</code>. The example 
+<code>main444.cc</code> demonstrates the optional transverse-escape and 
+high-colour saturation prescription in pp and p-Pb, using the same model 
+settings in both systems and the native histogram interface to Matplotlib. 
 A simpler version of flavour composition ropes exist <ref>Bie16c</ref>, 
 which do not require vertex information. This can be enabled by a switch. 
  
@@ -159,16 +162,64 @@ should be kept switched on, unless the user has a specific intention of
 switching it off. 
 </flag> 
  
+<h3>Dipole selection and transverse escape</h3> 
+ 
 <flag name="Ropewalk:limitMom" default="on"> 
-It is possible to switch off shoving for dipoles with a <ei>p_\perp</ei> 
+It is possible to exclude dipoles with a <ei>p_\perp</ei> 
 above a given value. This is intended as a cut-off to disallow string segments 
 moving so fast that they would anyway escape shoving from soft strings to 
-have gluonic excitations added to them. 
+have gluonic excitations added to them. The same dipole list is used for 
+flavour ropes: an excluded dipole receives no geometric flavour enhancement. 
+With this flag off all eligible dipoles are included, also when 
+<code>Ropewalk:doTransverseEscape</code> is on. 
 </flag> 
  
 <parm name="Ropewalk:pTcut" default="2.0" min="0." max="1000."> 
-The value of <ei>p_\perp</ei> at which shoving is turned off, if the flag 
-<code>Ropewalk:limitMom</code> is on. 
+The dipole transverse-momentum limit in GeV when 
+<code>Ropewalk:limitMom</code> is on. With transverse escape off, only 
+dipoles strictly below this value are included. With transverse escape on, 
+these soft dipoles remain included and geometry can admit additional dipoles 
+up to <code>Ropewalk:pTcutMax</code>. 
+</parm> 
+ 
+<flag name="Ropewalk:doTransverseEscape" default="off"> 
+Extend the fixed momentum cut using the transverse string 
+geometry<ref>Bie26</ref>. Dipoles below <code>Ropewalk:pTcut</code> 
+are always retained. Above it, and below 
+<code>Ropewalk:pTcutMax</code>, retain a dipole if its estimated 
+transverse displacement during <code>Ropewalk:pTcutEscapeTime</code> 
+is smaller than the available path through connected string tubes of 
+radius <code>Ropewalk:r0</code>. The velocity is the vector average of 
+the two endpoint transverse momenta divided by their transverse 
+masses. Calculated masses are used, treating small negative mass 
+squared as zero and using nominal masses for larger negative values. 
+The geometry uses all candidate dipoles spanning the target's midpoint 
+rapidity, with their transverse positions interpolated to that 
+rapidity.  Only the union of ray intervals connected to the target's 
+own tube contributes; disconnected regions do not extend the path. An 
+isolated tube supplies a path of <code>Ropewalk:r0</code>. This is an 
+approximate escape criterion, not a treatment of arbitrary dipole 
+orientations. It affects dipole selection for both shoving and flavour 
+ropes. Requires <code>Ropewalk:limitMom</code> to be on; otherwise all 
+dipoles participate as before. The upper momentum cut is strict and 
+still applies to a dipole with vanishing transverse velocity. The 
+momentum is the transverse component of the sum of endpoint 
+four-momenta; the velocity uses the vector mean of endpoint 
+<ei>p_\perp/m_\perp</ei>. This is not a literal transverse-mass cut. 
+The radius and propagation time must be positive when the extension is 
+used. 
+</flag> 
+ 
+<parm name="Ropewalk:pTcutMax" default="10.0" min="0." max="1000."> 
+Upper momentum limit in GeV for the transverse-escape extension. Must not 
+be below <code>Ropewalk:pTcut</code> when the extension is active, or 
+initialization fails. 
+</parm> 
+ 
+<parm name="Ropewalk:pTcutEscapeTime" default="1.5" min="0."> 
+Transverse propagation time in fm for the escape estimate. Must be positive 
+when the extension is active, as must <code>Ropewalk:r0</code>, or 
+initialization fails. 
 </parm> 
  
 <h3>Flavour Ropes</h3> 
@@ -253,6 +304,43 @@ variable is used.
 A base value of the string tension can be added, and modified along with other 
 parameters, to allow for studies of exotic quark production in the Rope model. 
 </parm> 
+ 
+<h4>Protected high-colour tail</h4> 
+ 
+<parm name="Ropewalk:kappaSaturation" default="0." min="0." max="100."> 
+Optional asymptotic enhancement of the resolved flavour-rope tension, in 
+units of the fundamental tension. The usual SU(3) colour multiplet is 
+selected first. Its raw enhancement <ei>h = (2 + 2p + q)/4</ei> is unchanged 
+up to <ei>h_0 = </ei><code>Ropewalk:kappaSaturationStart</code>. Above this 
+onset, use 
+<eq> 
+h_eff = h_0 + (h_sat - h_0) 
+[1 - exp(-(h - h_0)/(h_sat - h_0))], 
+</eq> 
+where <ei>h_sat</ei> is this setting. The value and first derivative are 
+continuous at the onset; colour-state selection probabilities are unchanged. 
+Values not above the onset disable saturation. The existing floor at the 
+fundamental tension remains. The map acts on the geometric flavour-rope 
+tension, including its diagnostic average, not on a manually fixed tension, 
+Buffon overlaps or the shoving force. It is a phenomenological regulation 
+of the high-colour response, not a modification of SU(3) colour addition. 
+</parm> 
+ 
+<parm name="Ropewalk:kappaSaturationStart" default="1." min="1." max="100."> 
+Onset of saturation in units of the fundamental tension. The prescription 
+in <code>main444.cc</code> uses 2 with 
+<code>Ropewalk:kappaSaturation = 3</code>, preserving ordinary multiplets 
+through <ei>h = 2</ei>. Saturation is disabled by default. 
+</parm> 
+ 
+The transverse-escape and saturation additions are independent and off by 
+default. They can be used with Angantyr and its nuclear parton-vertex 
+geometry, but do not constitute a time-dependent treatment of arbitrarily 
+oriented dipoles or of hadronic rescattering. The example keeps 
+<code>Ropewalk:doShoving = on</code> with 
+<code>Ropewalk:gAmplitude = 0</code> to retain free transverse propagation, 
+and enables <code>PartonVertex:setVertex</code>. No fragmentation tune, 
+particle data or parameter ranges elsewhere are modified. 
  
 </chapter> 
  

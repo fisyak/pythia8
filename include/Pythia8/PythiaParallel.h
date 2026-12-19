@@ -25,7 +25,11 @@ public:
 
   // Read in one update for a setting or particle data from a single line.
   bool readString(string setting, bool warn = true) {
-    return pythiaHelper.readString(setting, warn); }
+    bool valid = pythiaHelper.readString(setting, warn);
+    for (unique_ptr<Pythia>& pythiaPtr : pythiaObjects)
+      if (pythiaPtr != nullptr)
+        valid = pythiaPtr->readString(setting, warn) && valid;
+    return valid; }
 
   // Read in updates for settings or particle data from user-defined file.
   bool readFile(string fileName, bool warn = true,

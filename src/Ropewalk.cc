@@ -346,6 +346,40 @@ Vec4 RopeDipole::dipoleMomentum() {
 
 //--------------------------------------------------------------------------
 
+// Transverse centre of the two endpoint production vertices, in fm.
+
+Vec4 RopeDipole::transversePosition() {
+
+  return 0.5 * (d1.getParticlePtr()->vProd()
+              + d2.getParticlePtr()->vProd()) * MM2FM;
+
+}
+
+//--------------------------------------------------------------------------
+
+// Mean transverse endpoint pT/mT velocity. Retain calculated masses except
+// for numerical negatives or spacelike endpoints from colour reconnection.
+
+Vec4 RopeDipole::transverseVelocity() {
+
+  Vec4 velocity;
+  for (Particle* p : {d1.getParticlePtr(), d2.getParticlePtr()}) {
+    double mass2 = p->m2Calc();
+    if (mass2 < 0.) {
+      // In GeV^2, allow for cancellation of large E^2 and |p|^2 terms.
+      double tolerance = max(1e-8, 64. * numeric_limits<double>::epsilon()
+        * (pow2(p->e()) + p->pAbs2()));
+      mass2 = (-mass2 <= tolerance) ? 0. : pow2(p->m0());
+    }
+    double mt2 = p->pT2() + mass2;
+    if (mt2 > 0.) velocity += 0.5 * p->p() / sqrt(mt2);
+  }
+  return velocity;
+
+}
+
+//--------------------------------------------------------------------------
+
 // Interpolate (linear) between dipole ends to get b position at given y.
 // Here y must be given in dipole rest frame, and the resulting b-position
 // will also be in the dipole rest frame.
@@ -372,7 +406,8 @@ Vec4 RopeDipole::bInterpolateLab(double y, double m0) {
   Vec4 bb2 = d2.getParticlePtr()->vProd() * MM2FM;
   double y1 = d1.rap(m0);
   double y2 = d2.rap(m0);
-  return bb1 + y * (bb2 - bb1) / (y2 - y1);
+  if (y1 == y2) return 0.5 * (bb1 + bb2);
+  return bb1 + (y - y1) * (bb2 - bb1) / (y2 - y1);
 
 }
 
@@ -511,6 +546,11 @@ bool Ropewalk::init() {
   r0                   = parm("Ropewalk:r0");
   m0                   = parm("Ropewalk:m0");
   pTcut                = parm("Ropewalk:pTcut");
+  pTcutMax             = parm("Ropewalk:pTcutMax");
+  pTcutEscapeTime      = parm("Ropewalk:pTcutEscapeTime");
+  kappaSaturation      = parm("Ropewalk:kappaSaturation");
+  kappaSaturationStart = parm("Ropewalk:kappaSaturationStart");
+  doTransverseEscape   = flag("Ropewalk:doTransverseEscape");
   rCutOff              = parm("Ropewalk:rCutOff");
   gAmplitude           = parm("Ropewalk:gAmplitude");
   gExponent            = parm("Ropewalk:gExponent");
@@ -520,6 +560,13 @@ bool Ropewalk::init() {
   tInit                = parm("Ropewalk:tInit");
   showerCut            = parm("TimeShower:pTmin");
   alwaysHighest        = flag("Ropewalk:alwaysHighest");
+
+  // The extension must not remove dipoles admitted by the original soft cut.
+  if (limitMom && doTransverseEscape && (pTcutMax < pTcut
+      || pTcutEscapeTime <= 0. || r0 <= 0.)) {
+    loggerPtr->ERROR_MSG("invalid transverse-escape parameters");
+    return false;
+  }
 
   // Creat the interface objects.
   if ( flag("Ropewalk:doShoving") ) {
@@ -574,7 +621,7 @@ double Ropewalk::averageKappa() {
     // We define the present dipole to always point in the p-direction.
     pair<double, double> pq = select( overlap.first + 1, overlap.second,
       rndmPtr);
-    double enh = 0.25 * (2. + 2. * pq.first + pq.second);
+    double enh = saturateKappa(0.25 * (2. + 2. * pq.first + pq.second));
     kap += (enh > 1.0 ? enh : 1.0);
     nd  += 1.0;
   }
@@ -609,8 +656,23 @@ double Ropewalk::getKappaHere(int e1, int e2, double yfrac) {
     pq = select(overlap.first + 1, overlap.second, rndmPtr);
   }
   // Calculate enhancement factor.
-  double enh = 0.25 * (2. + 2. * pq.first + pq.second);
+  double enh = saturateKappa(0.25 * (2. + 2. * pq.first + pq.second));
   return (enh > 1.0 ? enh : 1.0);
+
+}
+
+//--------------------------------------------------------------------------
+
+// Leave ordinary multiplets untouched and saturate only the high-colour
+// tail. Apply after colour selection, before calculating flavour parameters.
+
+double Ropewalk::saturateKappa(double enhancement) {
+
+  if (kappaSaturation <= kappaSaturationStart
+      || enhancement <= kappaSaturationStart) return enhancement;
+  double range = kappaSaturation - kappaSaturationStart;
+  return kappaSaturationStart + range
+       * (1. - exp(-(enhancement - kappaSaturationStart) / range));
 
 }
 
@@ -840,6 +902,7 @@ bool Ropewalk::extractDipoles(Event& event, ColConfig& colConfig) {
 
   // Go through all strings in the event.
   dipoles.clear();
+  vector<pair<pair<int,int>, RopeDipole> > candidates;
   for (int iSub = 0; iSub < colConfig.size(); ++iSub) {
 
     // We can exclude loops, junctions and ministrings from the Ropewalk.
@@ -863,7 +926,9 @@ bool Ropewalk::extractDipoles(Event& event, ColConfig& colConfig) {
           pair<int,int> dipoleER = make_pair( stringPartons[iPar + 1],
             stringPartons[iPar] );
           RopeDipole test(previous, next, iSub, loggerPtr);
-          if ( limitMom && test.dipoleMomentum().pT() < pTcut)
+          if (limitMom && doTransverseEscape)
+            candidates.push_back(make_pair(dipoleER, test));
+          else if (limitMom && test.dipoleMomentum().pT() < pTcut)
             dipoles.insert( pair< pair<int, int>, RopeDipole>(dipoleER,
               RopeDipole( previous, next, iSub, loggerPtr)) );
           else if (!limitMom)
@@ -875,9 +940,70 @@ bool Ropewalk::extractDipoles(Event& event, ColConfig& colConfig) {
       }
       else continue;
     }
-  // We have created all dipoles.
+  }
+
+  // Use all candidate strings as the geometry estimator, not just those
+  // already admitted. This avoids an acceptance-order dependence.
+  for (int i = 0; i < int(candidates.size()); ++i) {
+    RopeDipole& test = candidates[i].second;
+    double pT = test.dipoleMomentum().pT();
+    // Only dipoles between the two momentum cuts need the geometry.
+    if (pT < pTcut || (pT < pTcutMax && test.transverseVelocity().pT()
+        * pTcutEscapeTime < geometryPathLength(candidates, i)))
+      dipoles.insert(candidates[i]);
   }
   return true;
+
+}
+
+//--------------------------------------------------------------------------
+
+// Intersect a forward ray with radius-r0 discs at the target's midpoint
+// rapidity. Only the connected union
+// containing the target disc contributes; distant islands cannot trap it.
+
+double Ropewalk::geometryPathLength(
+  vector<pair<pair<int,int>, RopeDipole> >& candidates, int iTarget) {
+
+  RopeDipole& target = candidates[iTarget].second;
+  Vec4 velocity = target.transverseVelocity();
+  double betaT = velocity.pT();
+  if (betaT < 1e-12) return numeric_limits<double>::max();
+  double nx = velocity.px() / betaT;
+  double ny = velocity.py() / betaT;
+  Vec4 centre = target.transversePosition();
+  double yMid = 0.5 * (target.minRapidity(m0) + target.maxRapidity(m0));
+  vector<pair<double,double> > intervals;
+  for (int j = 0; j < int(candidates.size()); ++j) {
+    if (j == iTarget) continue;
+    RopeDipole& other = candidates[j].second;
+    if (other.minRapidity(m0) > yMid || other.maxRapidity(m0) < yMid)
+      continue;
+    Vec4 delta = other.bInterpolateLab(yMid, m0) - centre;
+    double parallel = delta.px() * nx + delta.py() * ny;
+    double perp2 = delta.pT2() - parallel * parallel;
+    if (perp2 >= r0 * r0) continue;
+    double halfWidth = sqrt(max(0., r0 * r0 - perp2));
+    intervals.push_back(make_pair(parallel - halfWidth,
+                                  parallel + halfWidth));
+  }
+
+  // Merge ray intervals, including the target's own disc. The forward edge
+  // of the component containing the origin is the available path in fm.
+  intervals.push_back(make_pair(-r0, r0));
+  sort(intervals.begin(), intervals.end());
+  double low = intervals[0].first;
+  double high = intervals[0].second;
+  for (int i = 1; i < int(intervals.size()); ++i) {
+    if (intervals[i].first <= high) {
+      high = max(high, intervals[i].second);
+      continue;
+    }
+    if (low <= 0. && high >= 0.) return high;
+    low = intervals[i].first;
+    high = intervals[i].second;
+  }
+  return (low <= 0. && high >= 0.) ? high : r0;
 
 }
 
@@ -1153,6 +1279,8 @@ double RopeFragPars::trapIntegrate( double a, double b, double mT2,
 bool FlavourRope::doChangeFragPar(StringFlav* flavPtr, StringZ* zPtr,
  StringPT * pTPtr, double m2Had, vector<int> iParton, int endId) {
 
+  // Junction fragmentation can supply a negative accumulated mass squared.
+  m2Had = max(m2Had, 0.0);
   // The new parameters.
   map<string, double> newPar;
   if (doBuffon)

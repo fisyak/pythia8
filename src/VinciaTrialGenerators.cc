@@ -77,7 +77,7 @@ void TrialGenerator::reset(double Q2min, double s,
   massesSav = masses;
 
   // Loop over sectors (generators).
-  for (auto iGen = zetaGenPtrs.begin(); iGen!= zetaGenPtrs.end(); ++iGen) {
+  for (auto iGen = zetaGenPtrs.begin(); iGen != zetaGenPtrs.end(); ++iGen) {
 
     Sector sectorNow = iGen->first;
     ZetaGeneratorPtr zGenPtr = iGen->second;
@@ -135,7 +135,7 @@ double TrialGenerator::genQ2(double Q2MaxNow, Rndm* rndmPtr,
   // Loop over sectors (generators).
   if (verboseIn >= VinciaConstants::DEBUG)
     printOut(__METHOD_NAME__,"Looping over sectors...");
-  for (auto iGen = zetaGenPtrs.begin(); iGen!= zetaGenPtrs.end(); ++iGen) {
+  for (auto iGen = zetaGenPtrs.begin(); iGen != zetaGenPtrs.end(); ++iGen) {
 
     Sector sectorNow = iGen->first;
     ZetaGeneratorPtr zGenPtr = iGen->second;
@@ -371,7 +371,7 @@ double TrialGenerator::aTrialStrip(vector<double>& invariants,
 
   double antTrial = 0.;
   // Loop over sectors.
-  for (auto itSector = zetaGenPtrs.begin(); itSector!= zetaGenPtrs.end();
+  for (auto itSector = zetaGenPtrs.begin(); itSector != zetaGenPtrs.end();
        ++itSector) {
 
     Sector sectorNow = itSector->first;
@@ -426,7 +426,9 @@ void TrialGeneratorFF::calcKallenFac(double sIK,
   const vector<double>& masses) {
 
   // Calculate f^FF_Kallen/(2pi).
-  double mI2(0), mK2(0), mIK2(sIK);
+  double mI2(0);
+  double mK2(0);
+  double mIK2(sIK);
   // Extract masses.
   if (masses.size()>=2) {
     mI2   = pow2(masses[0]);
@@ -450,7 +452,11 @@ void TrialGeneratorRF::calcKallenFac(double sAK,
   const vector<double>& masses) {
 
   // Calculate f^RF_Kallen/(2pi).
-  double mA(0), mK(0), mAK(0), mj(0), mk(0);
+  double mA(0);
+  double mK(0);
+  double mAK(0);
+  double mj(0);
+  double mk(0);
   // Extract masses.
   if (masses.size()>=3) {
     mA = masses[0];

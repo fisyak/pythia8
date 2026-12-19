@@ -191,7 +191,7 @@ struct PyCallBack_Pythia8_Merging : public Pythia8::Merging {
 	}
 };
 
-// Pythia8::Ropewalk file:Pythia8/Ropewalk.h line:211
+// Pythia8::Ropewalk file:Pythia8/Ropewalk.h line:216
 struct PyCallBack_Pythia8_Ropewalk : public Pythia8::Ropewalk {
 	using Pythia8::Ropewalk::Ropewalk;
 
@@ -347,6 +347,8 @@ void bind_Pythia8_Merging(std::function< pybind11::module &(std::string const &n
 		cl.def("getDipoleRestFrame", (class Pythia8::RotBstMatrix (Pythia8::RopeDipole::*)()) &Pythia8::RopeDipole::getDipoleRestFrame, "C++: Pythia8::RopeDipole::getDipoleRestFrame() --> class Pythia8::RotBstMatrix");
 		cl.def("getDipoleLabFrame", (class Pythia8::RotBstMatrix (Pythia8::RopeDipole::*)()) &Pythia8::RopeDipole::getDipoleLabFrame, "C++: Pythia8::RopeDipole::getDipoleLabFrame() --> class Pythia8::RotBstMatrix");
 		cl.def("dipoleMomentum", (class Pythia8::Vec4 (Pythia8::RopeDipole::*)()) &Pythia8::RopeDipole::dipoleMomentum, "C++: Pythia8::RopeDipole::dipoleMomentum() --> class Pythia8::Vec4");
+		cl.def("transversePosition", (class Pythia8::Vec4 (Pythia8::RopeDipole::*)()) &Pythia8::RopeDipole::transversePosition, "C++: Pythia8::RopeDipole::transversePosition() --> class Pythia8::Vec4");
+		cl.def("transverseVelocity", (class Pythia8::Vec4 (Pythia8::RopeDipole::*)()) &Pythia8::RopeDipole::transverseVelocity, "C++: Pythia8::RopeDipole::transverseVelocity() --> class Pythia8::Vec4");
 		cl.def("bInterpolateDip", (class Pythia8::Vec4 (Pythia8::RopeDipole::*)(double, double)) &Pythia8::RopeDipole::bInterpolateDip, "C++: Pythia8::RopeDipole::bInterpolateDip(double, double) --> class Pythia8::Vec4", pybind11::arg("y"), pybind11::arg("m0"));
 		cl.def("bInterpolateLab", (class Pythia8::Vec4 (Pythia8::RopeDipole::*)(double, double)) &Pythia8::RopeDipole::bInterpolateLab, "C++: Pythia8::RopeDipole::bInterpolateLab(double, double) --> class Pythia8::Vec4", pybind11::arg("y"), pybind11::arg("m0"));
 		cl.def("bInterpolate", (class Pythia8::Vec4 (Pythia8::RopeDipole::*)(double, class Pythia8::RotBstMatrix, double)) &Pythia8::RopeDipole::bInterpolate, "C++: Pythia8::RopeDipole::bInterpolate(double, class Pythia8::RotBstMatrix, double) --> class Pythia8::Vec4", pybind11::arg("y"), pybind11::arg("rb"), pybind11::arg("m0"));
@@ -369,7 +371,7 @@ void bind_Pythia8_Merging(std::function< pybind11::module &(std::string const &n
 		cl.def("nExcitations", (int (Pythia8::RopeDipole::*)()) &Pythia8::RopeDipole::nExcitations, "C++: Pythia8::RopeDipole::nExcitations() --> int");
 		cl.def("assign", (class Pythia8::RopeDipole & (Pythia8::RopeDipole::*)(const class Pythia8::RopeDipole &)) &Pythia8::RopeDipole::operator=, "C++: Pythia8::RopeDipole::operator=(const class Pythia8::RopeDipole &) --> class Pythia8::RopeDipole &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::Ropewalk file:Pythia8/Ropewalk.h line:211
+	{ // Pythia8::Ropewalk file:Pythia8/Ropewalk.h line:216
 		pybind11::class_<Pythia8::Ropewalk, std::shared_ptr<Pythia8::Ropewalk>, PyCallBack_Pythia8_Ropewalk, Pythia8::StringInteractions> cl(M("Pythia8"), "Ropewalk", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::Ropewalk(); }, [](){ return new PyCallBack_Pythia8_Ropewalk(); } ) );
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_Ropewalk const &o){ return new PyCallBack_Pythia8_Ropewalk(o); } ) );

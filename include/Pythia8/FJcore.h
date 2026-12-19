@@ -1,4 +1,4 @@
-// fjcore -- extracted from FastJet v3.5.1 (https://fastjet.fr)
+// fjcore -- extracted from FastJet v3.5.3, git-hash 49b0dd62 (https://fastjet.fr)
 //
 // fjcore constitutes a digest of the main FastJet functionality.
 // The files fjcore.hh and fjcore.cc are meant to provide easy access to these 
@@ -22,7 +22,8 @@
 //
 //   - access to all native pp and ee algorithms, kt, anti-kt, C/A.
 //     For C/A, the NlnN method is available, while anti-kt and kt
-//     are limited to the N^2 one (still the fastest for N < 100k particles)
+//     are limited to the N^2 ones, including tiling (still the fastest
+//     for N < 100k particles)
 //   - access to selectors, for implementing cuts and selections
 //   - access to all functionalities related to pseudojets (e.g. a jet's
 //     structure or user-defined information)
@@ -54,7 +55,7 @@
 //FJSTARTHEADER
 // $Id$
 //
-// Copyright (c) 2005-2025, Matteo Cacciari, Gavin P. Salam and Gregory Soyez
+// Copyright (c) 2005-2026, Matteo Cacciari, Gavin P. Salam and Gregory Soyez
 //
 //----------------------------------------------------------------------
 // This file is part of FastJet (fjcore).
@@ -90,13 +91,13 @@
 #undef FJCORE_PACKAGE_STRING
 #undef FJCORE_PACKAGE_TARNAME
 #undef FJCORE_PACKAGE_URL
-#define FJCORE_PACKAGE_VERSION "3.5.1"
-#define FJCORE_VERSION "3.5.1"
+#define FJCORE_PACKAGE_VERSION "3.5.3"
+#define FJCORE_VERSION "3.5.3"
 #define FJCORE_VERSION_MAJOR 3
 #define FJCORE_VERSION_MINOR 5
-#define FJCORE_VERSION_PATCHLEVEL 1
+#define FJCORE_VERSION_PATCHLEVEL 3
 #define FJCORE_VERSION_PRERELEASE 
-#define FJCORE_VERSION_NUMBER 30501
+#define FJCORE_VERSION_NUMBER 30503
 #define FJCORE_ENABLE_PLUGIN_CDFCONES
 #define FJCORE_ENABLE_PLUGIN_EECAMBRIDGE
 #define FJCORE_ENABLE_PLUGIN_GRIDJET
@@ -393,6 +394,16 @@ public:
     if (_ptr==NULL) return;
     _ptr->set_count(count);
   }
+  /**
+   * \if internal_doc
+   * \class __SharedCountingPtr
+   * A reference-counting pointer
+   *
+   * This is implemented as a container for that pointer together with
+   * reference counting.
+   * The pointer is deleted when the number of counts goes to 0;
+   * \endif
+   */
   class __SharedCountingPtr : public std::atomic<long>{
   public:
     __SharedCountingPtr() : std::atomic<long>(0), _ptr(NULL){} 
@@ -513,6 +524,16 @@ public:
     if (_ptr==NULL) return;
     _ptr->set_count(count);
   }
+  /**
+   * \if internal_doc
+   * \class __SharedCountingPtr
+   * A reference-counting pointer
+   *
+   * This is implemented as a container for that pointer together with
+   * reference counting.
+   * The pointer is deleted when the number of counts goes to 0;
+   * \endif
+   */
   class __SharedCountingPtr{
   public:
     __SharedCountingPtr() : _ptr(NULL), _count(0){}

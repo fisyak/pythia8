@@ -51,7 +51,7 @@
 
 void bind_Pythia8_Weights_1(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
-	{ // Pythia8::WeightContainer file:Pythia8/Weights.h line:471
+	{ // Pythia8::WeightContainer file:Pythia8/Weights.h line:491
 		pybind11::class_<Pythia8::WeightContainer, std::shared_ptr<Pythia8::WeightContainer>> cl(M("Pythia8"), "WeightContainer", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::WeightContainer(); } ) );
 		cl.def( pybind11::init( [](Pythia8::WeightContainer const &o){ return new Pythia8::WeightContainer(o); } ) );
@@ -60,6 +60,7 @@ void bind_Pythia8_Weights_1(std::function< pybind11::module &(std::string const 
 		cl.def_readwrite("weightsSimpleShower", &Pythia8::WeightContainer::weightsSimpleShower);
 		cl.def_readwrite("weightsMerging", &Pythia8::WeightContainer::weightsMerging);
 		cl.def_readonly("weightsFragmentation", &Pythia8::WeightContainer::weightsFragmentation);
+		cl.def_readonly("weightsFragmentationHV", &Pythia8::WeightContainer::weightsFragmentationHV);
 		cl.def_readwrite("weightsUserHooks", &Pythia8::WeightContainer::weightsUserHooks);
 		cl.def("setWeightNominal", (void (Pythia8::WeightContainer::*)(double)) &Pythia8::WeightContainer::setWeightNominal, "C++: Pythia8::WeightContainer::setWeightNominal(double) --> void", pybind11::arg("weightNow"));
 		cl.def("collectWeightNominal", (double (Pythia8::WeightContainer::*)()) &Pythia8::WeightContainer::collectWeightNominal, "C++: Pythia8::WeightContainer::collectWeightNominal() --> double");
@@ -203,6 +204,7 @@ void bind_Pythia8_Weights_1(std::function< pybind11::module &(std::string const 
 		cl.def_readwrite("toponiumm4", &Pythia8::Info::toponiumm4);
 		cl.def_readwrite("toponiumEnhance", &Pythia8::Info::toponiumEnhance);
 		cl.def_readwrite("toponiumSingletFrac", &Pythia8::Info::toponiumSingletFrac);
+		cl.def_readwrite("toponiumEbind", &Pythia8::Info::toponiumEbind);
 		cl.def("assign", (class Pythia8::Info & (Pythia8::Info::*)(const class Pythia8::Info &)) &Pythia8::Info::operator=, "C++: Pythia8::Info::operator=(const class Pythia8::Info &) --> class Pythia8::Info &", pybind11::return_value_policy::reference, pybind11::arg(""));
 		cl.def("setPtrs", (void (Pythia8::Info::*)(class Pythia8::Settings *, class Pythia8::ParticleData *, class Pythia8::Logger *, class Pythia8::Rndm *, class Pythia8::BeamSetup *, class Pythia8::CoupSM *, class Pythia8::CoupSUSY *, class Pythia8::PartonSystems *, class Pythia8::SigmaTotal *, class Pythia8::SigmaCombined *, class Pythia8::HadronWidths *, class Pythia8::WeightContainer *)) &Pythia8::Info::setPtrs, "C++: Pythia8::Info::setPtrs(class Pythia8::Settings *, class Pythia8::ParticleData *, class Pythia8::Logger *, class Pythia8::Rndm *, class Pythia8::BeamSetup *, class Pythia8::CoupSM *, class Pythia8::CoupSUSY *, class Pythia8::PartonSystems *, class Pythia8::SigmaTotal *, class Pythia8::SigmaCombined *, class Pythia8::HadronWidths *, class Pythia8::WeightContainer *) --> void", pybind11::arg("settingsPtrIn"), pybind11::arg("particleDataPtrIn"), pybind11::arg("loggerPtrIn"), pybind11::arg("rndmPtrIn"), pybind11::arg("beamSetupIn"), pybind11::arg("coupSMPtrIn"), pybind11::arg("coupSUSYPtrIn"), pybind11::arg("partonSystemsPtrIn"), pybind11::arg("sigmaTotPtrIn"), pybind11::arg("sigmaCmbPtrIn"), pybind11::arg("hadronWidthsPtrIn"), pybind11::arg("weightContainerPtrIn"));
 		cl.def("list", (void (Pythia8::Info::*)() const) &Pythia8::Info::list, "C++: Pythia8::Info::list() const --> void");
@@ -349,7 +351,7 @@ void bind_Pythia8_Weights_1(std::function< pybind11::module &(std::string const 
 		cl.def("pTMPI", (double (Pythia8::Info::*)(int) const) &Pythia8::Info::pTMPI, "C++: Pythia8::Info::pTMPI(int) const --> double", pybind11::arg("i"));
 		cl.def("iAMPI", (int (Pythia8::Info::*)(int) const) &Pythia8::Info::iAMPI, "C++: Pythia8::Info::iAMPI(int) const --> int", pybind11::arg("i"));
 		cl.def("iBMPI", (int (Pythia8::Info::*)(int) const) &Pythia8::Info::iBMPI, "C++: Pythia8::Info::iBMPI(int) const --> int", pybind11::arg("i"));
-		cl.def("codesHard", (class std::vector<int> (Pythia8::Info::*)()) &Pythia8::Info::codesHard, "C++: Pythia8::Info::codesHard() --> class std::vector<int>");
+		cl.def("codesHard", (class std::vector<int> (Pythia8::Info::*)() const) &Pythia8::Info::codesHard, "C++: Pythia8::Info::codesHard() const --> class std::vector<int>");
 		cl.def("nameProc", [](Pythia8::Info const &o) -> std::string { return o.nameProc(); }, "");
 		cl.def("nameProc", (std::string (Pythia8::Info::*)(int) const) &Pythia8::Info::nameProc, "C++: Pythia8::Info::nameProc(int) const --> std::string", pybind11::arg("i"));
 		cl.def("nTried", [](Pythia8::Info const &o) -> long { return o.nTried(); }, "");

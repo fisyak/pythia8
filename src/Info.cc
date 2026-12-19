@@ -157,27 +157,42 @@ void Info::list() const {
 
 //--------------------------------------------------------------------------
 
+// The fragmentation weights, standard or Hidden Valley, holding variation
+// (or group) i, counted from 0 after the shower ones. On return, i is the
+// index within these, where variations exclude the baseline at index 0.
+
+static const WeightsFragmentation& fragWeights(const WeightContainer& wgts,
+  int& i, bool groups) {
+  const WeightsFragmentation& frag = wgts.weightsFragmentation;
+  int nFrag = groups ? frag.nWeightGroups() : frag.getWeightsSize() - 1;
+  if (i < nFrag) return frag;
+  i -= nFrag;
+  return wgts.weightsFragmentationHV;
+}
+
+//--------------------------------------------------------------------------
+
 // Event weights and accumulated weight.
 
 double Info::weight(int iWgt) const {
   double wt = weightContainerPtr->weightNominal;
   int nShower = weightContainerPtr->weightsShowerPtr->getWeightsSize();
-  int nFrag   = weightContainerPtr->weightsFragmentation.getWeightsSize();
-  if (iWgt < 0 || iWgt >= nShower + nFrag) return wt;
+  if (iWgt < 0 || iWgt >= nWeights()) return wt;
   if (iWgt < nShower) return wt * weightContainerPtr->
     weightsShowerPtr->getWeightsValue(iWgt);
-  else return wt * weightContainerPtr->
-    weightsFragmentation.getWeightsValue(iWgt - nShower + 1);
+  const WeightsFragmentation& frag
+    = fragWeights(*weightContainerPtr, iWgt -= nShower, false);
+  return wt * frag.getWeightsValue(iWgt + 1);
 }
 
 string Info::weightLabel(int iWgt) const {
   int nShower = weightContainerPtr->weightsShowerPtr->getWeightsSize();
-  int nFrag   = weightContainerPtr->weightsFragmentation.getWeightsSize();
-  if (iWgt < 0 || iWgt >= nShower + nFrag) return "Null";
+  if (iWgt < 0 || iWgt >= nWeights()) return "Null";
   if (iWgt < nShower) return weightContainerPtr->
     weightsShowerPtr->getWeightsName(iWgt);
-  else return weightContainerPtr->
-    weightsFragmentation.getWeightsName(iWgt - nShower + 1);
+  const WeightsFragmentation& frag
+    = fragWeights(*weightContainerPtr, iWgt -= nShower, false);
+  return frag.getWeightsName(iWgt + 1);
 }
 
 double Info::weightSum() const {
@@ -186,32 +201,32 @@ double Info::weightSum() const {
 
 string Info::getGroupName(int iGN) const {
   int nShower = weightContainerPtr->weightsShowerPtr->nWeightGroups();
-  int nFrag   = weightContainerPtr->weightsFragmentation.nWeightGroups();
-  if (iGN < 0 || iGN >= nShower + nFrag) return "Null";
+  if (iGN < 0 || iGN >= nWeightGroups()) return "Null";
   if (iGN < nShower) return weightContainerPtr->
     weightsShowerPtr->getGroupName(iGN);
-  else return weightContainerPtr->
-    weightsFragmentation.getGroupName(iGN - nShower);
+  const WeightsFragmentation& frag
+    = fragWeights(*weightContainerPtr, iGN -= nShower, true);
+  return frag.getGroupName(iGN);
 }
 
 double Info::getGroupWeight(int iGW) const {
   double wt = weightContainerPtr->weightNominal;
   int nShower = weightContainerPtr->weightsShowerPtr->nWeightGroups();
-  int nFrag   = weightContainerPtr->weightsFragmentation.nWeightGroups();
-  if (iGW < 0 || iGW >= nShower + nFrag) return wt;
+  if (iGW < 0 || iGW >= nWeightGroups()) return wt;
   if (iGW < nShower) return wt * weightContainerPtr->
     weightsShowerPtr->getGroupWeight(iGW);
-  else return wt * weightContainerPtr->
-    weightsFragmentation.getGroupWeight(iGW - nShower);
+  const WeightsFragmentation& frag
+    = fragWeights(*weightContainerPtr, iGW -= nShower, true);
+  return wt * frag.getGroupWeight(iGW);
 }
 
 //--------------------------------------------------------------------------
 
 // List of all hard processes switched on.
 
-vector<int> Info::codesHard() {
+vector<int> Info::codesHard() const {
   vector<int> codesNow;
-  for (map<int, long>::iterator nTryEntry = nTryM.begin();
+  for (map<int, long>::const_iterator nTryEntry = nTryM.begin();
     nTryEntry != nTryM.end(); ++nTryEntry)
       codesNow.push_back( nTryEntry->first );
   return codesNow;

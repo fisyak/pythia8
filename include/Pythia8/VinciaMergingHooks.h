@@ -235,10 +235,11 @@ class VinciaHardProcess : public HardProcess {
 
   // Constructor.
   VinciaHardProcess(Logger* loggerPtrIn, int verboseIn, bool resolveDecaysIn,
-    bool doHEFTIn, bool doVBFIn) :
+    bool doVBFIn, const set<int>& idGluonCoupledIn = set<int>()) :
     verbose(verboseIn), loggerPtr(loggerPtrIn),
-      resolveDecays(resolveDecaysIn), doHEFT(doHEFTIn), doVBF(doVBFIn),
-      isInit(false) {defineMultiparticles();}
+      resolveDecays(resolveDecaysIn), doVBF(doVBFIn),
+      idGluonCoupled(idGluonCoupledIn), isInit(false) {
+    defineMultiparticles();}
 
   // Initialise process.
   void initOnProcess(string process, ParticleData* particleData) override;
@@ -308,8 +309,11 @@ private:
   // Flag to control how resonances are handled.
   bool resolveDecays;
 
-  // Flags to control how HEFT and VBF are handled.
-  bool doHEFT, doVBF;
+  // Flag to control how VBF is handled.
+  bool doVBF;
+
+  // Colour singlets (idAbs) that can couple to pure glue (e.g., HEFT).
+  set<int> idGluonCoupled;
 
   // Provide a way to look up a particle data entry by its name.
   map<string, int> lookupIDfromName;
@@ -445,9 +449,6 @@ class VinciaMergingHooks : public MergingHooks {
   // Check if we are merging in VBF system.
   bool doMergeInVBF() {return doVBF;}
 
-  // Check if we are allowing HEFT couplings.
-  bool allowHEFT() {return doHEFT;}
-
   // Get maximum number of additional jets from resonance decay systems.
   int nMaxJetsRes() {return nJetMaxResSave;}
 
@@ -521,8 +522,11 @@ class VinciaMergingHooks : public MergingHooks {
   // Flags to turn on/off FSR or ISR.
   bool doFF, doRF, doII, doIF;
 
-  // Flags to turn on/off specific event topologies.
-  bool doHEFT{false}, doVBF{false};
+  // Flag to turn on/off specific event topologies.
+  bool doVBF{false};
+
+  // Colour singlets (idAbs) that can couple to pure glue (e.g., HEFT).
+  set<int> idGluonCoupled;
 
 };
 

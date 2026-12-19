@@ -47,7 +47,7 @@ public:
   virtual ~PhaseSpace() {}
 
   // Perform simple initialization and store pointers.
-  void init(bool isFirst, SigmaProcessPtr sigmaProcessPtrIn);
+  bool init(bool isFirst, SigmaProcessPtr sigmaProcessPtrIn);
 
   // Switch to new beam particle identities; for similar hadrons only.
   void updateBeamIDs() { idAold = idA; idBold = idB; idA = beamAPtr->id();
@@ -171,7 +171,8 @@ protected:
                       WIDTHMARGIN, SAMEMASS, MASSMARGIN, EXTRABWWTMAX,
                       THRESHOLDSIZE, THRESHOLDSTEP, YRANGEMARGIN, LEPTONXMIN,
                       LEPTONXMAX, LEPTONXLOGMIN, LEPTONXLOGMAX, LEPTONTAUMIN,
-                      SHATMINZ, PT2RATMINZ, WTCORRECTION[11];
+                      SHATMINZ, PT2RATMINZ, MHATMINTTBAR, MHATEXTRATTBAR,
+                      WTCORRECTION[11];
 
   // Pointer to cross section.
   SigmaProcessPtr sigmaProcessPtr;

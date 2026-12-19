@@ -440,9 +440,8 @@ bool BeamSetup::initFrame() {
     idA = lhaUpPtr->idBeamA();
     idB = lhaUpPtr->idBeamB();
     int idRenameBeams = mode("LesHouches:idRenameBeams");
-    if (abs(idA) == idRenameBeams) idA = 16;
-    if (abs(idB) == idRenameBeams) idB = -16;
-    if (idA == 0 || idB == 0) doProcessLevel = false;
+    if (idA != 0 && abs(idA) == idRenameBeams) idA = 16;
+    if (idB != 0 && abs(idB) == idRenameBeams) idB = -16;
     eA  = lhaUpPtr->eBeamA();
     eB  = lhaUpPtr->eBeamB();
 
@@ -487,7 +486,9 @@ bool BeamSetup::initFrame() {
   doVMDsideB = doSoftQCD && beamBResGamma;
 
   // Some other necessary setup.
-  doProcessLevel   = flag("ProcessLevel:all");
+  // A zero beam identity in Les Houches input means no process level.
+  doProcessLevel   = flag("ProcessLevel:all")
+    && !(doLHA && (idA == 0 || idB == 0));
   doMomentumSpread = flag("Beams:allowMomentumSpread");
   if (doVarEcm) doMomentumSpread = false;
   doVertexSpread   = flag("Beams:allowVertexSpread");
@@ -877,10 +878,26 @@ bool BeamSetup::checkBeams() {
   // Lepton-hadron collisions OK for DIS processes or LHEF input,
   // although still primitive.
   if ( (isLeptonA && isHadronB) || (isHadronA && isLeptonB) ) {
+    bool checkBeamsOn = flag("Check:beams");
+
+    // Soft QCD needs a photon sub-beam from the lepton, in which case
+    // it is handled as photoproduction above.
+    if (doSoftQCD) {
+      string fixInfo = isLeptonA ? "(set PDF:beamA2gamma = on)"
+        : "(set PDF:beamB2gamma = on)";
+      if (checkBeamsOn) {
+        loggerPtr->ERROR_MSG("soft QCD in lepton-hadron collisions "
+          "requires a photon sub-beam from the lepton", fixInfo);
+        return false;
+      }
+      loggerPtr->WARNING_MSG("soft QCD in lepton-hadron collisions without "
+        "a photon sub-beam from the lepton is not supported", fixInfo);
+    }
+
     bool doDIS = flag("WeakBosonExchange:all")
       || flag("WeakBosonExchange:ff2ff(t:gmZ)")
       || flag("WeakBosonExchange:ff2ff(t:W)")
-      || flag("Check:beams") || (frameType == 4);
+      || !checkBeamsOn || (frameType == 4);
     if (doDIS) return true;
   }
 
@@ -1178,7 +1195,7 @@ PDFPtr BeamSetup::getPDFPtr(int idIn, int sequence, string beam,
     // Use preferred PDF source.
     if (settingsPtr != nullptr) {
       int pMode = settingsPtr->mode("Tune:preferLHAPDF");
-      if (pMode != 0 && pSet > 0 && pSet <= 25) {
+      if (pMode != 0 && pSet > 0 && pSet <= 26) {
 
         // Map of internal to LHAPDF5 and LHAPDF6.
         vector<pair<string, string> > pMap {
@@ -1208,7 +1225,8 @@ PDFPtr BeamSetup::getPDFPtr(int idIn, int sequence, string beam,
           make_pair("", "NNPDF31sx_nnlonllx_as_0118_LHCb_luxqed"),
           make_pair("", ""),
           make_pair("", ""),
-          make_pair("", "PDF4LHC21_mc")
+          make_pair("", "PDF4LHC21_mc"),
+          make_pair("", "NNPDF31_nnlo_as_0118")
         };
         if      (pMode == 1) pWord = "LHAPDF5:" + pMap[pSet - 1].first;
         else if (pMode == 2) pWord = "LHAPDF6:" + pMap[pSet - 1].second;
@@ -1235,7 +1253,7 @@ PDFPtr BeamSetup::getPDFPtr(int idIn, int sequence, string beam,
     else if (pSet <= 12)
       tempPDFPtr = make_shared<CTEQ6pdf>(idIn, pSet - 6, 1.,
         pdfdataPath, loggerPtr);
-    else if (pSet <= 25)
+    else if (pSet <= 26)
       tempPDFPtr = make_shared<LHAGrid1>
         (idIn, pWord, pdfdataPath, loggerPtr);
     else tempPDFPtr = 0;
@@ -1291,6 +1309,9 @@ PDFPtr BeamSetup::getPDFPtr(int idIn, int sequence, string beam,
     // EPA approximation by Drees and Zeppenfeld.
     } else if (mode("PDF:proton2gammaSet") == 2) {
       tempGammaFluxPtr = make_shared<Proton2gammaDZ>(idIn);
+    // EPA approximation with proton mass and magnetic moment.
+    } else if (mode("PDF:proton2gammaSet") == 3) {
+      tempGammaFluxPtr = make_shared<Proton2gammaEPA>(idIn, m2beam);
     } else {
       loggerPtr->ERROR_MSG("invalid option for photon flux from proton");
     }
@@ -1496,6 +1517,11 @@ PDFPtr BeamSetup::getPDFPtr(int idIn, int sequence, string beam,
           loggerPtr->ERROR_MSG(
             "no external photon flux provided with PDF:lepton2gammaSet == 0");
         }
+      // Initialize the gamma-inside-lepton PDFs with non-logarithmic term.
+      } else if ( mode("PDF:lepton2gammaSet") == 2 ) {
+        PDFPtr tempGammaFluxPtr = make_shared<Lepton2gammaNL>(idIn, m2beam);
+        tempPDFPtr = make_shared<EPAexternal>(idIn, m2beam, tempGammaFluxPtr,
+          tempGammaPDFPtr, infoPtr, loggerPtr);
       } else tempPDFPtr = 0;
 
     // Set up resolved photon inside lepton for beam B.
@@ -1526,6 +1552,11 @@ PDFPtr BeamSetup::getPDFPtr(int idIn, int sequence, string beam,
           loggerPtr->ERROR_MSG(
             "no external photon flux provided with PDF:lepton2gammaSet == 0");
         }
+      // Initialize the gamma-inside-lepton PDFs with non-logarithmic term.
+      } else if ( mode("PDF:lepton2gammaSet") == 2 ) {
+        PDFPtr tempGammaFluxPtr = make_shared<Lepton2gammaNL>(idIn, m2beam);
+        tempPDFPtr = make_shared<EPAexternal>(idIn, m2beam, tempGammaFluxPtr,
+          tempGammaPDFPtr, infoPtr, loggerPtr);
       } else tempPDFPtr = 0;
 
     // Usual lepton PDFs.
@@ -1541,13 +1572,20 @@ PDFPtr BeamSetup::getPDFPtr(int idIn, int sequence, string beam,
         PDFPtr tempGammaFluxPtr = (beam == "B") ?
           pdfGamFluxBPtr : pdfGamFluxAPtr;
         if ( tempGammaFluxPtr != 0) tempPDFPtr =
-          make_shared<EPAexternal>(idIn, m2beam,
-            tempGammaFluxPtr, tempGammaPDFPtr, infoPtr, loggerPtr);
+          make_shared<EPAexternal>(idIn, m2beam, tempGammaFluxPtr,
+            tempGammaPDFPtr, infoPtr, loggerPtr);
         else {
           tempPDFPtr = 0;
           loggerPtr->ERROR_MSG(
             "no external photon flux provided with PDF:lepton2gammaSet == 0");
         }
+
+      // External photon flux for direct-photon processes with non-log. term.
+      } else if (mode("PDF:lepton2gammaSet") == 2 ) {
+        PDFPtr tempGammaPDFPtr;
+        PDFPtr tempGammaFluxPtr = make_shared<Lepton2gammaNL>(idIn, m2beam);
+        tempPDFPtr = make_shared<EPAexternal>(idIn, m2beam, tempGammaFluxPtr,
+          tempGammaPDFPtr, infoPtr, loggerPtr);
       } else tempPDFPtr = 0;
     }
     else tempPDFPtr = make_shared<LeptonPoint>(idIn);

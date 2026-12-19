@@ -22,9 +22,10 @@ using namespace VinciaConstants;
 // Initialize the pointers.
 
 void QEDemitElemental::initPtr(Rndm* rndmPtrIn,
-  PartonSystems* partonSystemsPtrIn) {
+  PartonSystems* partonSystemsPtrIn, Logger* loggerPtrIn) {
   rndmPtr = rndmPtrIn;
   partonSystemsPtr = partonSystemsPtrIn;
+  loggerPtr = loggerPtrIn;
   isInitPtr = true;
 }
 
@@ -33,11 +34,12 @@ void QEDemitElemental::initPtr(Rndm* rndmPtrIn,
 // Initialize.
 
 void QEDemitElemental::init(Event &event, int xIn, int yIn, double shhIn,
-    double verboseIn) {
+    int verboseIn) {
 
   if (!isInitPtr) printOut(__METHOD_NAME__, "initPtr not called");
   x = xIn;
   y = yIn;
+  iRecoil.clear();
   shh = shhIn;
   hasTrial = false;
   isII = false;
@@ -47,10 +49,12 @@ void QEDemitElemental::init(Event &event, int xIn, int yIn, double shhIn,
   isIA = false;
   isDip = false;
 
-  // II. Make sure x is the positive pz state.
+  // II. Check if x is the incoming parton from beam A, and save beam
+  // assignment (x,y) = (A,B) or (y,x) = (A,B).
   if (!event[x].isFinal() && !event[y].isFinal()) {
     isII = true;
-    if (event[x].pz() < 0) swap(x,y);
+    if (!isInBeamA(event, x)) swap(x,y);
+    isIA = isInBeamA(event, x);
   }
 
   // If an IF/RF antenna, make sure x is the initial state.
@@ -76,12 +80,12 @@ void QEDemitElemental::init(Event &event, int xIn, int yIn, double shhIn,
   if (!event[x].isFinal() && event[y].isFinal()) {
     // QQ is flipped for IF antennae.
     QQ = -QQ;
-    // Check if initial state is in a beam.
+    // Check if initial state is a beam parton, or a resonance decay.
     int mother1 = event[x].mother1();
     if (event[mother1].statusAbs() <= 13 && event[mother1].id() != 90) {
       isIF = true;
-      if (event[x].pz() > 0) isIA = true;
-    // Otherwise it's a resonance decay.
+      // Store beam assignment of the incoming parton x.
+      isIA = isInBeamA(event, x);
     } else isRF = true;
   }
 
@@ -94,10 +98,29 @@ void QEDemitElemental::init(Event &event, int xIn, int yIn, double shhIn,
 
 //--------------------------------------------------------------------------
 
+// Check whether an incoming parton is from beam A according to PartonSystems.
+// Fallback to pz > 0 (beam A has positive pz) if not found in PartonSystems.
+
+bool QEDemitElemental::isInBeamA(const Event& event, int iPos) {
+  if (partonSystemsPtr != nullptr) {
+    int iSysNow = partonSystemsPtr->getSystemOf(iPos, true);
+    if (iSysNow >= 0 && partonSystemsPtr->hasInAB(iSysNow)) {
+      if (partonSystemsPtr->getInA(iSysNow) == iPos) return true;
+      if (partonSystemsPtr->getInB(iSysNow) == iPos) return false;
+    }
+  }
+  loggerPtr->WARNING_MSG("incoming parton not found in PartonSystems");
+  return event[iPos].pz() > 0.;
+}
+
+//--------------------------------------------------------------------------
+
 // Initialize.
 
 void QEDemitElemental::init(Event &event, int xIn, vector<int> iRecoilIn,
-    double shhIn, double verboseIn) {
+    double shhIn, int verboseIn) {
+
+  if ( !isInitPtr ) printOut(__METHOD_NAME__, "initPtr not called");
 
   x = xIn;
   iRecoil = iRecoilIn;
@@ -112,12 +135,20 @@ void QEDemitElemental::init(Event &event, int xIn, vector<int> iRecoilIn,
   idx = event[x].id();
   spinTypex = event[x].spinType();
   mx2 = max(0., event[x].m2());
+  ex  = event[x].e();
+
+  // The recoiler here is a composite (pseudo)particle, given by iRecoil,
+  // with no single event-record index, id, or spin type.
+  y = 0;
+  idy = 0;
+  spinTypey = 0;
 
   // Compute total recoiler momentum.
   Vec4 pRecoil;
-  for (int i = 0; i < (int)iRecoil.size(); i++)
+  for (int i = 0; i < int(iRecoil.size()); i++)
     pRecoil += event[iRecoil[i]].p();
   my2 = max(0., pRecoil.m2Calc());
+  ey  = pRecoil.e();
   m2Ant = (pRecoil + event[xIn].p()).m2Calc();
   sAnt = 2*pRecoil*event[xIn].p();
   QQ = 1;
@@ -216,7 +247,9 @@ double QEDemitElemental::generateTrial(Event &event, double q2Start,
     // Compute exmax and sjkMax.
     double exUsed = 0;
     int nSys = partonSystemsPtr->sizeSys();
-    for (int i=0; i<nSys; i++) {
+    for (int i = 0; i < nSys; i++) {
+      // Skip systems that do not have incoming partons.
+      if ( !partonSystemsPtr->hasInAB(i) ) continue;
       int iEv;
       if (isIA) iEv = partonSystemsPtr->getInA(i);
       else iEv = partonSystemsPtr->getInB(i);
@@ -361,38 +394,42 @@ double QEDemitElemental::generateTrial(Event &event, double q2Start,
     if (spinTypex == 3) {
       double zMin   = q2Low/(sajMax - q2Low);
       double zMax   = sjkMax/sAnt;
-      if (zMin < zMax && zMin > 0) {
-        double Iz     = pow2(zMax) + (1./3.)*pow3(zMax)
-          - pow2(zMin) - (1./3.)*pow3(zMin);
+      double Iz     = pow2(zMax) + (1./3.)*pow3(zMax) - pow2(zMin)
+        - (1./3.)*pow3(zMin);
+      // Ensure input is sensible before looking for solution.
+      if (zMin > 0. && zMin < zMax && std::isfinite(Iz) && Iz > 0.) {
         double comFac = 3.*M_PI*sqrt(lambda)/alpha/Iz/c/sAnt/2.;
         double q2New  = q2Start*pow(rndmPtr->flat(), comFac);
 
         if (q2New > q2TrialNow) {
           double a = rndmPtr->flat()*Iz + pow2(zMin) + (1./3.)*pow3(zMin);
-          // Solve for zeta using Newton-Raphson.
-          int n = 0;
-          zetaSav = zMin;
-          while(true) {
-            n++;
-            double f = pow2(zetaSav) + pow3(zetaSav)/3. - a;
-            double fPrime  = 2.*zetaSav + pow2(zetaSav);
-            double zetaNew = zetaSav - f/fPrime;
-            if (zetaNew > zMax) {zetaSav = zMax; continue;}
-            if (zetaNew < zMin) {zetaSav = zMin; continue;}
-            if (abs(zetaNew - zetaSav) < 1E-8*zetaNew) {
-              zetaSav = zetaNew;
+          // Solve zeta^2 + zeta^3/3 = a for zeta using Newton-Raphson.
+          // The function is increasing and convex for zeta > 0, so for the
+          // finite range above the iteration converges in a few steps.
+          double zeta = zMin;
+          bool converged = false;
+          for (int n = 0; n < 500; ++n) {
+            double f = pow2(zeta) + pow3(zeta)/3. - a;
+            double fPrime  = 2.*zeta + pow2(zeta);
+            // Do not go outside limits.
+            double zetaNew = max(zMin, min(zMax, zeta - f/fPrime));
+            if (abs(zetaNew - zeta) < 1E-8*zetaNew) {
+              zeta = zetaNew;
+              converged = true;
               break;
             }
-            if (n > 500) {
-              printOut(__METHOD_NAME__,
-                "RF(W) failed to find zeta with Newton-Raphson");
-              break;
-            }
-            zetaSav = zetaNew;
+            zeta = zetaNew;
           }
-          q2TrialNow = q2New;
-          sxjSav = (1.+zetaSav)*q2TrialNow/zetaSav;
-          syjSav = sAnt*zetaSav;
+          // Failure to converge indicates garbage input: no trial.
+          if (!converged) {
+            loggerPtr->ERROR_MSG(
+              "RF(W) failed to find zeta with Newton-Raphson");
+          } else {
+            q2TrialNow = q2New;
+            zetaSav    = zeta;
+            sxjSav = (1.+zeta)*q2TrialNow/zeta;
+            syjSav = sAnt*zeta;
+          }
         }
       }
     }
@@ -427,12 +464,14 @@ double QEDemitElemental::generateTrial(Event &event, double q2Start,
     }
   }
   phiSav = 2.*M_PI*rndmPtr->flat();
-  if (q2TrialNow > q2Low) {
-    hasTrial = true;
-    q2Sav = q2TrialNow;
-    if (verbose >= VinciaConstants::DEBUG)
-      printOut(__METHOD_NAME__,"Generated a new trial.");
-  }
+  // Save the outcome of the trial generation also when it falls below the
+  // current evolution window. (If only trials inside the window were saved,
+  // the elemental would be given a fresh chance to branch in the window
+  // every time q2Next() is called, i.e., for every competing QCD trial.)
+  hasTrial = true;
+  q2Sav = q2TrialNow;
+  if (verbose >= VinciaConstants::DEBUG && q2TrialNow > q2Low)
+    printOut(__METHOD_NAME__,"Generated a new trial.");
   return q2TrialNow;
 }
 
@@ -472,15 +511,17 @@ void QEDsystem::updatePartonSystems() {
   }
 
   if (iSys < partonSystemsPtr->sizeSys()) {
-    int iAOld(0), iBOld(0);
+    int iAOld(0);
+    int iBOld(0);
     if (isInitial() && partonSystemsPtr->hasInAB(iSys)) {
       iAOld = partonSystemsPtr->getInA(iSys);
       iBOld = partonSystemsPtr->getInB(iSys);
     }
 
     // Replace old IDs.
-    for (auto it = iReplace.begin(); it!= iReplace.end() ; ++it) {
-      int iOld(it->first), iNew(it->second);
+    for (auto it = iReplace.begin(); it != iReplace.end() ; ++it) {
+      int iOld(it->first);
+      int iNew(it->second);
       if (iAOld == iOld) partonSystemsPtr->setInA(iSys,iNew);
       else if (iBOld == iOld) partonSystemsPtr->setInB(iSys,iNew);
       partonSystemsPtr->replace(iSys, iOld, iNew);
@@ -605,7 +646,7 @@ void QEDemitSystem::buildSystem(Event &event) {
 
   // Clear previous antennae.
   eleVec.clear();
-  eleMat.clear();
+  eleMatrix.clear();
   iCoh.clear();
 
   // Construct hungarian algorithm solver.
@@ -631,7 +672,7 @@ void QEDemitSystem::buildSystem(Event &event) {
         int ida2 = event[iRes].daughter2();
         if (ida2 > ida1) {
           bool isOK = true;
-          for (int i=0; i<partonSystemsPtr->sizeOut(iSys); ++i)
+          for (int i = 0; i < partonSystemsPtr->sizeOut(iSys); ++i)
             if (partonSystemsPtr->getOut(iSys,i) < ida1
               || partonSystemsPtr->getOut(iSys,i) > ida2) isOK = false;
           if (isOK) {iCoh.push_back(iRes);}
@@ -641,7 +682,7 @@ void QEDemitSystem::buildSystem(Event &event) {
 
     // First check charge conservation.
     int chargeTypeTot = 0;
-    for (int i = 0; i < (int)iCoh.size(); i++) {
+    for (int i = 0; i < int(iCoh.size()); i++) {
       double cType = event[iCoh[i]].chargeType();
       chargeTypeTot += (event[iCoh[i]].isFinal() ? cType : -cType);
     }
@@ -665,7 +706,7 @@ void QEDemitSystem::buildSystem(Event &event) {
       vector<vector<int> > negChargeTypes(3);
 
 
-      for (int i = 0; i < (int)iCoh.size(); i++) {
+      for (int i = 0; i < int(iCoh.size()); i++) {
         int iEv = iCoh[i];
         // Separate particles into charge types.
         double Q = event[iEv].charge();
@@ -673,7 +714,7 @@ void QEDemitSystem::buildSystem(Event &event) {
         int n  = abs(event[iEv].chargeType()) - 1;
         // Check that the particle has a charge <= 1.
         if (n > 2) {
-          loggerPtr->WARNING_MSG("Particle with charge > 1 skipped in"
+          loggerPtr->WARNING_MSG("particle with charge > 1 skipped in"
             " pairing algorithm.", "id = "
             + to_string(event[iEv].id()) + ", chargeType = " +
             to_string(event[iEv].chargeType()));
@@ -696,7 +737,7 @@ void QEDemitSystem::buildSystem(Event &event) {
       iCoh.clear();
 
       // Solve assignment problems.
-      for (int i = 0; i < (int)posChargeTypes.size(); i++) {
+      for (int i = 0; i < int(posChargeTypes.size()); i++) {
         int posSize = posChargeTypes[i].size();
         int negSize = negChargeTypes[i].size();
         int maxSize = max(posSize, negSize);
@@ -733,7 +774,7 @@ void QEDemitSystem::buildSystem(Event &event) {
               int xEv = posChargeTypes[i][x];
               int yEv = negChargeTypes[i][y];
               eleVec.push_back(QEDemitElemental());
-              eleVec.back().initPtr(rndmPtr, partonSystemsPtr);
+              eleVec.back().initPtr(rndmPtr, partonSystemsPtr, loggerPtr);
               eleVec.back().init(event, xEv, yEv, shh, verbose);
             } else if (x < posSize) {
               int xEv = posChargeTypes[i][x];
@@ -747,20 +788,20 @@ void QEDemitSystem::buildSystem(Event &event) {
       }
     }
 
-    // Create eleMat.
-    eleMat.resize(iCoh.size());
-    for (int i = 0; i < (int)iCoh.size(); i++) {
-      eleMat[i].resize(i);
+    // Create eleMatrix.
+    eleMatrix.resize(iCoh.size());
+    for (int i = 0; i < int(iCoh.size()); i++) {
+      eleMatrix[i].resize(i);
       for (int j = 0; j < i; j++) {
-        eleMat[i][j].initPtr(rndmPtr, partonSystemsPtr);
-        eleMat[i][j].init(event, iCoh[i], iCoh[j], shh, verbose);
+        eleMatrix[i][j].initPtr(rndmPtr, partonSystemsPtr, loggerPtr);
+        eleMatrix[i][j].init(event, iCoh[i], iCoh[j], shh, verbose);
       }
     }
 
     // Compute overestimate constant.
     cMat = 0;
-    for (int i = 0; i < (int)eleMat.size(); i++)
-      for (int j = 0; j < i; j++) cMat += max(eleMat[i][j].QQ, 0.);
+    for (int i = 0; i < int(eleMatrix.size()); i++)
+      for (int j = 0; j < i; j++) cMat += max(eleMatrix[i][j].QQ, 0.);
   }
 
   // Below hadronization scale.
@@ -794,7 +835,7 @@ void QEDemitSystem::buildSystem(Event &event) {
     if (iLeptons.size() == 0) return;
 
     // Sort all leptons into maps.
-    for (int i = 0; i < (int)iLeptons.size(); i++) {
+    for (int i = 0; i < int(iLeptons.size()); i++) {
       int iEv = iLeptons[i];
       vector<int> iLeptonVec;
       iLeptonVec.push_back(iEv);
@@ -808,7 +849,7 @@ void QEDemitSystem::buildSystem(Event &event) {
       }
     }
     // Find all colour strings.
-    for (int i = 0; i < (int)iTriplets.size(); i++) {
+    for (int i = 0; i < int(iTriplets.size()); i++) {
       // Get initial quark and add to pseudo particle.
       Vec4 pPseudo;
       int iEv = iTriplets[i];
@@ -869,21 +910,21 @@ void QEDemitSystem::buildSystem(Event &event) {
     // Solve assignment problem.
     vector<vector<double> > weights;
     weights.resize(posMoms.size());
-    for (int i = 0; i < (int)posMoms.size(); i++) {
+    for (int i = 0; i < int(posMoms.size()); i++) {
       weights[i].resize(negMoms.size());
-      for (int j = 0; j < (int)negMoms.size(); j++)
+      for (int j = 0; j < int(negMoms.size()); j++)
         weights[i][j] =
           posMoms[i]*negMoms[j] - posMoms[i].mCalc()*negMoms[j].mCalc();
     }
     vector<int> assignment;
     ha.solve(weights, assignment);
-    for (int i = 0; i < (int)posMoms.size(); i++) {
+    for (int i = 0; i < int(posMoms.size()); i++) {
       int iPos = i;
       int iNeg = assignment[i];
       // Only keep antennae with at least one lepton.
       if (posMap[iPos].size() == 1 || negMap[iNeg].size() == 1) {
         eleVec.push_back(QEDemitElemental());
-        eleVec.back().initPtr(rndmPtr, partonSystemsPtr);
+        eleVec.back().initPtr(rndmPtr, partonSystemsPtr, loggerPtr);
         // If two leptons, add regular antenna.
         if (posMap[iPos].size() == 1 && negMap[iNeg].size() == 1)
           eleVec.back().init(event, posMap[iPos][0], negMap[iNeg][0], shh,
@@ -900,8 +941,8 @@ void QEDemitSystem::buildSystem(Event &event) {
   }
   if (verbose >= VinciaConstants::DEBUG) {
     printOut(__METHOD_NAME__,"end (nEmitters(II+IF+RF+FF) ="
-      + num2str((int)eleVec.size())+" (pairs) + "+num2str((int)eleMat.size())
-      + " (multipole))");
+      + num2str(int(eleVec.size()))+" (pairs) + "
+      + num2str(int(eleMatrix.size())) + " (multipole))");
   }
 
 }
@@ -912,7 +953,7 @@ void QEDemitSystem::buildSystem(Event &event) {
 
 double QEDemitSystem::q2Next(Event &event, double q2Start) {
   // Don't do anything if empty!
-  if (eleVec.size() == 0 && eleMat.size()==0 ) {
+  if (eleVec.size() == 0 && eleMatrix.size()==0 ) {
     if (verbose >= VinciaConstants::DEBUG)
       printOut(__METHOD_NAME__,"Nothing to do.");
     return 0.;
@@ -948,7 +989,7 @@ double QEDemitSystem::q2Next(Event &event, double q2Start) {
     ss<<"Looping over "<<eleVec.size()<< " emit pairing elementals.";
     printOut(__METHOD_NAME__,ss.str());
   }
-  for (int i = 0; i < (int)eleVec.size(); i++) {
+  for (int i = 0; i < int(eleVec.size()); i++) {
     double c = eleVec[i].QQ;
     double q2New = eleVec[i].generateTrial(event, q2Start, q2Low, alphaMax, c);
     if (q2New > q2Low && q2New > q2Trial) {
@@ -958,19 +999,19 @@ double QEDemitSystem::q2Next(Event &event, double q2Start) {
     }
   }
 
-  // Pull scales from eleMat.
-  for (int i = 0; i < (int)eleMat.size(); i++) {
+  // Pull scales from eleMatrix.
+  for (int i = 0; i < int(eleMatrix.size()); i++) {
     if (verbose >= VinciaConstants::DEBUG) {
       stringstream ss;
-      ss<<"Looping over "<<eleMat[i].size()<<" coherent elementals.";
+      ss<<"Looping over "<<eleMatrix[i].size()<<" coherent elementals.";
       printOut(__METHOD_NAME__,ss.str());
     }
     for (int j = 0; j < i; j++) {
-      double q2New = eleMat[i][j].generateTrial(event, q2Start, q2Low,
+      double q2New = eleMatrix[i][j].generateTrial(event, q2Start, q2Low,
         alphaMax, cMat);
       if (q2New > q2Low && q2New > q2Trial) {
         q2Trial = q2New;
-        eleTrial = &eleMat[i][j];
+        eleTrial = &eleMatrix[i][j];
         trialIsVec = false;
       }
     }
@@ -993,10 +1034,8 @@ double QEDemitSystem::q2Next(Event &event, double q2Start) {
     }
     else if (verbose >= VinciaConstants::DEBUG) printOut(__METHOD_NAME__,
       "Trial was below window lower bound. Try again. ");
-    // Reset all trials.
-    for (int i = 0; i < (int)eleVec.size(); i++) eleVec[i].hasTrial = false;
-    for (int i=0; i<(int)eleMat.size(); i++)
-      for (int j=0; j<i; j++) eleMat[i][j].hasTrial = false;
+    // Clear all saved trials, to restart evolution at window boundary.
+    clearTrials();
     return q2Next(event, q2Low);
   }
 
@@ -1027,11 +1066,11 @@ bool QEDemitSystem::acceptTrial(Event &event) {
 
   // II.
   if (eleTrial->isII) {
-    double saj = eleTrial->sxjSav;
-    double sbj = eleTrial->syjSav;
-    double phi = eleTrial->phiSav;
-    double sAB = eleTrial->sAnt;
-    double sab = sAB + saj + sbj;
+    const double saj = eleTrial->sxjSav;
+    const double sbj = eleTrial->syjSav;
+    const double phi = eleTrial->phiSav;
+    const double sAB = eleTrial->sAnt;
+    const double sab = sAB + saj + sbj;
 
     // Pre-branching momenta.
     pOld.push_back(event[eleTrial->x].p());
@@ -1052,24 +1091,30 @@ bool QEDemitSystem::acceptTrial(Event &event) {
       return false;
 
     // Check if new energies don't exceed hadronic maxima.
-    double eaUsed = 0, ebUsed = 0;
+    double eaUsed = 0;
+    double ebUsed = 0;
     int nSys = partonSystemsPtr->sizeSys();
     for (int i = 0; i < nSys; i++) {
+      // Skip systems that do not have incoming partons (e.g., decays).
+      if ( !partonSystemsPtr->hasInAB(i) ) continue;
       eaUsed += event[partonSystemsPtr->getInA(i)].e();
       ebUsed += event[partonSystemsPtr->getInB(i)].e();
     }
-    if ((eaUsed - pOld[0].e() + pNew[0].e()) > 0.98*sqrt(shh)/2.) return false;
-    if ((ebUsed - pOld[1].e() + pNew[2].e()) > 0.98*sqrt(shh)/2.) return false;
+    // Energies used in the beams of x and y.
+    double exUsed = eleTrial->isIA ? eaUsed : ebUsed;
+    double eyUsed = eleTrial->isIA ? ebUsed : eaUsed;
+    if ((exUsed - pOld[0].e() + pNew[0].e()) > 0.98*sqrt(shh)/2.) return false;
+    if ((eyUsed - pOld[1].e() + pNew[2].e()) > 0.98*sqrt(shh)/2.) return false;
   }
 
   // IF.
   else if (eleTrial->isIF) {
-    double saj = eleTrial->sxjSav;
-    double sjk = eleTrial->syjSav;
-    double phi = eleTrial->phiSav;
-    double sAK = eleTrial->sAnt;
-    double sak = sAK + sjk - saj;
-    double mK2 = eleTrial->my2;
+    const double saj = eleTrial->sxjSav;
+    const double sjk = eleTrial->syjSav;
+    const double phi = eleTrial->phiSav;
+    const double sAK = eleTrial->sAnt;
+    const double sak = sAK + sjk - saj;
+    const double mK2 = eleTrial->my2;
 
     // Check phase space.
     if (sak < 0 || saj*sjk*sak - saj*saj*mK2 < 0) {return false;}
@@ -1088,6 +1133,8 @@ bool QEDemitSystem::acceptTrial(Event &event) {
     double eaUsed = 0;
     int nSys = partonSystemsPtr->sizeSys();
     for (int i = 0; i < nSys; i++) {
+      // Skip systems that do not have incoming partons (e.g., decays).
+      if ( !partonSystemsPtr->hasInAB(i) ) continue;
       int iEv;
       if (eleTrial->isIA) iEv = partonSystemsPtr->getInA(i);
       else iEv = partonSystemsPtr->getInB(i);
@@ -1098,13 +1145,13 @@ bool QEDemitSystem::acceptTrial(Event &event) {
 
   // RF.
   else if (eleTrial->isRF) {
-    double saj = eleTrial->sxjSav;
-    double sjk = eleTrial->syjSav;
-    double sAK = eleTrial->sAnt;
-    double sak = sAK + sjk - saj;
-    double phi = eleTrial->phiSav;
-    double mA2 = eleTrial->mx2;
-    double mK2 = eleTrial->my2;
+    const double saj = eleTrial->sxjSav;
+    const double sjk = eleTrial->syjSav;
+    const double sAK = eleTrial->sAnt;
+    const double sak = sAK + sjk - saj;
+    const double phi = eleTrial->phiSav;
+    const double mA2 = eleTrial->mx2;
+    const double mK2 = eleTrial->my2;
 
     // Check phase space.
     if (sak < 0 || saj*sjk*sak - saj*saj*mK2 - sjk*sjk*mA2 < 0) return false;
@@ -1145,7 +1192,7 @@ bool QEDemitSystem::acceptTrial(Event &event) {
 
     // Replace momenta with boosted counterpart.
     pRec.clear();
-    for (int i = 3; i < (int)pAfter.size(); i++) pRec.push_back(pAfter[i]);
+    for (int i = 3; i < int(pAfter.size()); i++) pRec.push_back(pAfter[i]);
 
     // Check if nothing got messed up along the way.
     if (pRec.size() != iRec.size()) {
@@ -1156,18 +1203,21 @@ bool QEDemitSystem::acceptTrial(Event &event) {
 
   // FF.
   else if (eleTrial->isFF) {
-    double sIK = eleTrial->m2Ant - eleTrial->mx2 - eleTrial->my2;
-    double sij = eleTrial->sxjSav;
-    double sjk = eleTrial->syjSav;
-    double sik = sIK - sij - sjk;
-    double mi  = sqrt(eleTrial->mx2);
-    double mk  = sqrt(eleTrial->my2);
-    double phi = eleTrial->phiSav;
+    const double m2i = eleTrial->mx2;
+    const double m2k = eleTrial->my2;
+    const double mi  = sqrt(m2i);
+    const double mk  = sqrt(m2k);
+    const double sIK = eleTrial->m2Ant - m2i - m2k;
+    const double sij = eleTrial->sxjSav;
+    const double sjk = eleTrial->syjSav;
+    const double sik = sIK - sij - sjk;
+    const double phi = eleTrial->phiSav;
 
     vector<double> invariants;
     invariants.push_back(sIK);
     invariants.push_back(sij);
     invariants.push_back(sjk);
+    invariants.push_back(sik);
 
     vector<double> masses;
     masses.push_back(mi);
@@ -1175,8 +1225,7 @@ bool QEDemitSystem::acceptTrial(Event &event) {
     masses.push_back(mk);
 
     // Check phase space.
-    if (sik < 0) return false;
-    if (sij*sjk*sik - pow2(sij)*pow2(mk) - pow2(sjk)*pow2(mi) < 0)
+    if (sik < 0 || sij*sjk*sik - pow2(sij)*m2k - pow2(sjk)*m2i < 0)
       return false;
 
     // Pre-branching momenta.
@@ -1192,20 +1241,23 @@ bool QEDemitSystem::acceptTrial(Event &event) {
   else if (eleTrial->isDip) {
     // Construct recoiler momentum.
     Vec4 pk;
-    for (int i = 0; i < (int)eleTrial->iRecoil.size(); i++)
+    for (int i = 0; i < int(eleTrial->iRecoil.size()); i++)
       pk += event[eleTrial->iRecoil[i]].p();
-    double sIK = eleTrial->m2Ant - eleTrial->mx2 - eleTrial->my2;
-    double sij = eleTrial->sxjSav;
-    double sjk = eleTrial->syjSav;
-    double sik = sIK - sij - sjk;
-    double mi  = sqrt(eleTrial->mx2);
-    double mk  = pk.mCalc();
+    const double m2i = max(0., eleTrial->mx2);
+    const double m2k = max(0., pk.m2Calc());
+    const double mi  = sqrt(m2i);
+    const double mk  = sqrt(m2k);
+    const double sIK = eleTrial->m2Ant - m2i - m2k;
+    const double sij = eleTrial->sxjSav;
+    const double sjk = eleTrial->syjSav;
+    const double sik = sIK - sij - sjk;
     double phi = eleTrial->phiSav;
 
     vector<double> invariants;
     invariants.push_back(sIK);
     invariants.push_back(sij);
     invariants.push_back(sjk);
+    invariants.push_back(sik);
 
     vector<double> masses;
     masses.push_back(mi);
@@ -1213,8 +1265,7 @@ bool QEDemitSystem::acceptTrial(Event &event) {
     masses.push_back(mk);
 
     // Check phase space.
-    if (sik < 0) {return false;}
-    if (sij*sjk*sik - pow2(sij)*pow2(mk) - pow2(sjk)*pow2(mi) < 0)
+    if (sik < 0 || sij*sjk*sik - pow2(sij)*m2k - pow2(sjk)*m2i < 0)
       return false;
 
     // Pre-branching momenta.
@@ -1269,7 +1320,7 @@ bool QEDemitSystem::acceptTrial(Event &event) {
     }
     pVeto *= aPhysNow/aTrialNow;
 
-  // Construct full branching kernel for eleTrial in eleMat. Perform
+  // Construct full branching kernel for eleTrial in eleMatrix. Perform
   // sector check too.
   } else {
     double aSectorNow = aPhys(eleTrial, sxj, syj, sxy);
@@ -1279,8 +1330,8 @@ bool QEDemitSystem::acceptTrial(Event &event) {
     // Build map of momenta & invariants with new photon.
     map<int, double> sj;
     map<int, Vec4> p;
-    // Loop over the first column in eleMat.
-    for (int i = 0; i < (int)iCoh.size(); i++) {
+    // Loop over the first column in eleMatrix.
+    for (int i = 0; i < int(iCoh.size()); i++) {
       int iEv = iCoh[i];
       // If the particle is in eleTrial, use shower variables.
       if (iEv == x) {
@@ -1289,18 +1340,22 @@ bool QEDemitSystem::acceptTrial(Event &event) {
       } else if (iEv == y) {
         p[iEv] = py;
         sj[iEv] = syj;
-      // Otherwise get the momenta elsewhere
+      // Otherwise get the momenta elsewhere.
       } else {
-        // If global recoil, get them from pRec.
-        if (eleTrial->isII) {
+        // If global recoil (i.e., II or RF), get them from pRec.
+        if ( iRec.size() > 0 ) {
           // Find index.
-          for (int j = 0; j < (int)iRec.size(); j++) {
+          bool found = false;
+          for (int j = 0; j < int(iRec.size()); j++) {
             if (iEv == iRec[j]) {
-              p[iEv] = pRec[j];
+              p[iEv]  = pRec[j];
               sj[iEv] = 2.*pRec[j]*pPhot;
+              found   = true;
               break;
             }
           }
+          if (!found) loggerPtr->WARNING_MSG(
+            "failed to find recoiling particle");
         // Otherwise use momentum from event.
         } else {
           p[iEv] = event[iEv].p();
@@ -1310,18 +1365,18 @@ bool QEDemitSystem::acceptTrial(Event &event) {
     }
 
     // Then build aPhys.
-    for (int v=0; v<(int)eleMat.size(); v++) {
-      for (int w=0; w<v; w++) {
-        double sxjNow = sj[eleMat[v][w].x];
-        double syjNow = sj[eleMat[v][w].y];
-        double sxyNow = 2.*p[eleMat[v][w].x]*p[eleMat[v][w].y];
-        double aPhysNow = aPhys(&eleMat[v][w], sxjNow, syjNow, sxyNow);
+    for (int v = 0; v < int(eleMatrix.size()); v++) {
+      for (int w = 0; w < v; w++) {
+        double sxjNow = sj[eleMatrix[v][w].x];
+        double syjNow = sj[eleMatrix[v][w].y];
+        double sxyNow = 2.*p[eleMatrix[v][w].x]*p[eleMatrix[v][w].y];
+        double aPhysNow = aPhys(&eleMatrix[v][w], sxjNow, syjNow, sxyNow);
 
         // Sector veto.
         if (aPhysNow > aSectorNow) return false;
 
         // Add aPhysNew to aPhys.
-        aPhysFull += eleMat[v][w].QQ*aPhysNow;
+        aPhysFull += eleMatrix[v][w].QQ*aPhysNow;
       }
     }
     // Set aPhys to zeto if below zero.
@@ -1344,9 +1399,10 @@ bool QEDemitSystem::acceptTrial(Event &event) {
       eleTrial->idx, eleTrial->q2Sav);
   }
   if (eleTrial->isII) {
-    pVeto *= pdfRatio(true,  pOld[0].e(), pNew[0].e(),
+    // x is from beam A if isIA, otherwise from beam B (and y vice versa).
+    pVeto *= pdfRatio( eleTrial->isIA, pOld[0].e(), pNew[0].e(),
       eleTrial->idx, eleTrial->q2Sav);
-    pVeto *= pdfRatio(false, pOld[1].e(), pNew[2].e(),
+    pVeto *= pdfRatio(!eleTrial->isIA, pOld[1].e(), pNew[2].e(),
       eleTrial->idy, eleTrial->q2Sav);
   }
 
@@ -1412,7 +1468,7 @@ void QEDemitSystem::updateEvent(Event &event) {
     event[jNew].statusCode(51);
 
     // Boost momenta and update.
-    for (int i = 0; i < (int)eleTrial->iRecoil.size(); i++) {
+    for (int i = 0; i < int(eleTrial->iRecoil.size()); i++) {
       int iDipRec = eleTrial->iRecoil[i];
       Vec4 pDipRec = event[iDipRec].p();
       pDipRec.bstback(pRecSum);
@@ -1460,9 +1516,9 @@ void QEDemitSystem::updateEvent(Event &event) {
     event[yNew].statusCode(51);
 
     // Update event for global recoil.
-    for (int j=0; j<event.size(); j++) {
+    for (int j = 0; j < event.size(); j++) {
       if (event[j].isFinal()) {
-        for (int k=0; k<(int)iRec.size(); k++) {
+        for (int k = 0; k < int(iRec.size()); k++) {
           if (iRec[k] == j) {
             // Copy the recoiler.
             int inew = event.copy(j, 52);
@@ -1532,7 +1588,7 @@ void QEDemitSystem::updateEvent(Event &event) {
       if (iSys == 0) {
         bool founda = false;
         bool foundb = false;
-        for (int i = 0; i < (int)event.size(); i++) {
+        for (int i = 0; i < int(event.size()); i++) {
           if (!founda)
             if (event[i].daughter1() == x) {
               event[i].daughters(xNew, 0);
@@ -1548,9 +1604,9 @@ void QEDemitSystem::updateEvent(Event &event) {
       }
 
       // Update event for global recoil.
-      for (int j=0; j<event.size(); j++) {
+      for (int j = 0; j < event.size(); j++) {
         if (event[j].isFinal()) {
-          for (int k=0; k<(int)iRec.size(); k++) {
+          for (int k = 0; k < int(iRec.size()); k++) {
             if (iRec[k] == j) {
               // Copy the recoiler.
               int inew = event.copy(j, 44);
@@ -1567,17 +1623,12 @@ void QEDemitSystem::updateEvent(Event &event) {
       shat = (event[xNew].p() +  event[yNew].p()).m2Calc();
 
       // Update beams.
-      BeamParticle& beam1 = *beamAPtr;
-      BeamParticle& beam2 = *beamBPtr;
-
-      // Check that x is always a with pz>0.
-      if (event[xNew].pz() < 0) {
-        printOut(__METHOD_NAME__, "Swapped II  antenna");
-        beam1 = *beamBPtr;
-        beam2 = *beamAPtr;
-      }
-      beam1[iSys].update(xNew, event[xNew].id(), event[xNew].e()/beam1.e());
-      beam2[iSys].update(yNew, event[yNew].id(), event[yNew].e()/beam2.e());
+      BeamParticle* beamxPtr = eleTrial->isIA ? beamAPtr : beamBPtr;
+      BeamParticle* beamyPtr = eleTrial->isIA ? beamBPtr : beamAPtr;
+      (*beamxPtr)[iSys].update(xNew, event[xNew].id(),
+        event[xNew].e()/beamxPtr->e());
+      (*beamyPtr)[iSys].update(yNew, event[yNew].id(),
+        event[yNew].e()/beamyPtr->e());
     }
 
     if (eleTrial->isIF) {
@@ -1596,7 +1647,7 @@ void QEDemitSystem::updateEvent(Event &event) {
 
       // Update beam daughter.
       if (iSys == 0)
-        for (int i=0; i<(int)event.size(); i++)
+        for (int i = 0; i < int(event.size()); i++)
           if (event[i].daughter1() == x) {
             event[i].daughters(xNew, 0);
             break;
@@ -1639,20 +1690,20 @@ void QEDemitSystem::updateEvent(Event &event) {
 // Print the internal state of a QEDemitSystem
 
 void QEDemitSystem::print() {
-  if (eleVec.size() + eleMat.size() == 0) {
+  if (eleVec.size() + eleMatrix.size() == 0) {
     cout<< " --------  No QED Emitters in System";
     return;
   }
   cout << " --------  QEDemitSystem  ---------------------"
        << "----------------------------------------------------" << endl;
   if (eleVec.size() > 0) cout << "  Pairing elementals: " << endl;
-  for (int i=0; i<(int)eleVec.size(); i++) {
+  for (int i = 0; i < int(eleVec.size()); i++) {
     if (eleVec[i].isDip) {
       cout << "    Dipole: x = ";
       cout << eleVec[i].x << " Recoilers: (";
-      for (int j=0; j<(int)eleVec[i].iRecoil.size(); j++) {
+      for (int j = 0; j < int(eleVec[i].iRecoil.size()); j++) {
         cout << eleVec[i].iRecoil[j] << ", ";
-        if (j==(int)eleVec[i].iRecoil.size()-1) {cout << ")";}
+        if (j==int(eleVec[i].iRecoil.size())-1) {cout << ")";}
         else {cout << ", ";}
       }
     }
@@ -1661,12 +1712,12 @@ void QEDemitSystem::print() {
     }
     cout << ", QQ = " << eleVec[i].QQ << ", s = " << eleVec[i].sAnt << endl;
   }
-  if (eleMat.size() > 0) cout << "  Coherent elementals: " << endl;
-  for (int i=0; i<(int)eleMat.size(); i++) {
-    for (int j=0; j<i; j++) {
-      cout << "    x = " << eleMat[i][j].x << ", y = " << eleMat[i][j].y <<
-        "  QxQy = " << num2str(eleMat[i][j].QQ,6) << ",  s = "
-           << num2str(eleMat[i][j].sAnt,9) << endl;
+  if (eleMatrix.size() > 0) cout << "  Coherent elementals: " << endl;
+  for (int i = 0; i < int(eleMatrix.size()); i++) {
+    for (int j = 0; j < i; j++) {
+      cout << "    x = " << eleMatrix[i][j].x << ", y = " << eleMatrix[i][j].y
+           << ",  QxQy = " << num2str(eleMatrix[i][j].QQ,6)
+           << ",  s = " << num2str(eleMatrix[i][j].sAnt,9) << endl;
     }
   }
   cout << " ----------------------------------------------"
@@ -1721,33 +1772,34 @@ double QEDemitSystem::aTrial(QEDemitElemental* ele, double sxj, double syj,
 
 double QEDemitSystem::aPhys(QEDemitElemental* ele, double sxj, double syj,
   double sxy) {
-  double mx2 = ele->mx2;
-  double my2 = ele->my2;
-  int spinTypex = ele->spinTypex;
-  int spinTypey = ele->spinTypey;
+  const double mx2 = ele->mx2;
+  const double my2 = ele->my2;
+  const int spinTypex = ele->spinTypex;
+  const int spinTypey = ele->spinTypey;
   double ant = 0;
 
   // FF.
   if (ele->isFF) {
-    double s = sxj + syj + sxy;
-    // Eikonal.
-    ant += 4.*sxy/sxj/syj - 4.*mx2/sxj/sxj - 4.*my2/syj/syj;
+    const double s = sxj + syj + sxy;
+
+    // Eikonal term (always present).
+    ant = 4.*sxy/sxj/syj - 4.*mx2/sxj/sxj - 4.*my2/syj/syj;
 
     // Check if x is a vector or a fermion.
     if (spinTypex ==2 && useSpinsQEDNow[0])
       ant += 2.*syj/sxj/s;
-    else if (spinTypex ==3 && useSpinsQEDNow[1])
-      ant += (4./3.)*(syj/(s - syj) + syj*(s - syj)/s/s)/sxj;
+    else if (spinTypex == 3 && useSpinsQEDNow[1])
+      ant += (8./3.)*(syj/(s - syj) + syj*(s - syj)/s/s)/sxj;
     else if (spinTypex ==4 && useSpinsQEDNow[2])
     // TODO: currently using the spin half expression, future work to
     // determine spin three half expression.
       ant += 2.*syj/sxj/s;
 
-    // Check if y is a vector or a fermion.
+    // Check if y is a fermion or a vector.
     if (spinTypey == 2 && useSpinsQEDNow[0])
       ant += 2.*sxj/syj/s;
     else if (spinTypey == 3 && useSpinsQEDNow[1])
-      ant += (4./3.)*(sxj/(s - sxj) + sxj*(s - sxj)/s/s)/syj;
+      ant += (8./3.)*(sxj/(s - sxj) + sxj*(s - sxj)/s/s)/syj;
     else if (spinTypey == 4 && useSpinsQEDNow[2])
     // TODO: currently using the spin half expression, future work to
     // determine spin three half expression.
@@ -1755,50 +1807,75 @@ double QEDemitSystem::aPhys(QEDemitElemental* ele, double sxj, double syj,
   }
 
   // FF (dipole).
-  if (ele->isDip) {
-    double s = sxj + syj + sxy;
-    ant += 4.*sxy/sxj/(sxj+syj) - 4.*mx2/sxj/sxj + 2.*syj/sxj/s;
+  // Only x radiates; y is a hadronic pseudoparticle acting as recoiler.
+  else if (ele->isDip) {
+    const double s = sxj + syj + sxy;
+
+    // Eikonal term (always present).
+    ant = 4.*sxy/sxj/(sxj+syj) - 4.*mx2/sxj/sxj;
+
+    // Collinear term for x = fermion (normally a lepton).
+    if ( (spinTypex == 2 && useSpinsQEDNow[0])
+      || (spinTypex == 4 && useSpinsQEDNow[2]) )
+      ant += 2.*syj/sxj/s;
   }
 
   // IF.
-  if (ele->isIF) {
-    double s = sxj + sxy - syj;
-    // Eikonal + initial state fermion.
-    // The initial state is never a W and has no mass.
-    ant += 4.*sxy/sxj/syj - 4.*my2/syj/syj + 2.*syj/sxj/s;
+  else if (ele->isIF) {
+    const double s = sxj + sxy - syj;
 
-    if (spinTypey == 3 && useSpinsQEDNow[1])
+    // Eikonal. (The initial state is never a W and has no mass.)
+    ant = 4.*sxy/sxj/syj - 4.*my2/syj/syj;
+
+    // Check if x is a fermion.
+    if ( (spinTypex == 2 && useSpinsQEDNow[0]) )
+      ant += 2.*syj/sxj/s;
+
+    // Check if y is a fermion or a vector.
+    if ( (spinTypey == 2 && useSpinsQEDNow[0])
+      || (spinTypey == 4 && useSpinsQEDNow[2]) )
+      ant += 2.*sxj/s/syj;
+    else if (spinTypey == 3 && useSpinsQEDNow[1])
       ant += (8./3.)*( sxj/(sxy + syj) + sxj/(s + syj)
         - pow2(sxj)/pow2(s + syj) )/syj;
-    else
-      ant += 2.*sxj/s/syj;
   }
 
   // II.
-  if (ele->isII) {
-    double s = sxy - sxj - syj;
-    // Eikonal + fermion.
-    ant = 4.*sxy/sxj/syj + 2.*(sxj/syj + syj/sxj)/s;
+  else if (ele->isII) {
+    const double s = sxy - sxj - syj;
+
+    // Massless eikonal.
+    ant = 4.*sxy/sxj/syj;
+
+    // Check if x and/or y are fermions.
+    if ( (spinTypex == 2 && useSpinsQEDNow[0]) )
+      ant += 2.*syj/sxj/s;
+    if ( (spinTypey == 2 && useSpinsQEDNow[0]) )
+      ant += 2.*sxj/syj/s;
+
   }
 
   // RF.
-  if (ele->isRF) {
-    double s = sxj + sxy - syj;
+  else if (ele->isRF) {
+    const double s = sxj + sxy - syj;
+
     // Eikonal.
     ant = 4.*sxy/sxj/syj - 4.*mx2/sxj/sxj - 4.*my2/syj/syj;
 
-    // Check if x is a vector or a fermion
-    if (spinTypex == 3 && useSpinsQEDNow[1])
-      ant += (8./3.)*( syj/(s+syj) + syj/s + pow2(syj)/pow2(s) )/sxj;
-    else if (spinTypex == 2 && useSpinsQEDNow[0])
+    // Check if x is a fermion or a vector.
+    if ( (spinTypex == 2 && useSpinsQEDNow[0])
+      || (spinTypex == 4 && useSpinsQEDNow[2]) )
       ant += 2.*syj/sxj/s;
+    else if (spinTypex == 3 && useSpinsQEDNow[1])
+      ant += (8./3.)*( syj/(s+syj) + syj/s + pow2(syj)/pow2(s) )/sxj;
 
-    // Check if y is a vector or a fermion.
-    if (spinTypey == 3 && useSpinsQEDNow[1])
+    // Check if y is a fermion or a vector.
+    if ( (spinTypey == 2 && useSpinsQEDNow[0])
+      || (spinTypey == 4 && useSpinsQEDNow[2]) )
+      ant += 2.*sxj/syj/s;
+    else if (spinTypey == 3 && useSpinsQEDNow[1])
       ant += (8./3.)*( sxj/(sxy + syj) + sxj/(s + syj)
           - pow2(sxj)/pow2(s + syj) )/syj;
-    else if (spinTypey == 2 && useSpinsQEDNow[0])
-      ant += 2.*sxj/syj/s;
   }
   return ant;
 
@@ -1892,7 +1969,7 @@ void QEDsplitSystem::prepare(const int iSysIn, Event &event,
     }
   }
   // Total weight.
-  for (int i=0; i<(int)ids.size(); i++) totIdWeight += idWeights[i];
+  for (int i = 0; i < int(ids.size()); i++) totIdWeight += idWeights[i];
 
   // Build internal system.
   buildSystem(event);
@@ -1943,13 +2020,13 @@ void QEDsplitSystem::buildSystem(Event &event) {
   if (chSpecList.empty() && uchSpecList.empty()) return;
 
   // Loop over photons.
-  for (int i = 0; i < (int)photList.size(); i++) {
+  for (int i = 0; i < int(photList.size()); i++) {
     int iPhot = photList[i];
     // If no charged spectators, use uncharged.
     if (chSpecList.empty()) {
       // Check if there is another spectator than the current photon.
       bool otherSpecAvail = false;
-      for (int j = 0; j < (int)uchSpecList.size(); j++)
+      for (int j = 0; j < int(uchSpecList.size()); j++)
         if (uchSpecList[j] != iPhot) {otherSpecAvail = true; break;}
       // Continue to next photon if no spectator is available.
       if (!otherSpecAvail) continue;
@@ -1967,13 +2044,13 @@ void QEDsplitSystem::buildSystem(Event &event) {
     } else {
       double ariNorm = 0;
       vector<QEDsplitElemental> tempEleVec;
-      for (int j = 0; j < (int)chSpecList.size(); j++) {
+      for (int j = 0; j < int(chSpecList.size()); j++) {
         int iSpec = chSpecList[j];
         tempEleVec.push_back(QEDsplitElemental(event, iPhot, iSpec));
         ariNorm += 1./tempEleVec.back().m2Ant;
       }
       // Set up Ariadne factors.
-      for (int j = 0; j < (int)tempEleVec.size(); j++)
+      for (int j = 0; j < int(tempEleVec.size()); j++)
         tempEleVec[j].ariWeight = 1./(tempEleVec[j].m2Ant*ariNorm);
       eleVec.insert(eleVec.end(), tempEleVec.begin(), tempEleVec.end());
     }
@@ -1981,7 +2058,7 @@ void QEDsplitSystem::buildSystem(Event &event) {
 
   if (verbose >= VinciaConstants::DEBUG) {
     printOut(__METHOD_NAME__,"end (nComb(Gam+Rec) ="
-      + num2str((int)eleVec.size())+")");
+      + num2str(int(eleVec.size()))+")");
   }
 
 }
@@ -1989,6 +2066,11 @@ void QEDsplitSystem::buildSystem(Event &event) {
 //--------------------------------------------------------------------------
 
 // Generate a scale for the system.
+// Note: gamma K -> f fbar k splittings use
+//   q2 = m2(ij) ,
+//    z = sjk/m2Ant (with sjk = 2pj.pk as usual in Vincia),
+//   with massless boundaries 0 <= z <= 1 - q2/m2Ant.
+// Cf. https://arxiv.org/abs/1709.04485.
 
 double QEDsplitSystem::q2Next(Event &event, double q2Start) {
 
@@ -1998,13 +2080,19 @@ double QEDsplitSystem::q2Next(Event &event, double q2Start) {
       printOut(__METHOD_NAME__,"Returning saved trial.");
     return q2Trial;
   }
-
+  // Can't evolve if no evolution windows.
+  if (evolutionWindows.size() == 0) {
+    if (verbose >= VinciaConstants::DEBUG) printOut(__METHOD_NAME__,
+      "No evolution windows defined so can't evolve.");
+    return 0.;
+  }
   // Check if there are any photons left.
   if (eleVec.size() == 0) {
     if (verbose >= VinciaConstants::DEBUG)
       printOut(__METHOD_NAME__,"No photons, can't generate a splitting.");
     return 0.;
   }
+
   // Starting scale - account for cut on mGammaMax.
   q2Trial = min(q2Max, q2Start);
 
@@ -2017,20 +2105,20 @@ double QEDsplitSystem::q2Next(Event &event, double q2Start) {
 
   // Find lower value from evolution window.
   int iEvol = evolutionWindows.size() - 1;
-  while (q2Start <= evolutionWindows[iEvol]) iEvol--;
+  while (iEvol >= 1 && q2Start <= evolutionWindows[iEvol]) iEvol--;
   double q2Low = evolutionWindows[iEvol];
 
   // Compute weights.
   vector<double> weightVec;
   double totWeight(0);
-  for (int i = 0; i < (int)eleVec.size(); i++) {
+  for (int i = 0; i < int(eleVec.size()); i++) {
     double Iz = q2Low > eleVec[i].m2Ant ? 0 : 1. - q2Low/eleVec[i].m2Ant;
     double w = totIdWeight*eleVec[i].ariWeight*Iz*eleVec[i].getKallen();
     weightVec.push_back(w);
     totWeight += w;
   }
 
-  // If no antennae are active, don't generate new scale.
+  // If no antennae are active, do not generate a new trial scale.
   if (totWeight < NANO) q2Trial = 0.;
 
   // Generate scale and do alpha veto.
@@ -2039,7 +2127,12 @@ double QEDsplitSystem::q2Next(Event &event, double q2Start) {
       double alphaMax = al.alphaEM(q2Trial);
       q2Trial *= pow(rndmPtr->flat(), M_PI/totWeight/alphaMax);
       double alphaNew = al.alphaEM(q2Trial);
-      if (alphaNew <= 0.) return 0.;
+      if (alphaNew <= 0.) {
+        // Save the outcome (no splitting).
+        q2Trial  = 0.;
+        hasTrial = true;
+        return 0.;
+      }
       if (rndmPtr->flat() < alphaNew/alphaMax) break;
     }
   }
@@ -2049,6 +2142,9 @@ double QEDsplitSystem::q2Next(Event &event, double q2Start) {
     if (iEvol == 0) {
       if (verbose >= VinciaConstants::DEBUG) printOut(__METHOD_NAME__,
         "Dropped below QED cutoff.");
+      // Save the outcome (no splitting above the cutoff).
+      q2Trial  = 0.;
+      hasTrial = true;
       return 0.;
     }
     else if (verbose >= VinciaConstants::DEBUG) printOut(__METHOD_NAME__,
@@ -2058,7 +2154,7 @@ double QEDsplitSystem::q2Next(Event &event, double q2Start) {
 
   // Select antenna.
   double ranWeight = rndmPtr->flat() * totWeight;
-  for (int i=0; i<(int)weightVec.size(); ++i) {
+  for (int i = 0; i < int(weightVec.size()); ++i) {
     if ( (ranWeight -= weightVec[i]) < 0 ) {
       eleTrial = &eleVec[i];
       break;
@@ -2067,7 +2163,7 @@ double QEDsplitSystem::q2Next(Event &event, double q2Start) {
 
   // Select splitting ID.
   double ranFlav = rndmPtr->flat() * totIdWeight;
-  for (int iFlav=0; iFlav<(int)idWeights.size(); ++iFlav) {
+  for (int iFlav = 0; iFlav < int(idWeights.size()); ++iFlav) {
     if ( (ranFlav -= idWeights[iFlav]) < 0 ) {
       idTrial = ids[iFlav];
       break;
@@ -2122,34 +2218,34 @@ bool QEDsplitSystem::acceptTrial(Event &event) {
   pOld.push_back(event[iSpec].p());
 
   // ij is the new pair, k is the spectator.
-  double mFerm = particleDataPtr->m0(idTrial);
-  double mSpec = sqrt(eleTrial->m2Spec);
-  double sIK = m2Ant - 2*pow2(mFerm) - pow2(mSpec);
-  double sij = q2Trial - 2*pow2(mFerm);
+  const double mFerm  = particleDataPtr->m0(idTrial);
+  const double m2Ferm = pow2(mFerm);
+  const double m2Spec = eleTrial->m2Spec;
+  const double mSpec  = sqrt(m2Spec);
+  double sIK = m2Ant - m2Spec;
+  double sij = q2Trial - 2*m2Ferm;
   double sjk = zTrial*m2Ant;
-  double sik = m2Ant - sij - sjk - 2*pow2(mFerm) - pow2(mSpec);
+  double sik = m2Ant - sij - sjk - 2*m2Ferm - m2Spec;
 
   // Check phase space.
-  if (sik < 0) return false;
-  if (sij*sjk*sik - pow2(sij)*pow2(mSpec)
-    - (pow2(sjk) + pow2(sik))*pow2(mFerm) < 0) return false;
+  if (sik < 0 || gramDet(sij, sjk, sik, mFerm, mFerm, mSpec) < 0)
+    return false;
 
   // Make sure any new qqbar pair has at least the invariant mass
-  // of the lightest meson.
-  // sijMin is 0 if these are not quarks.
-  double sijMin = vinComPtr->mHadMin(idTrial, -idTrial);
-  if (sij < sijMin) return false;
+  // of the lightest meson (mHadMin = 0 if these are not quarks).
+  const double mHadMin = vinComPtr->mHadMin(idTrial, -idTrial);
+  if (sij + 2*m2Ferm < pow2(mHadMin) ) return false;
 
   // Kernel veto.
-  double pVeto = ( (pow2(sik) + pow2(sjk))/m2Ant + 2.*pow2(mFerm)/q2Trial)/2.;
-  if (rndmPtr->flat() > pVeto) {
-    return false;
-  }
+  double pVeto =
+    ( (pow2(sik) + pow2(sjk))/pow2(sIK) + 2.*pow2(mFerm)/q2Trial)/2.;
+  if (rndmPtr->flat() > pVeto) return false;
 
   vector<double> invariants;
   invariants.push_back(sIK);
   invariants.push_back(sij);
   invariants.push_back(sjk);
+  invariants.push_back(sik);
   vector<double> masses;
   masses.push_back(mFerm);
   masses.push_back(mFerm);
@@ -2231,7 +2327,7 @@ void QEDsplitSystem::print() {
   }
   cout << "  --------  QEDsplitSystem  ----------------"
        << "----------------------------------------------" << endl;
-  for (int i = 0; i < (int)eleVec.size(); i++)
+  for (int i = 0; i < int(eleVec.size()); i++)
     cout << "    (" << eleVec[i].iPhot << " " << eleVec[i].iSpec << ") "
          << "s = " << eleVec[i].m2Ant << " ariFac = " << eleVec[i].ariWeight
          << endl;
@@ -2322,7 +2418,7 @@ void QEDconvSystem::prepare(const int iSysIn, Event &event,
       idWeights.push_back((i%2==0 ? 4./9. : 1./9.)*Rhat[-i]);
     }
   // Total weights.
-  for (int i = 0; i < (int)idWeights.size(); i++) {
+  for (int i = 0; i < int(idWeights.size()); i++) {
     totIdWeight += idWeights[i];
     if (idWeights[i] > maxIdWeight) maxIdWeight = idWeights[i];
   }
@@ -2371,6 +2467,12 @@ double QEDconvSystem::q2Next(Event &event, double q2Start) {
       "Returning saved trial.");
     return q2Trial;
   }
+  // Can't evolve if no evolution windows.
+  if (evolutionWindows.size() == 0) {
+    if (verbose >= VinciaConstants::DEBUG) printOut(__METHOD_NAME__,
+      "No evolution windows defined so can't evolve.");
+    return 0.;
+  }
   // Check if there are any initial-state photons.
   if (!isAPhot && !isBPhot) {
     if (verbose >= VinciaConstants::DEBUG) printOut(__METHOD_NAME__,
@@ -2401,7 +2503,7 @@ double QEDconvSystem::q2Next(Event &event, double q2Start) {
 
   // Find lower value from evolution window.
   int iEvol = evolutionWindows.size() - 1;
-  while(q2Start <= evolutionWindows[iEvol]) {iEvol--;}
+  while(iEvol >= 1 && q2Start <= evolutionWindows[iEvol]) {iEvol--;}
   double q2Low = evolutionWindows[iEvol];
 
   // Iz integral.
@@ -2436,6 +2538,9 @@ double QEDconvSystem::q2Next(Event &event, double q2Start) {
     if (iEvol==0) {
       if (verbose >= VinciaConstants::DEBUG) printOut(__METHOD_NAME__,
         "Dropped below QED cutoff.");
+      // Save the outcome (no conversion above the cutoff).
+      q2Trial  = 0.;
+      hasTrial = true;
       return 0.;
     }
     else if (verbose >= VinciaConstants::DEBUG) printOut(__METHOD_NAME__,
@@ -2499,7 +2604,7 @@ bool QEDconvSystem::acceptTrial(Event &event) {
   pRec.clear();
   iRec.clear();
   int sysSize = partonSystemsPtr->sizeAll(iSys);
-  for (int i=0; i<sysSize; i++) {
+  for (int i = 0; i < sysSize; i++) {
     int iEv = partonSystemsPtr->getAll(iSys, i);
     if (iEv < 0 || !event[iEv].isFinal()) continue;
     pRec.push_back(event[iEv].p());
@@ -2511,9 +2616,12 @@ bool QEDconvSystem::acceptTrial(Event &event) {
       phiTrial, mf2)) return false;
 
   // Check if new energies don't exceed hadronic maxima.
-  double eaUsed = 0, ebUsed = 0;
+  double eaUsed = 0;
+  double ebUsed = 0;
   int nSys = partonSystemsPtr->sizeSys();
-  for (int i=0; i<nSys; i++) {
+  for (int i = 0; i < nSys; i++) {
+    // Skip systems that do not have incoming partons (e.g., decays).
+    if ( !partonSystemsPtr->hasInAB(i) ) continue;
     eaUsed += event[partonSystemsPtr->getInA(i)].e();
     ebUsed += event[partonSystemsPtr->getInB(i)].e();
   }
@@ -2631,7 +2739,7 @@ void QEDconvSystem::updateEvent(Event &event) {
   if (iSys == 0) {
     bool foundPhot = false;
     bool foundSpec = false;
-    for (int i = 0; i < (int)event.size(); i++) {
+    for (int i = 0; i < int(event.size()); i++) {
       if (!foundPhot)
         if (event[i].daughter1() == iPhotTrial) {
           event[i].daughters(iBeamNew, 0);
@@ -2647,9 +2755,9 @@ void QEDconvSystem::updateEvent(Event &event) {
   }
 
   // Update event for global recoil.
-  for (int j=0; j<event.size(); j++) {
+  for (int j = 0; j < event.size(); j++) {
     if (event[j].isFinal()) {
-      for (int k=0; k<(int)iRec.size(); k++) {
+      for (int k = 0; k < int(iRec.size()); k++) {
         if (iRec[k] == j) {
           // Copy the recoiler.
           int inew = event.copy(j, 44);
@@ -2763,7 +2871,7 @@ void VinciaQED::init(BeamParticle* beamAPtrIn, BeamParticle* beamBPtrIn) {
   doQED          = settingsPtr->mode("Vincia:EWmode") >= 1;
   doEmission     = doQED;
   nGammaToLepton = settingsPtr->mode("Vincia:nGammaToLepton");
-  nGammaToQuark  = settingsPtr->mode("Vincia:nGammaToQuark") >= 1;
+  nGammaToQuark  = settingsPtr->mode("Vincia:nGammaToQuark");
   doConvertGamma = settingsPtr->flag("Vincia:convertGammaToQuark");
   doConvertQuark = settingsPtr->flag("Vincia:convertQuarkToGamma");
 
@@ -2849,13 +2957,13 @@ bool VinciaQED::prepare(int iSysIn, Event &event, int scaleRegion) {
 
   // Safety checks for systems that should have been deleted.
   bool forceClear(false);
-  for (auto it=emitSystems.begin(); it!=emitSystems.end(); ++it) {
+  for (auto it = emitSystems.begin(); it != emitSystems.end(); ++it) {
     if (it->first >= partonSystemsPtr->sizeSys()) forceClear = true;
   }
-  for (auto it=splitSystems.begin(); it!=splitSystems.end(); ++it) {
+  for (auto it = splitSystems.begin(); it != splitSystems.end(); ++it) {
     if (it->first >= partonSystemsPtr->sizeSys()) forceClear = true;
   }
-  for (auto it=convSystems.begin(); it!=convSystems.end(); ++it) {
+  for (auto it = convSystems.begin(); it != convSystems.end(); ++it) {
     if (it->first >= partonSystemsPtr->sizeSys()) forceClear = true;
   }
   if (forceClear) {

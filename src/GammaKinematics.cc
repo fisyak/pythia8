@@ -88,7 +88,8 @@ bool GammaKinematics::init() {
 
 bool GammaKinematics::sampleKTgamma(bool nonDiff) {
 
-  // Get the sampled x_gamma values from beams.
+  // Get the sampled x_gamma values from beams in case of internal processes
+  // and internally defined photon flux.
   xGamma1 = beamAPtr->xGamma();
   xGamma2 = beamBPtr->xGamma();
 
@@ -107,7 +108,8 @@ bool GammaKinematics::sampleKTgamma(bool nonDiff) {
   if ( hasGammaA ) {
 
     // Sample the x_gamma value if needed and check that value is valid.
-    if ( hasApproxFluxA && (gammaMode == 1 || gammaMode == 2) ) {
+    if ( hasApproxFluxA && (gammaMode == 1 || gammaMode == 2)
+         && !(beamAPtr->hasXGammaExt()) ) {
       double xMinA = nonDiff ? -1. : beamAPtr->xGammaHadr();
       xGamma1 = beamAPtr->sampleXgamma(xMinA);
       if ( xGamma1 > xGammaMax1 ) return false;
@@ -117,7 +119,7 @@ bool GammaKinematics::sampleKTgamma(bool nonDiff) {
     Q2min1 = 2. * m2BeamA * pow2(xGamma1) / ( 1. - xGamma1 - m2eA
            + sqrt(1. - m2eA) * sqrt( pow2(1. - xGamma1) - m2eA ) );
 
-    // Sample the Q2 if requested, otherwise pick use the maximum value.
+    // Sample the Q2 if requested.
     if (sampleQ2) Q2gamma1 = beamAPtr->sampleQ2gamma(Q2min1);
     else Q2gamma1 = 0.;
 
@@ -129,7 +131,8 @@ bool GammaKinematics::sampleKTgamma(bool nonDiff) {
   if ( hasGammaB ) {
 
     // Sample the x_gamma value if needed and check that value is valid.
-    if ( hasApproxFluxB && (gammaMode == 1 || gammaMode == 3) ) {
+    if ( hasApproxFluxB && (gammaMode == 1 || gammaMode == 3)
+         && !(beamBPtr->hasXGammaExt()) ) {
       double xMinB = nonDiff ? -1. : beamBPtr->xGammaHadr();
       xGamma2 = beamBPtr->sampleXgamma(xMinB);
       if ( xGamma2 > xGammaMax2 ) return false;
@@ -139,7 +142,7 @@ bool GammaKinematics::sampleKTgamma(bool nonDiff) {
     Q2min2 = 2. * m2BeamB * pow2(xGamma2) / ( 1. - xGamma2 - m2eB
            + sqrt(1. - m2eB) * sqrt( pow2(1. - xGamma2) - m2eB ) );
 
-    // Sample the Q2 if requested, otherwise pick use the maximum value.
+    // Sample the Q2 if requested.
     if (sampleQ2) Q2gamma2 = beamBPtr->sampleQ2gamma(Q2min2);
     else Q2gamma2 = 0.;
 

@@ -532,9 +532,10 @@ public:
 
   // Constructor.
   Sigma2ffbar2FFbarsgmZ(int idIn, int codeIn) : idNew(idIn),
-    codeSave(codeIn), gmZmode(), topModel(), isPhysical(), ef(), vf(), af(),
-    mRes(), GammaRes(), m2Res(), GamMRat(), thetaWRat(), mr(), betaf(),
-    cosThe(), gamProp(), intProp(), resProp(), openFracPair() {}
+    codeSave(codeIn), gmZmode(), topModel(), topAngles(), topAnglesNow(),
+    isPhysical(), ef(), vf(), af(), mRes(), GammaRes(), m2Res(), GamMRat(),
+    thetaWRat(), mr(), betaf(), cosThe(), gamProp(), intProp(), resProp(),
+    openFracPair() {}
 
   // Initialize process.
   virtual void initProc();
@@ -560,13 +561,17 @@ public:
   virtual int    id4Mass()    const {return idNew;}
   virtual int    resonanceA() const {return 23;}
 
+  // Extra call for toponium model 4.
+  virtual double findTopRes(double eThrIn) {
+    return topThreshold.findTopRes(eThrIn);}
+
 private:
 
   // Constants: override SigmaProcess::MASSMARGIN for threshold studies.
   static const double MASSMARGIN;
 
   // Values stored for process type. Z parameters for propagator.
-  int    idNew, codeSave, gmZmode, topModel;
+  int    idNew, codeSave, gmZmode, topModel, topAngles, topAnglesNow;
   string nameSave;
   bool   isPhysical;
   double ef, vf, af, mRes, GammaRes, m2Res, GamMRat, thetaWRat,

@@ -122,6 +122,11 @@ public:
 
   // Get the dipole momentum four-vector.
   Vec4 dipoleMomentum();
+
+  // Transverse centre in fm and mean endpoint pT/mT velocity.
+  Vec4 transversePosition();
+  Vec4 transverseVelocity();
+
   // Get the spatial point interpolated to given rapidity.
   // In the dipole rest frame.
   Vec4 bInterpolateDip(double y, double m0);
@@ -213,7 +218,8 @@ class Ropewalk : public StringInteractions {
 public:
 
   // Constructor.
-  Ropewalk() : r0(), m0(), pTcut(),
+  Ropewalk() : r0(), m0(), pTcut(), pTcutMax(), pTcutEscapeTime(),
+    kappaSaturation(), kappaSaturationStart(), doTransverseEscape(),
     shoveJunctionStrings(),
     shoveMiniStrings(), shoveGluonLoops(), mStringMin(), limitMom(), rCutOff(),
     gAmplitude(), gExponent(), deltay(), deltat(), tShove(), tInit(),
@@ -250,8 +256,18 @@ public:
 
 private:
 
+  // Forward ray length through the connected, rapidity-overlapping tubes.
+  double geometryPathLength(
+    vector<pair<pair<int,int>, RopeDipole> >& candidates, int iTarget);
+
+  // Resolve the selected colour tension with an optional saturated tail.
+  double saturateKappa(double enhancement);
+
   // Parameters of the ropewalk.
-  double r0, m0, pTcut;
+  double r0, m0, pTcut, pTcutMax, pTcutEscapeTime, kappaSaturation,
+    kappaSaturationStart;
+  // Extend the soft momentum cut using transverse escape geometry.
+  bool doTransverseEscape;
   // Include junction strings in shoving.
   bool shoveJunctionStrings;
   // Include ministrings in shoving.

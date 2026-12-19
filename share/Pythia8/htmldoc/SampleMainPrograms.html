@@ -35,18 +35,18 @@ th, td {
   <li><a href="#section10">Adding new capabilities, notably with user hooks</a></li>
   <li><a href="#section11">Reweighting</a></li>
   <li><a href="#section12">Utilities</a></li>
-  <li><a href="#section13">Python main programs</a></li>
-  <li><a href="#section14">QCD physics in <ei>e^+e^-</ei></a></li>
-  <li><a href="#section15">QCD physics in pp</a></li>
-  <li><a href="#section16">QCD physics in DIS, gamma-p, gamma-gamma</a></li>
-  <li><a href="#section17">Heavy flavours and onium physics</a></li>
-  <li><a href="#section18">Standard Model</a></li>
-  <li><a href="#section19">Parton Showers</a></li>
-  <li><a href="#section20">Heavy Ions </a></li>
-  <li><a href="#section21">Hadronization variations</a></li>
-  <li><a href="#section22">Hadronic rescattering</a></li>
-  <li><a href="#section23">Cosmic rays</a></li>
-  <li><a href="#section24">BSM physics</a></li>
+  <li><a href="#section13">QCD physics in <ei>e^+e^-</ei></a></li>
+  <li><a href="#section14">QCD physics in pp</a></li>
+  <li><a href="#section15">QCD physics in DIS, gamma-p, gamma-gamma</a></li>
+  <li><a href="#section16">Heavy flavours and onium physics</a></li>
+  <li><a href="#section17">Standard Model</a></li>
+  <li><a href="#section18">Parton Showers</a></li>
+  <li><a href="#section19">Heavy Ions </a></li>
+  <li><a href="#section20">Hadronization variations</a></li>
+  <li><a href="#section21">Hadronic rescattering</a></li>
+  <li><a href="#section22">Cosmic rays</a></li>
+  <li><a href="#section23">BSM physics</a></li>
+  <li><a href="#section24">Python main programs</a></li>
   <li><a href="#section25">Where did they go?</a></li>
 </ol>
 
@@ -649,7 +649,8 @@ and renormalization scales.</li>
  
 <li><code>main263.cc</code> (was <code>main301.cc</code>) : 
 demonstrates the use of in-situ hadronization reweighting for 
-variations of both kinematic and flavor hadronization parameters. 
+variations of both kinematic and flavor hadronization parameters, 
+and optionally of kinematic Hidden Valley hadronization parameters. 
 The output compares multiplicity distributions from the default 
 parameters to the reweighted output with the varied parameters 
 and the output using the varied parameters without reweighting.</li> 
@@ -661,8 +662,8 @@ than in-situ.</li>
  
 <li><code>main265.cc</code> (new) : 
 runs the same analysis as <code>main263.cc</code> but only for kinematic 
-hadronization parameters and demonstrates post-hoc reweighting rather 
-than in-situ.</li> 
+hadronization parameters, optionally Hidden Valley ones, and demonstrates 
+post-hoc reweighting rather than in-situ.</li> 
  
 </ul> 
  
@@ -685,63 +686,6 @@ in the code.</li>
 </ul> 
  
 <a name="section13"></a> 
-<h3>Python main programs</h3> 
- 
-Core PYTHIA is entirely written in C++, but it can also be called from 
-other languages. Notably we provide an interface to Python. Here are a 
-few examples how this can be used, with Python code equivalent to some 
-of the C++ main programs. 
- 
-<ul> 
- 
-<li><code>main291.py</code> (was <code>main01.py</code>) : 
-a Python interface equivalent to <code>main101.cc</code>, i.e. a minimal 
-example.</li> 
- 
-<li><code>main292.py</code> (was <code>main10.py</code>) : 
-a Python interface equivalent to <code>main222.cc</code>. Provides an 
-example of how to derive PYTHIA classes in Python.</li> 
- 
-<li><code>main293.py</code> : 
-a Python interface equivalent to <code>main242.cc</code>. Demonstrates 
-usage of a PYTHIA plugin within the Python interface.</li> 
- 
-<li><code>main294.py</code> (was <code>main39.py</code>) : 
-standalone Python code that parses the XML particle database and displays 
-data for a requested particle.</li> 
- 
-<li><code>main295.py</code> (was <code>main34.py</code>) : 
-a Python interface equivalent to <code>main154.cc</code>, 
-with interface to Madgraph.</li> 
- 
-<li><code>main296.cc</code> (new) : 
-illustrates how a user can compile a simple Pythia wrapper class 
-written in C++ (studying total cross sections) as a shared 
-library.</li> 
- 
-<li><code>main296.py</code> (new) : 
-Python script studying total cross sections that accesses Pythia via 
-the simple C++ Pythia wrapper class <code>main296Lib.cc</code>. This 
-wrapper module must be compiled with <code>make 
-libmain296Lib.so</code>.</li> 
- 
-<li><code>main297.py</code> (new) : 
-generates batches of events via an interface with Awkward array.</li> 
- 
-<li><code>main298.py</code> (new) : 
-further examples on how to work with events via the Awkward array 
-interface.</li> 
- 
-<li><code>main299.py</code> (new) : 
-equivalent of <code>main137</code> demonstrating the filtered HepMC 
-interface.</li> 
- 
-<li><code>main300.py</code> (new) : 
-visualizes a Pythia event using the <code>Vistas</code> class.</li> 
- 
-</ul> 
- 
-<a name="section14"></a> 
 <h3>QCD physics in <i>e^+e^-</i></h3> 
  
 With LHC physics so dominant, <i>e^+e^-</i> collisions may easily be 
@@ -770,7 +714,7 @@ with option for parallel runs using OpenMP.
  
 </ul> 
  
-<a name="section15"></a> 
+<a name="section14"></a> 
 <h3>QCD physics in pp</h3> 
  
 The field of pp physics is rich, and the many main programs already 
@@ -826,7 +770,7 @@ comparison of charged multiplicity distributions with data at 200 (UA5),
  
 </ul> 
  
-<a name="section16"></a> 
+<a name="section15"></a> 
 <h3>QCD physics in DIS, gamma-p, gamma-gamma</h3> 
  
 Physics involving photons can come in several shapes. Here we gather 
@@ -861,7 +805,7 @@ dilepton events in proton-proton collisions.</li>
  
 </ul> 
  
-<a name="section17"></a> 
+<a name="section16"></a> 
 <h3>Heavy flavours and onium physics</h3> 
  
 With heavy flavours we here mean charm, bottom and top quarks. 
@@ -938,9 +882,14 @@ decay matrix element.</li>
 cross section at <i>e^+e^-</i> colliders as a function of the collider 
 energy, comparing the same set of alternatives as above.</li> 
  
+<li><code>main374.cc</code> with <code>main374.cmnd</code> (new): 
+study several distributions in <i>t-tbar</i> production and decay, 
+and provide them as tables, for comparisons between different top 
+threshold generators.</li> 
+ 
 </ul> 
  
-<a name="section18"></a> 
+<a name="section17"></a> 
 <h3>Standard Model</h3> 
  
 The Standard-Model selection, excluding the QCD and photon sectors 
@@ -959,7 +908,7 @@ channels and the charged multiplicity arising in each of them.</li>
  
 </ul> 
  
-<a name="section19"></a> 
+<a name="section18"></a> 
 <h3>Parton Showers</h3> 
  
 Parton showers are everywhere, and are taken for granted in the 
@@ -1021,7 +970,7 @@ photon-initiated gamma gamma &rarr; mu+ mu- at LHC.</li>
  
 </ul> 
  
-<a name="section20"></a> 
+<a name="section19"></a> 
 <h3>Heavy Ions </h3> 
  
 The Angantyr model is part of an effort to apply the strengths of PYTHIA 
@@ -1063,7 +1012,7 @@ analytic truth shapes and writing matplotlib plots.</li>
  
 </ul> 
  
-<a name="section21"></a> 
+<a name="section20"></a> 
 <h3>Hadronization variations</h3> 
  
 The Lund string model has been successful in many respects, but also 
@@ -1084,9 +1033,14 @@ framework.</li>
 thermal/exponential model for flavour production, compared with the 
 standard tunneling/Gaussian ansatz.</li> 
  
+<li><code>main444.cc</code> (new) : compare light-flavour and charm 
+hadron ratios as a function of multiplicity in pp and p-Pb, for Monash 
+and for colour reconnection combined with flavour ropes, using the 
+transverse-escape and string-tension saturation options.</li> 
+ 
 </ul> 
  
-<a name="section22"></a> 
+<a name="section21"></a> 
 <h3>Hadronic rescattering</h3> 
  
 In hadronic collisions, and even more so in heavy-ion ones, a major 
@@ -1140,7 +1094,7 @@ are produced, decay and rescatter.</li>
  
 </ul> 
  
-<a name="section23"></a> 
+<a name="section22"></a> 
 <h3>Cosmic rays</h3> 
  
 With the hadronic rescattering code added to PYTHIA, it becomes possible 
@@ -1186,7 +1140,7 @@ atmosphere is a realistic mix of nitrogen, oxygen and argon.</li>
  
 </ul> 
  
-<a name="section24"></a> 
+<a name="section23"></a> 
 <h3>BSM physics</h3> 
  
 The search for physics Beyond the Standard Model may well constitute 
@@ -1256,6 +1210,63 @@ demonstrates consistency of the Hidden Valley fragmentation framework,
 by comparing a scaled-up HV version of two-flavour (<i>u/d</i>) QCD 
 with its QCD original, for three different ways to set HV fragmentation 
 parameters.</li> 
+ 
+</ul> 
+ 
+<a name="section24"></a> 
+<h3>Python main programs</h3> 
+ 
+Core PYTHIA is entirely written in C++, but it can also be called from 
+other languages. Notably we provide an interface to Python. Here are a 
+few examples how this can be used, with Python code equivalent to some 
+of the C++ main programs. 
+ 
+<ul> 
+ 
+<li><code>main901.py</code> (was <code>main01.py</code>) : 
+a Python interface equivalent to <code>main101.cc</code>, i.e. a minimal 
+example.</li> 
+ 
+<li><code>main902.py</code> (was <code>main10.py</code>) : 
+a Python interface equivalent to <code>main222.cc</code>. Provides an 
+example of how to derive PYTHIA classes in Python.</li> 
+ 
+<li><code>main903.py</code> : 
+a Python interface equivalent to <code>main242.cc</code>. Demonstrates 
+usage of a PYTHIA plugin within the Python interface.</li> 
+ 
+<li><code>main904.py</code> (was <code>main39.py</code>) : 
+standalone Python code that parses the XML particle database and displays 
+data for a requested particle.</li> 
+ 
+<li><code>main905.py</code> (was <code>main34.py</code>) : 
+a Python interface equivalent to <code>main154.cc</code>, 
+with interface to Madgraph.</li> 
+ 
+<li><code>main906.cc</code> (new) : 
+illustrates how a user can compile a simple Pythia wrapper class 
+written in C++ (studying total cross sections) as a shared 
+library.</li> 
+ 
+<li><code>main906.py</code> (new) : 
+Python script studying total cross sections that accesses Pythia via 
+the simple C++ Pythia wrapper class <code>main906Lib.cc</code>. This 
+wrapper module must be compiled with <code>make 
+libmain906Lib.so</code>.</li> 
+ 
+<li><code>main907.py</code> (new) : 
+generates batches of events via an interface with Awkward array.</li> 
+ 
+<li><code>main908.py</code> (new) : 
+further examples on how to work with events via the Awkward array 
+interface.</li> 
+ 
+<li><code>main909.py</code> (new) : 
+equivalent of <code>main137</code> demonstrating the filtered HepMC 
+interface.</li> 
+ 
+<li><code>main910.py</code> (new) : 
+visualizes a Pythia event using the <code>Vistas</code> class.</li> 
  
 </ul> 
  
@@ -1400,11 +1411,11 @@ Table for the translation from the old Python names to the new ones:
 <br/><br/> 
 <table> 
 <tr><th>old</th><th>new</th></tr> 
-<tr><td>main01.py</td><td>main291.py</td></tr> 
-<tr><td>main10.py</td><td>main293.py</td></tr> 
-<tr><td>main34.py</td><td>main295.py</td></tr> 
-<tr><td>main39.py</td><td>main294.py</td></tr> 
-<tr><td>main162.py</td><td>main292.py</td></tr> 
+<tr><td>main01.py</td><td>main901.py</td></tr> 
+<tr><td>main10.py</td><td>main903.py</td></tr> 
+<tr><td>main34.py</td><td>main905.py</td></tr> 
+<tr><td>main39.py</td><td>main904.py</td></tr> 
+<tr><td>main162.py</td><td>main902.py</td></tr> 
 </table> 
  
 </body>

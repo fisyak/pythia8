@@ -60,7 +60,7 @@
 	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
 #endif
 
-// Pythia8::PhaseSpace2to1tauy file:Pythia8/PhaseSpace.h line:315
+// Pythia8::PhaseSpace2to1tauy file:Pythia8/PhaseSpace.h line:316
 struct PyCallBack_Pythia8_PhaseSpace2to1tauy : public Pythia8::PhaseSpace2to1tauy {
 	using Pythia8::PhaseSpace2to1tauy::PhaseSpace2to1tauy;
 
@@ -248,7 +248,7 @@ struct PyCallBack_Pythia8_PhaseSpace2to1tauy : public Pythia8::PhaseSpace2to1tau
 	}
 };
 
-// Pythia8::PhaseSpace2to2tauyz file:Pythia8/PhaseSpace.h line:344
+// Pythia8::PhaseSpace2to2tauyz file:Pythia8/PhaseSpace.h line:345
 struct PyCallBack_Pythia8_PhaseSpace2to2tauyz : public Pythia8::PhaseSpace2to2tauyz {
 	using Pythia8::PhaseSpace2to2tauyz::PhaseSpace2to2tauyz;
 
@@ -436,7 +436,7 @@ struct PyCallBack_Pythia8_PhaseSpace2to2tauyz : public Pythia8::PhaseSpace2to2ta
 	}
 };
 
-// Pythia8::PhaseSpace2to2elastic file:Pythia8/PhaseSpace.h line:392
+// Pythia8::PhaseSpace2to2elastic file:Pythia8/PhaseSpace.h line:393
 struct PyCallBack_Pythia8_PhaseSpace2to2elastic : public Pythia8::PhaseSpace2to2elastic {
 	using Pythia8::PhaseSpace2to2elastic::PhaseSpace2to2elastic;
 
@@ -624,7 +624,7 @@ struct PyCallBack_Pythia8_PhaseSpace2to2elastic : public Pythia8::PhaseSpace2to2
 	}
 };
 
-// Pythia8::PhaseSpace2to2diffractive file:Pythia8/PhaseSpace.h line:428
+// Pythia8::PhaseSpace2to2diffractive file:Pythia8/PhaseSpace.h line:429
 struct PyCallBack_Pythia8_PhaseSpace2to2diffractive : public Pythia8::PhaseSpace2to2diffractive {
 	using Pythia8::PhaseSpace2to2diffractive::PhaseSpace2to2diffractive;
 
@@ -812,7 +812,7 @@ struct PyCallBack_Pythia8_PhaseSpace2to2diffractive : public Pythia8::PhaseSpace
 	}
 };
 
-// Pythia8::PhaseSpace2to3diffractive file:Pythia8/PhaseSpace.h line:475
+// Pythia8::PhaseSpace2to3diffractive file:Pythia8/PhaseSpace.h line:476
 struct PyCallBack_Pythia8_PhaseSpace2to3diffractive : public Pythia8::PhaseSpace2to3diffractive {
 	using Pythia8::PhaseSpace2to3diffractive::PhaseSpace2to3diffractive;
 
@@ -1000,7 +1000,7 @@ struct PyCallBack_Pythia8_PhaseSpace2to3diffractive : public Pythia8::PhaseSpace
 	}
 };
 
-// Pythia8::PhaseSpace2to2nondiffractive file:Pythia8/PhaseSpace.h line:511
+// Pythia8::PhaseSpace2to2nondiffractive file:Pythia8/PhaseSpace.h line:512
 struct PyCallBack_Pythia8_PhaseSpace2to2nondiffractive : public Pythia8::PhaseSpace2to2nondiffractive {
 	using Pythia8::PhaseSpace2to2nondiffractive::PhaseSpace2to2nondiffractive;
 
@@ -1188,7 +1188,7 @@ struct PyCallBack_Pythia8_PhaseSpace2to2nondiffractive : public Pythia8::PhaseSp
 	}
 };
 
-// Pythia8::PhaseSpace2to3tauycyl file:Pythia8/PhaseSpace.h line:536
+// Pythia8::PhaseSpace2to3tauycyl file:Pythia8/PhaseSpace.h line:537
 struct PyCallBack_Pythia8_PhaseSpace2to3tauycyl : public Pythia8::PhaseSpace2to3tauycyl {
 	using Pythia8::PhaseSpace2to3tauycyl::PhaseSpace2to3tauycyl;
 
@@ -1376,7 +1376,7 @@ struct PyCallBack_Pythia8_PhaseSpace2to3tauycyl : public Pythia8::PhaseSpace2to3
 	}
 };
 
-// Pythia8::PhaseSpace2to3yyycyl file:Pythia8/PhaseSpace.h line:574
+// Pythia8::PhaseSpace2to3yyycyl file:Pythia8/PhaseSpace.h line:575
 struct PyCallBack_Pythia8_PhaseSpace2to3yyycyl : public Pythia8::PhaseSpace2to3yyycyl {
 	using Pythia8::PhaseSpace2to3yyycyl::PhaseSpace2to3yyycyl;
 
@@ -1566,7 +1566,7 @@ struct PyCallBack_Pythia8_PhaseSpace2to3yyycyl : public Pythia8::PhaseSpace2to3y
 
 void bind_Pythia8_PhaseSpace(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
-	{ // Pythia8::PhaseSpace2to1tauy file:Pythia8/PhaseSpace.h line:315
+	{ // Pythia8::PhaseSpace2to1tauy file:Pythia8/PhaseSpace.h line:316
 		pybind11::class_<Pythia8::PhaseSpace2to1tauy, std::shared_ptr<Pythia8::PhaseSpace2to1tauy>, PyCallBack_Pythia8_PhaseSpace2to1tauy, Pythia8::PhaseSpace> cl(M("Pythia8"), "PhaseSpace2to1tauy", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::PhaseSpace2to1tauy(); }, [](){ return new PyCallBack_Pythia8_PhaseSpace2to1tauy(); } ) );
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_PhaseSpace2to1tauy const &o){ return new PyCallBack_Pythia8_PhaseSpace2to1tauy(o); } ) );
@@ -1578,7 +1578,7 @@ void bind_Pythia8_PhaseSpace(std::function< pybind11::module &(std::string const
 		cl.def("finalKin", (bool (Pythia8::PhaseSpace2to1tauy::*)()) &Pythia8::PhaseSpace2to1tauy::finalKin, "C++: Pythia8::PhaseSpace2to1tauy::finalKin() --> bool");
 		cl.def("assign", (class Pythia8::PhaseSpace2to1tauy & (Pythia8::PhaseSpace2to1tauy::*)(const class Pythia8::PhaseSpace2to1tauy &)) &Pythia8::PhaseSpace2to1tauy::operator=, "C++: Pythia8::PhaseSpace2to1tauy::operator=(const class Pythia8::PhaseSpace2to1tauy &) --> class Pythia8::PhaseSpace2to1tauy &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::PhaseSpace2to2tauyz file:Pythia8/PhaseSpace.h line:344
+	{ // Pythia8::PhaseSpace2to2tauyz file:Pythia8/PhaseSpace.h line:345
 		pybind11::class_<Pythia8::PhaseSpace2to2tauyz, std::shared_ptr<Pythia8::PhaseSpace2to2tauyz>, PyCallBack_Pythia8_PhaseSpace2to2tauyz, Pythia8::PhaseSpace> cl(M("Pythia8"), "PhaseSpace2to2tauyz", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::PhaseSpace2to2tauyz(); }, [](){ return new PyCallBack_Pythia8_PhaseSpace2to2tauyz(); } ) );
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_PhaseSpace2to2tauyz const &o){ return new PyCallBack_Pythia8_PhaseSpace2to2tauyz(o); } ) );
@@ -1593,7 +1593,7 @@ void bind_Pythia8_PhaseSpace(std::function< pybind11::module &(std::string const
 		cl.def("weightGammaPDFApprox", (double (Pythia8::PhaseSpace2to2tauyz::*)()) &Pythia8::PhaseSpace2to2tauyz::weightGammaPDFApprox, "C++: Pythia8::PhaseSpace2to2tauyz::weightGammaPDFApprox() --> double");
 		cl.def("assign", (class Pythia8::PhaseSpace2to2tauyz & (Pythia8::PhaseSpace2to2tauyz::*)(const class Pythia8::PhaseSpace2to2tauyz &)) &Pythia8::PhaseSpace2to2tauyz::operator=, "C++: Pythia8::PhaseSpace2to2tauyz::operator=(const class Pythia8::PhaseSpace2to2tauyz &) --> class Pythia8::PhaseSpace2to2tauyz &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::PhaseSpace2to2elastic file:Pythia8/PhaseSpace.h line:392
+	{ // Pythia8::PhaseSpace2to2elastic file:Pythia8/PhaseSpace.h line:393
 		pybind11::class_<Pythia8::PhaseSpace2to2elastic, std::shared_ptr<Pythia8::PhaseSpace2to2elastic>, PyCallBack_Pythia8_PhaseSpace2to2elastic, Pythia8::PhaseSpace> cl(M("Pythia8"), "PhaseSpace2to2elastic", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::PhaseSpace2to2elastic(); }, [](){ return new PyCallBack_Pythia8_PhaseSpace2to2elastic(); } ) );
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_PhaseSpace2to2elastic const &o){ return new PyCallBack_Pythia8_PhaseSpace2to2elastic(o); } ) );
@@ -1606,7 +1606,7 @@ void bind_Pythia8_PhaseSpace(std::function< pybind11::module &(std::string const
 		cl.def("isResolved", (bool (Pythia8::PhaseSpace2to2elastic::*)() const) &Pythia8::PhaseSpace2to2elastic::isResolved, "C++: Pythia8::PhaseSpace2to2elastic::isResolved() const --> bool");
 		cl.def("assign", (class Pythia8::PhaseSpace2to2elastic & (Pythia8::PhaseSpace2to2elastic::*)(const class Pythia8::PhaseSpace2to2elastic &)) &Pythia8::PhaseSpace2to2elastic::operator=, "C++: Pythia8::PhaseSpace2to2elastic::operator=(const class Pythia8::PhaseSpace2to2elastic &) --> class Pythia8::PhaseSpace2to2elastic &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::PhaseSpace2to2diffractive file:Pythia8/PhaseSpace.h line:428
+	{ // Pythia8::PhaseSpace2to2diffractive file:Pythia8/PhaseSpace.h line:429
 		pybind11::class_<Pythia8::PhaseSpace2to2diffractive, std::shared_ptr<Pythia8::PhaseSpace2to2diffractive>, PyCallBack_Pythia8_PhaseSpace2to2diffractive, Pythia8::PhaseSpace> cl(M("Pythia8"), "PhaseSpace2to2diffractive", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::PhaseSpace2to2diffractive(); }, [](){ return new PyCallBack_Pythia8_PhaseSpace2to2diffractive(); } ), "doc");
 		cl.def( pybind11::init( [](bool const & a0){ return new Pythia8::PhaseSpace2to2diffractive(a0); }, [](bool const & a0){ return new PyCallBack_Pythia8_PhaseSpace2to2diffractive(a0); } ), "doc");
@@ -1622,7 +1622,7 @@ void bind_Pythia8_PhaseSpace(std::function< pybind11::module &(std::string const
 		cl.def("isResolved", (bool (Pythia8::PhaseSpace2to2diffractive::*)() const) &Pythia8::PhaseSpace2to2diffractive::isResolved, "C++: Pythia8::PhaseSpace2to2diffractive::isResolved() const --> bool");
 		cl.def("assign", (class Pythia8::PhaseSpace2to2diffractive & (Pythia8::PhaseSpace2to2diffractive::*)(const class Pythia8::PhaseSpace2to2diffractive &)) &Pythia8::PhaseSpace2to2diffractive::operator=, "C++: Pythia8::PhaseSpace2to2diffractive::operator=(const class Pythia8::PhaseSpace2to2diffractive &) --> class Pythia8::PhaseSpace2to2diffractive &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::PhaseSpace2to3diffractive file:Pythia8/PhaseSpace.h line:475
+	{ // Pythia8::PhaseSpace2to3diffractive file:Pythia8/PhaseSpace.h line:476
 		pybind11::class_<Pythia8::PhaseSpace2to3diffractive, std::shared_ptr<Pythia8::PhaseSpace2to3diffractive>, PyCallBack_Pythia8_PhaseSpace2to3diffractive, Pythia8::PhaseSpace> cl(M("Pythia8"), "PhaseSpace2to3diffractive", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::PhaseSpace2to3diffractive(); }, [](){ return new PyCallBack_Pythia8_PhaseSpace2to3diffractive(); } ) );
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_PhaseSpace2to3diffractive const &o){ return new PyCallBack_Pythia8_PhaseSpace2to3diffractive(o); } ) );
@@ -1635,7 +1635,7 @@ void bind_Pythia8_PhaseSpace(std::function< pybind11::module &(std::string const
 		cl.def("isResolved", (bool (Pythia8::PhaseSpace2to3diffractive::*)() const) &Pythia8::PhaseSpace2to3diffractive::isResolved, "C++: Pythia8::PhaseSpace2to3diffractive::isResolved() const --> bool");
 		cl.def("assign", (class Pythia8::PhaseSpace2to3diffractive & (Pythia8::PhaseSpace2to3diffractive::*)(const class Pythia8::PhaseSpace2to3diffractive &)) &Pythia8::PhaseSpace2to3diffractive::operator=, "C++: Pythia8::PhaseSpace2to3diffractive::operator=(const class Pythia8::PhaseSpace2to3diffractive &) --> class Pythia8::PhaseSpace2to3diffractive &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::PhaseSpace2to2nondiffractive file:Pythia8/PhaseSpace.h line:511
+	{ // Pythia8::PhaseSpace2to2nondiffractive file:Pythia8/PhaseSpace.h line:512
 		pybind11::class_<Pythia8::PhaseSpace2to2nondiffractive, std::shared_ptr<Pythia8::PhaseSpace2to2nondiffractive>, PyCallBack_Pythia8_PhaseSpace2to2nondiffractive, Pythia8::PhaseSpace> cl(M("Pythia8"), "PhaseSpace2to2nondiffractive", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::PhaseSpace2to2nondiffractive(); }, [](){ return new PyCallBack_Pythia8_PhaseSpace2to2nondiffractive(); } ) );
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_PhaseSpace2to2nondiffractive const &o){ return new PyCallBack_Pythia8_PhaseSpace2to2nondiffractive(o); } ) );
@@ -1646,7 +1646,7 @@ void bind_Pythia8_PhaseSpace(std::function< pybind11::module &(std::string const
 		cl.def("finalKin", (bool (Pythia8::PhaseSpace2to2nondiffractive::*)()) &Pythia8::PhaseSpace2to2nondiffractive::finalKin, "C++: Pythia8::PhaseSpace2to2nondiffractive::finalKin() --> bool");
 		cl.def("assign", (class Pythia8::PhaseSpace2to2nondiffractive & (Pythia8::PhaseSpace2to2nondiffractive::*)(const class Pythia8::PhaseSpace2to2nondiffractive &)) &Pythia8::PhaseSpace2to2nondiffractive::operator=, "C++: Pythia8::PhaseSpace2to2nondiffractive::operator=(const class Pythia8::PhaseSpace2to2nondiffractive &) --> class Pythia8::PhaseSpace2to2nondiffractive &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::PhaseSpace2to3tauycyl file:Pythia8/PhaseSpace.h line:536
+	{ // Pythia8::PhaseSpace2to3tauycyl file:Pythia8/PhaseSpace.h line:537
 		pybind11::class_<Pythia8::PhaseSpace2to3tauycyl, std::shared_ptr<Pythia8::PhaseSpace2to3tauycyl>, PyCallBack_Pythia8_PhaseSpace2to3tauycyl, Pythia8::PhaseSpace> cl(M("Pythia8"), "PhaseSpace2to3tauycyl", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::PhaseSpace2to3tauycyl(); }, [](){ return new PyCallBack_Pythia8_PhaseSpace2to3tauycyl(); } ) );
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_PhaseSpace2to3tauycyl const &o){ return new PyCallBack_Pythia8_PhaseSpace2to3tauycyl(o); } ) );
@@ -1658,7 +1658,7 @@ void bind_Pythia8_PhaseSpace(std::function< pybind11::module &(std::string const
 		cl.def("finalKin", (bool (Pythia8::PhaseSpace2to3tauycyl::*)()) &Pythia8::PhaseSpace2to3tauycyl::finalKin, "C++: Pythia8::PhaseSpace2to3tauycyl::finalKin() --> bool");
 		cl.def("assign", (class Pythia8::PhaseSpace2to3tauycyl & (Pythia8::PhaseSpace2to3tauycyl::*)(const class Pythia8::PhaseSpace2to3tauycyl &)) &Pythia8::PhaseSpace2to3tauycyl::operator=, "C++: Pythia8::PhaseSpace2to3tauycyl::operator=(const class Pythia8::PhaseSpace2to3tauycyl &) --> class Pythia8::PhaseSpace2to3tauycyl &", pybind11::return_value_policy::reference, pybind11::arg(""));
 	}
-	{ // Pythia8::PhaseSpace2to3yyycyl file:Pythia8/PhaseSpace.h line:574
+	{ // Pythia8::PhaseSpace2to3yyycyl file:Pythia8/PhaseSpace.h line:575
 		pybind11::class_<Pythia8::PhaseSpace2to3yyycyl, std::shared_ptr<Pythia8::PhaseSpace2to3yyycyl>, PyCallBack_Pythia8_PhaseSpace2to3yyycyl, Pythia8::PhaseSpace> cl(M("Pythia8"), "PhaseSpace2to3yyycyl", "");
 		cl.def( pybind11::init( [](){ return new Pythia8::PhaseSpace2to3yyycyl(); }, [](){ return new PyCallBack_Pythia8_PhaseSpace2to3yyycyl(); } ) );
 		cl.def( pybind11::init( [](PyCallBack_Pythia8_PhaseSpace2to3yyycyl const &o){ return new PyCallBack_Pythia8_PhaseSpace2to3yyycyl(o); } ) );

@@ -55,6 +55,9 @@ if [ "$ARCH" = "aarch64" ] || [ "$ARCH" = "arm64" ]; then
     GCC_LINUX=aarch64-redhat-linux
 fi
 
+# Use a fixed locale so file globs sort the same always.
+export LC_ALL=C
+
 ################################################################################
 # FUNCTION: Create the bindings.
 ################################################################################
@@ -348,17 +351,17 @@ features are included:
 
 BLOCKTEXT
 if [ "$USER_SET" = true ]; then cat > $BINDER_DOC << BLOCKTEXT
-* A custom user interface to PYTHiA has been defined. See main01.py for
-  a direct Python translation of the C++ main01.cc example.
+* A custom user interface to PYTHIA has been defined. See main901.py for
+  a direct Python translation of the C++ main101.cc example.
 BLOCKTEXT
 elif [ "$PART_SET" = true ]; then cat > $BINDER_DOC << BLOCKTEXT
 * A limited subset of PYTHIA classes and functions are available. See
-  main291.py for a direct Python translation of the C++ main101.cc
+  main901.py for a direct Python translation of the C++ main101.cc
   example. To generate the full Python bindings, use "generate --full"
   in the "plugins/python" directory.
 BLOCKTEXT
 else cat > $BINDER_DOC << BLOCKTEXT
-* All PYTHIA classes and functions are available. See main291.py for
+* All PYTHIA classes and functions are available. See main901.py for
   a direct Python translation of the C++ main101.cc example.
 BLOCKTEXT
 fi
@@ -383,8 +386,8 @@ cat > $BINDER_DOC << BLOCKTEXT
   function in Python. Note this means that a string representation via
   str is also available for these classes in Python.
 * Derived classes in Python can be passed back to PYTHIA, and should
-  be available for all classes. See main10.py for a direct Python
-  translation of the C++ main10.cc example which uses a derived class
+  be available for all classes. See main903.py for a direct Python
+  translation of the C++ main242.cc example which uses a derived class
   from the UserHooks class to veto events.
 * The constant Pythia::info member is available as
   Pythia::infoPython. Note, this creates a new instance of the Info

@@ -283,6 +283,9 @@ public:
   // Set the incoming ids for diffraction.
   virtual void setIdInDiff(int, int) {}
 
+  // Extra call for toponium model 4.
+  virtual double findTopRes(double) {return 0.;}
+
 protected:
 
   // Constructor.
@@ -648,8 +651,11 @@ public:
 
   // Initialization setup - read in necessary settings.
   void setup( int topModelIn, double mtIn, double gammatIn,
-    double gammatGreenIn, double thrRegionIn, double singletFracIn,
+    double gammatGreenIn, double thresholdRegionIn, double singletFracIn,
     int alphasOrder, double alphasValue, int nTermsIn, Info* infoPtrIn);
+
+  // Find resonance region for model 4.
+  double findTopRes( double eIn);
 
   // Cross section enhancement factor, combined.
   double multiplySigmaBy( double mHat, double m3, double m4);
@@ -661,18 +667,23 @@ public:
   double imGreenOct(double eNow, double mtNow);
 
   // Set up information to handle angular distributions in toponium decay.
-  double weightTopDecay( Event& process);
+  double weightTopDecay( int topAngles, Event& process);
 
-  // Matrix element for decay angles in pseudoscalar toponium-like state.
-  double matrixElementP2bbveevmumu(const Event& work,
+  // Matrix element for decay angles in correlated ttbar pair.
+  double matrixElementX2bbveevmumu( int topAngles, const Event& work,
     int ib, int ibb, int ive, int ie, int ivm, int im);
+
+  // Overestimate of the matrix element over the decay angles,
+  // at fixed sHat, t, tbar, W+, W-, b and bbar masses.
+  double wtMaxTopDecay( int topAngles, double sHat, double m3, double m4,
+    double mWp, double mWm, double mbp, double mbm);
 
 private:
 
   // Commonly available variables.
-  int    topModel{0}, nTerms{20}, nTermsNow{20};
+  int    topModel{0}, nTerms{20}, nTermsNow{20}, nResNow{0};
   double mt{0}, gammat{0}, gammatGreen{0}, gammatSum{0}, thrRegion{0},
-    singletFrac{0}, alps{0};
+    singletFrac{0}, alps{0}, eRes[21], rRes[21], wRes[21];
 
   // Need alphaStrong with special scale.
   AlphaStrong alphas{};

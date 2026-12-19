@@ -220,15 +220,15 @@ bool HVStringZ::init() {
 
 //--------------------------------------------------------------------------
 
-// Generate the fraction z that the next hadron will take using Lund/Bowler.
+// Shape parameters of the Lund/Bowler fragmentation function, used by
+// StringZ::zFrag to generate z, and for reweighting.
 
-double HVStringZ::zFrag( int idOld, int , double mT2) {
+void HVStringZ::initShape(double mT2) {
 
-  // Shape parameters of Lund symmetric fragmentation function.
-  bShape = bLund * mT2;
-  double rFactNow = rFactBowler[ abs(idOld) % 10 ];
-  cShape = 1. + rFactNow * bLund * pow2(particleDataPtr->m0( idOld));
-  return zLund( aLund, bShape, cShape);
+  // Standard shape parameters, with the HV Bowler factor for flavour i.
+  StringZ::initShape(mT2);
+  cShape += rFactBowler[idFrag % 10 - 1] * bNow
+    * pow2(particleDataPtr->m0(idFrag));
 
 }
 
@@ -295,6 +295,10 @@ bool HiddenValleyFragmentation::init(
   hvZSel.preinit( setabsigma, rescalebsigma, mVecRatio);
   hvZSel.init();
 
+  // Initialize the fragmentation weights from the HV pT and z selectors.
+  infoPtr->weightContainerPtr->weightsFragmentationHV.initHV(
+    &hvZSel, &hvPTSel);
+
   // Initialize auxiliary administrative class. Rescale QCD mass parameters.
   hvColConfig.init(infoPtr, &hvFlavSel, mVecRatio);
 
@@ -324,6 +328,9 @@ bool HiddenValleyFragmentation::fragment(int iSub, ColConfig&,
 
   // Extract HV-particles from event to hvEvent. Done if none found.
   if (!extractHVevent(event)) return true;
+
+  // Reset the HV weights.
+  infoPtr->weightContainerPtr->weightsFragmentationHV.clear();
 
   // Trace HV-colours of hidden partons.
   if (!traceHVcols()) return false;

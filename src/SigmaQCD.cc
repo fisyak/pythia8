@@ -420,10 +420,19 @@ void Sigma2gg2QQbar::initProc() {
   // Secondary open width fraction.
   openFracPair = particleDataPtr->resOpenFrac(idNew, -idNew);
 
-  // Special top threshold enhancement modelling.
-  topModel      = (idNew == 6) ? mode("TopThreshold:model") : 0;
-  ggSingletFrac = (idNew == 6) ? parm("TopThreshold:ggSingletFrac") : 0.;
-  if (topModel > 0) {
+  // Special top threshold enhancement modelling
+  // and correlated top decay angles.
+  topModel  = (idNew == 6) ? mode("TopThreshold:model") : 0;
+  topAngles = (idNew == 6 && topModel > -1) ? mode("TopPair:ggAngles") : 0;
+
+  // Set up auxiliary parameters.
+  ggSingletFrac = (idNew == 6 && topModel > -1)
+                ? parm("TopThreshold:ggSingletFrac") : 0.;
+  if (topAngles > 0) {
+    eBegDamp  = parm("TopPair:ggAnglesBeginDamp");
+    eEndDamp  = parm("TopPair:ggAnglesEndDamp");
+  }
+  if (topModel > 0 || topAngles > 0) {
     double mt          = particleDataPtr->m0(6);
     double gammat      = particleDataPtr->mWidth(6);
     double gammatGreen = parm("TopThreshold:tWidthGreen");
@@ -433,13 +442,6 @@ void Sigma2gg2QQbar::initProc() {
     int    nTerms      = mode("TopThreshold:nTerms");
     topThreshold.setup( topModel, mt, gammat, gammatGreen, thrRegion,
       ggSingletFrac, alphasOrder, alphasValue, nTerms, infoPtr);
-  }
-
-  // Special correlated top decay angles.
-  topAngles   = (idNew == 6) ? flag("TopThreshold:pseudoscalar") : 0;
-  if (topAngles) {
-    eBegDamp  = parm("TopThreshold:psEBeginDamp");
-    eEndDamp  = parm("TopThreshold:psEEndDamp");
   }
 
 }
@@ -497,11 +499,11 @@ void Sigma2gg2QQbar::setIdColAcol() {
   // Select whether to correlate t+tbar decays as in a pseudoscalar state.
   // (Should be done here rather than in weightDecay, since the latter
   // can be called repeatedly, while the choice should only be made once.)
-  topAnglesNow = false;
-  if (topAngles) {
-    if (infoPtr->toponiumE < eBegDamp) topAnglesNow = true;
+  topAnglesNow = 0;
+  if (topAngles > 0) {
+    if (infoPtr->toponiumE < eBegDamp) topAnglesNow = topAngles;
     else if (infoPtr->toponiumE < eEndDamp && infoPtr->toponiumE - eBegDamp
-      < rndmPtr->flat() * (eEndDamp - eBegDamp)) topAnglesNow = true;
+      < rndmPtr->flat() * (eEndDamp - eBegDamp)) topAnglesNow = topAngles;
   }
 
 }
@@ -514,9 +516,9 @@ double Sigma2gg2QQbar::weightDecay( Event& process, int iResBeg,
   int iResEnd) {
 
   // Pseudoscalar "toponium" state near threshold has special handling.
-  if (topAnglesNow) {
+  if (topAnglesNow > 0) {
     if (iResBeg == 5 && iResEnd == 6)
-      return topThreshold.weightTopDecay( process);
+      return topThreshold.weightTopDecay( topAnglesNow, process);
     else return 1.;
   }
 
@@ -554,10 +556,15 @@ void Sigma2qqbar2QQbar::initProc() {
   // Secondary open width fraction.
   openFracPair = particleDataPtr->resOpenFrac(idNew, -idNew);
 
-  // Special top threshold enhancement modelling.
-  topModel      = (idNew == 6) ? mode("TopThreshold:model") : 0;
-  qqSingletFrac = (idNew == 6) ? parm("TopThreshold:qqSingletFrac") : 0.;
-  if (topModel > 0) {
+  // Special top threshold enhancement modelling
+  // and correlated top decay angles.
+  topModel  = (idNew == 6) ? mode("TopThreshold:model") : 0;
+  topAngles = (idNew == 6 && topModel > -1) ? mode("TopPair:qqbarAngles") : 0;
+
+  // Set up auxiliary parameters.
+  qqSingletFrac = (idNew == 6 && topModel > -1)
+                ? parm("TopThreshold:qqSingletFrac") : 0.;
+  if (topModel > 0 || topAngles > 0) {
     double mt          = particleDataPtr->m0(6);
     double gammat      = particleDataPtr->mWidth(6);
     double gammatGreen = parm("TopThreshold:tWidthGreen");
@@ -623,7 +630,14 @@ void Sigma2qqbar2QQbar::setIdColAcol() {
 double Sigma2qqbar2QQbar::weightDecay( Event& process, int iResBeg,
   int iResEnd) {
 
-  // For top decay hand over to standard routine, else done.
+  // Vector ttbar state has special handling.
+  if (topAngles > 0) {
+    if (iResBeg == 5 && iResEnd == 6)
+      return topThreshold.weightTopDecay( topAngles, process);
+    else return 1.;
+  }
+
+  // For other top decays hand over to standard routine, else done.
   if (idNew == 6 && process[process[iResBeg].mother1()].idAbs() == 6)
        return weightTopDecay( process, iResBeg, iResEnd);
   else return 1.;

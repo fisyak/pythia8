@@ -526,7 +526,7 @@ public:
     nVertex       = 0;
     nChargeCons   = 0;
     nMotDau       = 0;
-    for (int i=0; i<2; i++) {
+    for (int i = 0; i < 2; i++) {
       nUnmatchedMass[i] = 0;
       nEPcons[i]        = 0;
     }
@@ -624,7 +624,9 @@ public:
     const vector<double> invariants, double phi,
     const vector<double> masses);
 
-  // 1->2 decay map for (already offshell) resonance decay
+  // 1->2 decay map for (already offshell) resonance decay, with (theta, phi)
+  // defined in resonance rest frame, with respect to its direction of motion
+  // (i.e., with respect to its helicity axis).
   bool map1to2RF(vector<Vec4>& pNew, const Vec4 pRes, double m1,
     double m2, double theta, double phi);
 

@@ -171,6 +171,7 @@ void bind_Pythia8_BeamParticle_1(std::function< pybind11::module &(std::string c
 		cl.def("isGamma", (bool (Pythia8::BeamParticle::*)() const) &Pythia8::BeamParticle::isGamma, "C++: Pythia8::BeamParticle::isGamma() const --> bool");
 		cl.def("hasResGamma", (bool (Pythia8::BeamParticle::*)() const) &Pythia8::BeamParticle::hasResGamma, "C++: Pythia8::BeamParticle::hasResGamma() const --> bool");
 		cl.def("hasVMDstate", (bool (Pythia8::BeamParticle::*)() const) &Pythia8::BeamParticle::hasVMDstate, "C++: Pythia8::BeamParticle::hasVMDstate() const --> bool");
+		cl.def("hasXGammaExt", (bool (Pythia8::BeamParticle::*)() const) &Pythia8::BeamParticle::hasXGammaExt, "C++: Pythia8::BeamParticle::hasXGammaExt() const --> bool");
 		cl.def("xMax", [](Pythia8::BeamParticle &o) -> double { return o.xMax(); }, "");
 		cl.def("xMax", (double (Pythia8::BeamParticle::*)(int)) &Pythia8::BeamParticle::xMax, "C++: Pythia8::BeamParticle::xMax(int) --> double", pybind11::arg("iSkip"));
 		cl.def("xfHard", (double (Pythia8::BeamParticle::*)(int, double, double)) &Pythia8::BeamParticle::xfHard, "C++: Pythia8::BeamParticle::xfHard(int, double, double) --> double", pybind11::arg("idIn"), pybind11::arg("x"), pybind11::arg("Q2"));
@@ -201,7 +202,7 @@ void bind_Pythia8_BeamParticle_1(std::function< pybind11::module &(std::string c
 		cl.def("sizeInit", (int (Pythia8::BeamParticle::*)() const) &Pythia8::BeamParticle::sizeInit, "C++: Pythia8::BeamParticle::sizeInit() const --> int");
 		cl.def("clear", (void (Pythia8::BeamParticle::*)()) &Pythia8::BeamParticle::clear, "C++: Pythia8::BeamParticle::clear() --> void");
 		cl.def("resetGamma", (void (Pythia8::BeamParticle::*)()) &Pythia8::BeamParticle::resetGamma, "C++: Pythia8::BeamParticle::resetGamma() --> void");
-		cl.def("resetGammaInLepton", (void (Pythia8::BeamParticle::*)()) &Pythia8::BeamParticle::resetGammaInLepton, "C++: Pythia8::BeamParticle::resetGammaInLepton() --> void");
+		cl.def("resetGammaInBeam", (void (Pythia8::BeamParticle::*)()) &Pythia8::BeamParticle::resetGammaInBeam, "C++: Pythia8::BeamParticle::resetGammaInBeam() --> void");
 		cl.def("append", [](Pythia8::BeamParticle &o, int const & a0, int const & a1, double const & a2) -> int { return o.append(a0, a1, a2); }, "", pybind11::arg("iPos"), pybind11::arg("idIn"), pybind11::arg("x"));
 		cl.def("append", (int (Pythia8::BeamParticle::*)(int, int, double, int)) &Pythia8::BeamParticle::append, "C++: Pythia8::BeamParticle::append(int, int, double, int) --> int", pybind11::arg("iPos"), pybind11::arg("idIn"), pybind11::arg("x"), pybind11::arg("companion"));
 		cl.def("popBack", (void (Pythia8::BeamParticle::*)()) &Pythia8::BeamParticle::popBack, "C++: Pythia8::BeamParticle::popBack() --> void");
@@ -239,8 +240,9 @@ void bind_Pythia8_BeamParticle_1(std::function< pybind11::module &(std::string c
 		cl.def("setGammaMode", (void (Pythia8::BeamParticle::*)(int)) &Pythia8::BeamParticle::setGammaMode, "C++: Pythia8::BeamParticle::setGammaMode(int) --> void", pybind11::arg("gammaModeIn"));
 		cl.def("getGammaMode", (int (Pythia8::BeamParticle::*)() const) &Pythia8::BeamParticle::getGammaMode, "C++: Pythia8::BeamParticle::getGammaMode() const --> int");
 		cl.def("isResolvedUnresolved", (bool (Pythia8::BeamParticle::*)() const) &Pythia8::BeamParticle::isResolvedUnresolved, "C++: Pythia8::BeamParticle::isResolvedUnresolved() const --> bool");
-		cl.def("initGammaInBeam", (void (Pythia8::BeamParticle::*)()) &Pythia8::BeamParticle::initGammaInBeam, "C++: Pythia8::BeamParticle::initGammaInBeam() --> void");
 		cl.def("gammaInBeam", (bool (Pythia8::BeamParticle::*)() const) &Pythia8::BeamParticle::gammaInBeam, "C++: Pythia8::BeamParticle::gammaInBeam() const --> bool");
+		cl.def("initGammaInBeam", (void (Pythia8::BeamParticle::*)()) &Pythia8::BeamParticle::initGammaInBeam, "C++: Pythia8::BeamParticle::initGammaInBeam() --> void");
+		cl.def("setXGammaExt", (void (Pythia8::BeamParticle::*)(bool)) &Pythia8::BeamParticle::setXGammaExt, "C++: Pythia8::BeamParticle::setXGammaExt(bool) --> void", pybind11::arg("hasExtXgm"));
 		cl.def("setVMDstate", [](Pythia8::BeamParticle &o, bool const & a0, int const & a1, double const & a2, double const & a3) -> void { return o.setVMDstate(a0, a1, a2, a3); }, "", pybind11::arg("isVMDIn"), pybind11::arg("idIn"), pybind11::arg("mIn"), pybind11::arg("scaleIn"));
 		cl.def("setVMDstate", (void (Pythia8::BeamParticle::*)(bool, int, double, double, bool)) &Pythia8::BeamParticle::setVMDstate, "C++: Pythia8::BeamParticle::setVMDstate(bool, int, double, double, bool) --> void", pybind11::arg("isVMDIn"), pybind11::arg("idIn"), pybind11::arg("mIn"), pybind11::arg("scaleIn"), pybind11::arg("reassignState"));
 		cl.def("pT2gamma2qqbar", (void (Pythia8::BeamParticle::*)(double)) &Pythia8::BeamParticle::pT2gamma2qqbar, "C++: Pythia8::BeamParticle::pT2gamma2qqbar(double) --> void", pybind11::arg("pT2in"));

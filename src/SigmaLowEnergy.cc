@@ -1617,6 +1617,10 @@ double SigmaCombined::sigmaPartial(int id1, int id2, double eCM12,
       if (idAbs2 == 22) idMod2 = 113;
       if (idAbs1 == 990) idMod1 = idAbs1;
       if (idAbs2 == 990) idMod2 = idAbs2;
+      // K_S^0 and K_L^0 as above: 130 would be mapped to the nonexistent
+      // 133, so take the K*^0 mass for both K^0 mixtures.
+      if (idAbs1 == 130 || idAbs1 == 310) idMod1 = 313;
+      if (idAbs2 == 130 || idAbs2 == 310) idMod2 = 313;
       if (idMod1 != idAbs1) m1 = particleDataPtr->m0(idMod1);
       if (idMod2 != idAbs2) m2 = particleDataPtr->m0(idMod2);
 

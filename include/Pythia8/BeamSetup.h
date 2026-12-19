@@ -49,7 +49,7 @@ public:
   bool setPDFAPtr( PDFPtr pdfAPtrIn );
   bool setPDFBPtr( PDFPtr pdfBPtrIn );
 
-  // Set photon fluxes externally. Used with option "PDF:lepton2gammaSet = 2".
+  // Set photon fluxes externally. Used with option "PDF:lepton2gammaSet = 0".
   bool setPhotonFluxPtr( PDFPtr photonFluxAIn, PDFPtr photonFluxBIn) {
     if ( photonFluxAIn ) pdfGamFluxAPtr = photonFluxAIn;
     if ( photonFluxBIn ) pdfGamFluxBPtr = photonFluxBIn;

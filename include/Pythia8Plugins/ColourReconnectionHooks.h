@@ -630,7 +630,7 @@ class TopReconUserHooks : public UserHooks {
 public:
 
   // Constructor.
-  TopReconUserHooks(Pythia*, Settings*, Logger*) {}
+  TopReconUserHooks(Pythia*, Settings*, Logger*) : iList(0), nRec(0) {}
 
   // Initialization. The following settings, prefixed with
   // "TopRecon:", are available.
@@ -981,7 +981,7 @@ void reconSettings(Settings *settingsPtr) {
   settingsPtr->addMode("MBRecon:mode", 0, true, true, 0, 2);
   settingsPtr->addMode("MBRecon:flip", 0, true, true, 0, 2);
   settingsPtr->addParm("MBRecon:dLamCut", 0, true, false, 0, 0);
-  settingsPtr->addParm("MBRecon:fracGluon", 1, true, false, 1, 0);
+  settingsPtr->addParm("MBRecon:fracGluon", 1, true, true, 0, 1);
   settingsPtr->addParm("MBRecon:m2Ref", 1, true, false, 0, 0);
   settingsPtr->addMode("TopRecon:mode", 0, true, true, 0, 5);
   settingsPtr->addParm("TopRecon:strength", 0, true, false, 0, 0);

@@ -87,7 +87,7 @@ class TrialGenerator {
   virtual void needsNewTrial();
 
   // Return the sector.
-  int getSector() {return (int)sectorSav;}
+  int getSector() {return int(sectorSav);}
 
  protected:
 

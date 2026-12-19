@@ -88,11 +88,11 @@ void VinciaWeights::init( bool doMergingIn ) {
   antFunTypeToKeyISR[XGSplitIF] = "split";
 
   // Clean up the names of requested variations.
-  for (int i = 0; i < (int)varLabels.size(); i++) {
+  for (int i = 0; i < int(varLabels.size()); i++) {
     int strBegin = varLabels[i].find_first_not_of(" ");
     if ((i == 0) && (varLabels[i].find("{") != string::npos)) strBegin += 1;
     int strEnd   = varLabels[i].find_last_not_of(" ");
-    if ((i == (int)varLabels.size()-1) && (varLabels[i].find("}") !=
+    if ((i == int(varLabels.size())-1) && (varLabels[i].find("}") !=
         string::npos)) strEnd -= 1;
     int strRange = strEnd - strBegin + 1;
     varLabels[i] = toLower(varLabels[i].substr(strBegin, strRange));
@@ -101,7 +101,7 @@ void VinciaWeights::init( bool doMergingIn ) {
   // Parse names of requested variations and check for keywords.
   varKeys.clear(); varKeys.resize(varLabels.size());
   varVals.clear(); varVals.resize(varLabels.size());
-  for (int i = 0; i < (int)varLabels.size(); i++) {
+  for (int i = 0; i < int(varLabels.size()); i++) {
     varKeys[i].clear(); varKeys[i].resize(0);
     varVals[i].clear(); varVals[i].resize(0);
     string var      = varLabels[i];
@@ -132,11 +132,11 @@ void VinciaWeights::init( bool doMergingIn ) {
 
   if (uncertaintyBands && (verbose >= Logger::REPORT)) {
     printOut("VinciaWeights", "List of variations, keywords and values:");
-    for (int i = 0; i < (int)varLabels.size(); i++) {
+    for (int i = 0; i < int(varLabels.size()); i++) {
       cout << "  " << varLabels[i] << " : ";
-      for (int j=0; j<(int)varVals[i].size(); j++) {
+      for (int j = 0; j < int(varVals[i].size()); j++) {
         cout << " " << varKeys[i][j] << " -> " << varVals[i][j];
-        if (j < (int)varVals[i].size() - 1) cout << ",";
+        if (j < int(varVals[i].size()) - 1) cout << ",";
       }
       cout << endl;
     }
@@ -144,11 +144,11 @@ void VinciaWeights::init( bool doMergingIn ) {
 
   // Safety check for non-sensible input.
   if (uncertaintyBands) {
-    for (int i = 0; i < (int)varKeys.size(); i++) {
-      for (int j = 0; j < (int)varKeys[i].size(); j++) {
+    for (int i = 0; i < int(varKeys.size()); i++) {
+      for (int j = 0; j < int(varKeys[i].size()); j++) {
         // Check input keywords against known ones.
         bool foundValidKey = false;
-        for (int k = 0; k < (int)allKeywords.size(); k++) {
+        for (int k = 0; k < int(allKeywords.size()); k++) {
           if (allKeywords[k] == varKeys[i][j]) {
             foundValidKey = true;
             // If a weight with this name does not yet exist, book one.
@@ -183,7 +183,7 @@ void VinciaWeights::scaleWeightVar(vector<double> pAccept, bool accept,
 }
 
 void VinciaWeights::scaleWeightVarAccept(vector<double> pAccept) {
-  for (int iWeight = 1; iWeight<getWeightsSize(); iWeight++) {
+  for (int iWeight = 1; iWeight < getWeightsSize(); iWeight++) {
     double pAcceptVar = pAccept[iWeight];
     if (pAcceptVar > PACCEPTVARMAX) pAcceptVar = PACCEPTVARMAX;
     reweightValueByIndex( iWeight, pAcceptVar/pAccept[0] );
@@ -191,7 +191,7 @@ void VinciaWeights::scaleWeightVarAccept(vector<double> pAccept) {
 }
 
 void VinciaWeights::scaleWeightVarReject(vector<double> pAccept) {
-  for (int iWeight = 1; iWeight<getWeightsSize(); iWeight++) {
+  for (int iWeight = 1; iWeight < getWeightsSize(); iWeight++) {
     double pAcceptVar = pAccept[iWeight];
     if (pAcceptVar > PACCEPTVARMAX) pAcceptVar = PACCEPTVARMAX;
     double reWeight = (1.0-pAcceptVar)/(1.0-pAccept[0]);

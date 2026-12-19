@@ -10,8 +10,8 @@
 #define Pythia8_Pythia_H
 
 // Version number defined for use in macros and for consistency checks.
-#define PYTHIA_VERSION 8.318
-#define PYTHIA_VERSION_INTEGER 8318
+#define PYTHIA_VERSION 8.319
+#define PYTHIA_VERSION_INTEGER 8319
 
 // Header files for the Pythia class and for what else the user may need.
 #include "Pythia8/Analysis.h"
@@ -130,7 +130,7 @@ public:
   inline bool setPDFBPtr( PDFPtr pdfBPtrIn ) {
     return beamSetup.setPDFBPtr( pdfBPtrIn); }
 
-  // Set photon fluxes externally. Used with option "PDF:lepton2gammaSet = 2".
+  // Set photon fluxes externally. Used with option "PDF:lepton2gammaSet = 0".
   inline bool setPhotonFluxPtr(PDFPtr photonFluxAIn, PDFPtr photonFluxBIn) {
     return beamSetup.setPhotonFluxPtr( photonFluxAIn, photonFluxBIn); }
 

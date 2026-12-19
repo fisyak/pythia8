@@ -395,11 +395,12 @@ Sudakov-like events.</parm>
 This enhances the probability for all branchings that increase the 
 number of bottom quarks (i.e., FSR <ei>g&rarr;bb</ei> splittings and 
 the corresponding ISR flavour-excitation process). Note: this factor 
-is applied on top of <code>Vincia:biasAll</code>.</parm> 
+is applied on top of <code>Vincia:enhanceFacAll</code>.</parm> 
  
 <parm name="Vincia:enhanceFacCharm" default="1.0" min="1.0" max="100.0"> 
 Same as <code>Vincia:enhanceFacBottom</code> but for charm quarks. 
-Note: this factor is applied on top of <code>Vincia:biasAll</code>.</parm> 
+Note: this factor is applied on top of 
+<code>Vincia:enhanceFacAll</code>.</parm> 
  
 <parm name="Vincia:enhanceCutoff" default="10.0" min="0.0" max="1000.0"> 
 Do not apply enhancement factors to branchings below this 

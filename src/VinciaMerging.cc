@@ -81,7 +81,8 @@ void VinciaMerging::statistics() {
 
   if (doMerging && verbose >= Logger::NORMAL) {
     int nVetoInMain = mergingHooksPtr->getNumberVetoedInMainShower();
-    int nc1 = 0, nc2 = 0;
+    int nc1 = 0;
+    int nc2 = 0;
     cout << endl;
     cout << " *--------  VINCIA Merging Statistics  -----------------------"
          << "-----------------------------------------------------* \n";
@@ -91,43 +92,43 @@ void VinciaMerging::statistics() {
     nc2 = int((std::to_string(nTotal)).size());
     cout << " | Failed merging scale cut " << nBelowMS << " / " << nTotal
          << " events";
-    for (int ws(0); ws<77-nc1-nc2; ++ws) cout << " ";
+    for (int ws = 0; ws < 77-nc1-nc2; ++ws) cout << " ";
     cout << "|" << endl;
     cout << " |                                                       "
          << "                                                          | \n";
     nc1 = int((std::to_string(nVeto+nVetoInMain)).size());
     cout << " | Vetoed in total          " << nVeto + nVetoInMain
          << " / " << nTotal << " events";
-    for (int ws(0); ws<77-nc1-nc2; ++ws) cout << " ";
+    for (int ws = 0; ws < 77-nc1-nc2; ++ws) cout << " ";
     cout << "|" << endl;
     nc1 = int((std::to_string(nVeto)).size());
     cout << " |        in trial shower   " << nVeto << " / " << nTotal
          << " events";
-    for (int ws(0); ws<77-nc1-nc2; ++ws) cout << " ";
+    for (int ws = 0; ws < 77-nc1-nc2; ++ws) cout << " ";
     cout << "|" << endl;
     nc1 = int((std::to_string(nVetoInMain)).size());
     cout << " |        in main shower    " << nVetoInMain << " / " << nTotal
          << " events";
-    for (int ws(0); ws<77-nc1-nc2; ++ws) cout << " ";
+    for (int ws = 0; ws < 77-nc1-nc2; ++ws) cout << " ";
     cout << "|" << endl;
     cout << " |                                                       "
          << "                                                          | \n";
     cout << " | Vetoed in trial shower by multiplicity:               "
          << "                                                          | \n";
-    for (int i=0; i<=nMaxJets; ++i) {
+    for (int i = 0; i <= nMaxJets; ++i) {
       nc1 = int((std::to_string(nVetoByMult[i])).size());
       nc2 = int((std::to_string(nTotalByMult[i])).size());
       cout <<" |   Born + "<< i<< " jets: "
            <<" vetoed " << nVetoByMult[i]
            << " / " << nTotalByMult[i];
-      for (int ws(0); ws<84-nc1-nc2; ++ws) cout << " ";
+      for (int ws = 0; ws < 84-nc1-nc2; ++ws) cout << " ";
       cout << "|" << endl;
     }
     cout << " |                                                       "
          << "                                                          | \n";
     string nAbortStr = std::to_string(nAbort);
     cout << " | Aborted " << nAbortStr << " events ";
-    for (int ws(0); ws<96-int(nAbortStr.size()); ++ws) cout << " ";
+    for (int ws = 0; ws < 96-int(nAbortStr.size()); ++ws) cout << " ";
     cout << "|" << endl;
     cout << " |                                                       "
          << "                                                          | \n";
@@ -140,10 +141,10 @@ void VinciaMerging::statistics() {
         int nClus = it->first;
         double cTime = it->second / (nHistories[nClus] / 1.e3) / 1.e3;
         string cpuTime = std::to_string(cTime);
-        nc1 = (int)cpuTime.size();
+        nc1 = int(cpuTime.size());
         cout << " |   Born + "<< nClus << " jets: "
              << cpuTime << " seconds / 1k histories";
-        for (int ws(0); ws<69-nc1; ++ws) cout << " ";
+        for (int ws = 0; ws < 69-nc1; ++ws) cout << " ";
         cout << "   |" << endl;
       }
       cout << " |                                                       "
@@ -294,7 +295,7 @@ int VinciaMerging::mergeProcessSector(Event& process) {
     printOut(__METHOD_NAME__,ss.str());
   }
   // For now no variations implemented.
-  for (int iWt(1); iWt<nWts; ++iWt) wts[iWt] = wts[0];
+  for (int iWt = 1; iWt < nWts; ++iWt) wts[iWt] = wts[0];
 
   // Save the weight of the event for histogramming.
   if (!includeWtInXsec) mergingHooksPtr->setWeightCKKWL(wts);
@@ -302,7 +303,7 @@ int VinciaMerging::mergeProcessSector(Event& process) {
     // In this case, central merging weight goes into nominal weight, all
     // variations are saved relative to central merging weight
     vector<double> relWts(1, 1.);
-    for (int iVar(1); iVar<nWts; ++iVar) {
+    for (int iVar = 1; iVar < nWts; ++iVar) {
       double wtVar = (wts[0] != 0) ? wts[iVar]/wts[0] :
         numeric_limits<double>::infinity();
       relWts.push_back(wtVar);
@@ -387,7 +388,7 @@ bool VinciaMerging::insertResonances(Event& process) {
   vector<int> leptonsPos;
   vector<int> leptonsNeg;
   vector<int> leptonsNeutral;
-  for (int iPtcl(5); iPtcl<process.size(); ++iPtcl) {
+  for (int iPtcl = 5; iPtcl < process.size(); ++iPtcl) {
     Particle* ptcl = &process[iPtcl];
     // Check if particle is a final-state lepton.
     if (!ptcl->isFinal() || !ptcl->isLepton()) continue;
@@ -492,13 +493,13 @@ bool VinciaMerging::insertResonances(Event& process) {
     newProcess.reset();
     newProcess[0] = process[0];
     // Insert beams and beam particles.
-    for (int i(1); i<5; ++i)
+    for (int i = 1; i < 5; ++i)
       newProcess.append(process[i]);
     // Insert new resonance.
     int iRes = newProcess.append(resonance);
     // Insert other particles.
     int iStop = iRes;
-    for (int i(5); i<process.size(); ++i)
+    for (int i = 5; i < process.size(); ++i)
       if (i != iLep1 && i != iLep2) iStop = newProcess.append(process[i]);
     // Insert leptons.
     int iDtr1 = newProcess.append(process[iLep1]);

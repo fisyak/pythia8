@@ -447,7 +447,7 @@ void ThermalStringFlav::init() {
             // Sigma (321)
             if (Qhad2 > Qhad1) prefacNow *= ( (diqSpin == 0) ? 0.75 : 0.25 );
             // Lamda (312)
-            else               prefacNow *= ( (diqSpin == 0) ? 0.25 : 0.27 );
+            else               prefacNow *= ( (diqSpin == 0) ? 0.25 : 0.75 );
           }
         }
       }

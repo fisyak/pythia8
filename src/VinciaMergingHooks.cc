@@ -23,7 +23,7 @@ void HardProcessParticle::print() const {
   if (!isIntermediate()) return;
   cout << "( -->";
   // Loop over decay daughters.
-  for(auto dit=daughters.begin(); dit != daughters.end(); ++dit) {
+  for(auto dit = daughters.begin(); dit != daughters.end(); ++dit) {
     const HardProcessParticle* p = listPtr->getPart(*dit);
     if (p != nullptr) cout << "  " << p->name();
   }
@@ -86,7 +86,7 @@ ParticleLocator HardProcessParticleList::add(int level, int idIn,
 void HardProcessParticleList::setDaughters(ParticleLocator& mother,
   vector<ParticleLocator>& daughters) {
   if (particles.find(mother.level) != particles.end() &&
-      (int)particles[mother.level].size() > mother.pos)
+      int(particles[mother.level].size()) > mother.pos)
     particles[mother.level].at(mother.pos).daughters = daughters;
 }
 
@@ -200,7 +200,7 @@ void VinciaHardProcess::getColourStructure(ColourStructure& colStructNow) {
     // Get decay products. Did we specify the decay?
     if (!resPtrNow->isFinal()) {
       vector<ParticleLocator> daughterLocs = resPtrNow->getDaughters();
-      for (auto loc = daughterLocs.begin(); loc!=daughterLocs.end(); ++loc) {
+      for (auto loc = daughterLocs.begin(); loc != daughterLocs.end(); ++loc) {
         HardProcessParticle * daughter = parts.getPart(*loc);
 
         // Is this a resonance?
@@ -240,15 +240,17 @@ void VinciaHardProcess::getColourStructure(ColourStructure& colStructNow) {
 
   // Loop over colour-singlet resonances, and save those which decay
   // hadronically.
-  for (int iRes = 0; iRes != (int)uncolRes.size(); ++iRes) {
+  for (int iRes = 0; iRes != int(uncolRes.size()); ++iRes) {
 
     HardProcessParticle* resPtr = uncolRes.at(iRes);
-    bool isHadronic(false), isLeptonic(false), isUndecayed(false);
+    bool isHadronic(false);
+    bool isLeptonic(false);
+    bool isUndecayed(false);
 
     // Did we specify the decay?
     if (!resPtr->isFinal()) {
       vector<ParticleLocator> daughterLocs = resPtr->getDaughters();
-      for (auto loc = daughterLocs.begin(); loc!=daughterLocs.end(); ++loc) {
+      for (auto loc = daughterLocs.begin(); loc != daughterLocs.end(); ++loc) {
         HardProcessParticle* daughter = parts.getPart(*loc);
         // Is it coloured or not?
         if (daughter->isCol()) {
@@ -275,7 +277,8 @@ void VinciaHardProcess::getColourStructure(ColourStructure& colStructNow) {
     } else isUndecayed = true;
 
     if (isHadronic || isLeptonic) {
-      int charge(resPtr->chargeType()), id(0);
+      int charge(resPtr->chargeType());
+      int id(0);
       bool isFCN = false;
       if (resPtr->isMulti()) {
         isFCN = (resPtr->getMulti())->isFCN;
@@ -322,7 +325,9 @@ void VinciaHardProcess::getColourStructure(ColourStructure& colStructNow) {
 
   // Check beams and coloured particles: how many explicit qqbar
   // pairs, how many coloured?
-  int nQ(0), nQbar(0), nG(0);
+  int nQ(0);
+  int nQbar(0);
+  int nG(0);
   for (int i = 0; i < int(colStructNow.coloured.size()); ++i) {
     int colType=(colStructNow.coloured.at(i))->colType();
     if (colType == 1) nQ++;
@@ -343,6 +348,12 @@ void VinciaHardProcess::getColourStructure(ColourStructure& colStructNow) {
   else loggerPtr->WARNING_MSG("inconsistent number of quarks");
   colStructNow.nColoured = nQ + nQbar + nG;
 
+  // Check if all colour-singlet resonances can couple to pure glue
+  // (Vincia:gluonCoupledSinglets).
+  bool allGluonCoupled = true;
+  for (HardProcessParticle* res : uncolRes)
+    if (idGluonCoupled.count(abs(res->id())) == 0) allGluonCoupled = false;
+
   // Set minimum number of quark pairs.
   if (colStructNow.nQQbarPairs == 0) {
     // If lepton-lepton > jets, need at least 1 qqbar pair
@@ -355,15 +366,16 @@ void VinciaHardProcess::getColourStructure(ColourStructure& colStructNow) {
     // If p p > colour singlet, need at least 1 qqbar pair (except for HEFT).
     else if (colA != 0 && colB!= 0 && uncolRes.size() > 0
       && (colStructNow.nColoured - 2) == 0) {
-      // If HEFT turned on, no minimum number of quark pairs required.
-      if (!doHEFT) colStructNow.nQQbarPairs++;
+      // No minimum number of quark pairs required if the colour singlets
+      // can couple to pure glue (HEFT).
+      if (!allGluonCoupled) colStructNow.nQQbarPairs++;
     // If p p > colour singlet + 2 jets, check for VBF and HEFT.
     } else if (colA != 0 && colB!= 0 && uncolRes.size() > 0
       && (colStructNow.nColoured - 4) == 0) {
       // If VBF process, need two quark pairs.
       if (doVBF) colStructNow.nQQbarPairs = 2;
-      // If HEFT turned on, no minimum number of quark pairs required.
-      else if (!doHEFT) colStructNow.nQQbarPairs++;
+      // No minimum number of quark pairs required for HEFT.
+      else if (!allGluonCoupled) colStructNow.nQQbarPairs++;
     }
   }
 
@@ -543,7 +555,9 @@ bool VinciaHardProcess::splitProcess(string process, vector<string>& inWords,
   // 4) Split outgoing by brackets.
   vector<string> outWordsFront, outWordsBack;
   while (!outString.empty()) {
-    size_t start(0), stop(outString.length()), length(outString.length());
+    size_t start(0);
+    size_t stop(outString.length());
+    size_t length(outString.length());
 
     // Are there any brackets?
     if (outString.find("(") != string::npos ||
@@ -692,7 +706,7 @@ bool VinciaHardProcess::getParticles(ParticleData* particleDataPtr,
     // Exit early.
     return true;
   }
-  for (int iWord = 0; iWord < (int)outWords.size(); ++iWord) {
+  for (int iWord = 0; iWord < int(outWords.size()); ++iWord) {
     string wordNow = outWords.at(iWord);
     // Does this word contain ">" ?
     if (wordNow.find(">") == string::npos) {
@@ -720,7 +734,7 @@ bool VinciaHardProcess::getParticles(ParticleData* particleDataPtr,
   }
 
   // Now just need to set the daughters of the current level mothers.
-  for (unsigned int imother=0; imother<mothersNow.size(); ++imother)
+  for (unsigned int imother = 0; imother < mothersNow.size(); ++imother)
     setDaughters(mothersNow.at(imother), daughters);
   // Done!
   return true;
@@ -735,7 +749,8 @@ bool VinciaHardProcess::addParticle(ParticleData* particleDataPtr, int level,
   bool isIncoming, string name,vector<ParticleLocator>& mothersIn,
   ParticleLocator& loc) {
 
-  bool isMulti(false), isRes(false);
+  bool isMulti(false);
+  bool isRes(false);
   MultiParticle* multiPtr(nullptr);
   ParticleDataEntryPtr pData(nullptr);
   int pid(0);
@@ -837,9 +852,12 @@ void VinciaMergingHooks::init() {
   nJetMaxResSave        = doMergeRes ? mode("Vincia:MergeNJetMaxRes") : 0;
   nMergeResSys          = doMergeRes ? mode("Vincia:MergeNResSys") : 0;
 
-  // Special settings for merging in pure VBF or HEFT events.
-  doHEFT                = flag("Vincia:MergeHEFT");
+  // Special settings for merging in pure VBF events, and colour singlets
+  // that can couple to pure glue (e.g., HEFT).
   doVBF                 = flag("Vincia:MergeVBF");
+  idGluonCoupled.clear();
+  for (int id : mvec("Vincia:gluonCoupledSinglets"))
+    if (id != 0) idGluonCoupled.insert(abs(id));
 
   // Settings for UMESS merging (CKKW-L by default).
   doUMEPSTreeSave       = flag("Merging:doUMEPSTree");
@@ -918,7 +936,7 @@ void VinciaMergingHooks::init() {
 
   // Initialise hard process.
   vinHardProcessPtr = new VinciaHardProcess(loggerPtr, verbose, doMergeRes,
-    doHEFT, doVBF);
+    doVBF, idGluonCoupled);
   hardProcess  = vinHardProcessPtr;
   hardProcess->initOnProcess(processSave,particleDataPtr);
 
@@ -1064,7 +1082,7 @@ double VinciaMergingHooks::pTlast(const Event& event) {
     ii = -1;
     ij = -1;
     ik = -1;
-    for (int i(event.size()-1); i > 0; --i) {
+    for (int i = event.size()-1; i > 0; --i) {
       if      (ii == -1 && event[i].status() == -41) ii = i;
       else if (ij == -1 && event[i].status() ==  43) ij = i;
       else if (ik == -1
@@ -1160,13 +1178,13 @@ double VinciaMergingHooks::kTmin(const Event& event) {
     -1 : ktTypeSave;
   // Find minimal kT.
   double kT = event[0].e();
-  for (int iJet1 = 0; iJet1 < (int)jets.size(); ++iJet1) {
+  for (int iJet1 = 0; iJet1 < int(jets.size()); ++iJet1) {
     double kt12 = kT;
     // For hadronic collisions, compute separation to the beam axis.
     if (kTtype == 1 || kTtype == 2)
       kt12 = min(kt12, event[jets.at(iJet1)].pT());
     // Compute separation to other jets.
-    for (int iJet2 = iJet1 + 1; iJet2 < (int)jets.size(); ++iJet2)
+    for (int iJet2 = iJet1 + 1; iJet2 < int(jets.size()); ++iJet2)
       kt12 = min(kt12, kTdurham(event[jets[iJet1]], event[jets[iJet2]],
         kTtype, DparameterSave));
     // Keep the minimal Durham separation.
@@ -1197,12 +1215,12 @@ vector<double> VinciaMergingHooks::cutsMin(const Event& event) {
   }
 
   // Mainly copy of MergingHooks::cutbasedms().
-  for (int iJet1 = 0; iJet1 < (int)jets.size(); ++iJet1) {
+  for (int iJet1 = 0; iJet1 < int(jets.size()); ++iJet1) {
     // Save pT.
     pTmin = min(pTmin, event[jets[iJet1]].pT());
 
     // Check two-parton cuts.
-    for (int iJet2 = iJet1; iJet2 < (int)jets.size(); ++iJet2) {
+    for (int iJet2 = iJet1; iJet2 < int(jets.size()); ++iJet2) {
       // Save deltaRjj.
       deltaRjjMin = min(deltaRjjMin,
         deltaRij(event[jets[iJet1]].p(), event[jets[iJet2]].p()));
@@ -1300,7 +1318,8 @@ void VinciaMergingHooks::printColStruct() {
 bool VinciaMergingHooks::isResDecayProd(int iPtcl, const Event& event) {
 
   // Fetch mothers.
-  int iMother1(event[iPtcl].mother1()), iMother2(event[iPtcl].mother2());
+  int iMother1(event[iPtcl].mother1());
+  int iMother2(event[iPtcl].mother2());
 
   // Check if one of them is a resonance.
   bool motherIsRes = false;
