@@ -31,18 +31,29 @@ assigned at the start of each program to help categorize the examples.
    mymainNN, so programs with such names are free for you to create and 
    use without having to modify the Makefile.
 
-4) With ./runmains all the example programs will be run,
-   to get a thorough test of the installation. A number of arguments
-   can be passed: "--help" prints the help; "--threads=N" specifies
-   the number of threads to run with "N" is the number of threads,
+4) With ./runmains all the example programs will be run, to get a
+   thorough test of the installation. A number of arguments can be
+   passed: "--help" prints the help; "--threads=N" specifies the
+   number of threads to run with "N" is the number of threads,
    e.g. "--threads=6" will run on 6 threads; "--skip=SKIP" skips the
-   examples specified, e.g. "--skip='01 03'" will skip main01 and
-   main03; and finally "--run='01 03'" will run only main01 and main03.
+   examples specified, e.g. "--skip='101 103'" will skip main101 and
+   main103; and finally "--run='101 103'" will run only main01 and
+   main103.
 
-5) Type "make clean" to clean up the examples directory (but not the
+5) Some programs takes quite some time to run, but if just a quick
+   technical test is needed to make sure an installation was
+   successful, the "--quick" option can be supplied, reducing the
+   statistics in some of the CPU intensive programs. Furthermore, to
+   simplify comparison of output between different installations or
+   version, the "--striptime" option can be specified, causing all
+   time and date stamps to be removed from the log files, so that
+   eg. "diff mainNNN.log old/mainNNN.log" will give no output if the
+   runs gave identical result.
+
+6) Type "make clean" to clean up the examples directory (but not the
    output files).
 
-6) The variables controlling the location and usage of external
+7) The variables controlling the location and usage of external
    packages can be set in "Makefile.inc", as described in the mother
    README file.
 

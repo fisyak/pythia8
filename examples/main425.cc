@@ -72,8 +72,11 @@ int main() {
       return -1;
     }
 
+    int nEvents = 10000;
+    if ( getenv("RUNMAINS_QUICK") ) nEvents = 1000;
+
     // Generate events to get statistics.
-    for (int iEvent = 0; iEvent < 10000; ++iEvent) {
+    for (int iEvent = 0; iEvent < nEvents; ++iEvent) {
       pythia.next();
       if (iEvent == 0) pythia.event.list();
     }

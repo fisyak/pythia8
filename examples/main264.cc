@@ -98,6 +98,10 @@ int main() {
 
   // Run events.
   int nEvent = 1e6;
+
+  // Just run a quick test with low statistics.
+  if ( getenv("RUNMAINS_QUICK") ) nEvent = 100000;
+
   // This defines a lambda function that acts as a callback.
   // This function is called for each event generated.
   // The argument is a pointer to the instance that generated the event.
@@ -149,11 +153,11 @@ int main() {
   pythia.stat();
 
   // Rerun Pythia with the varied parameters.
-  pythia.settings.parm("StringFlav:ProbStoUD",    rho);
-  pythia.settings.parm("StringFlav:ProbQQtoQ",    xi);
-  pythia.settings.parm("StringFlav:ProbSQtoQQ",   x);
-  pythia.settings.parm("StringFlav:ProbQQ1toQQ0", y);
-  pythia.settings.wvec("VariationFrag:List",      {});
+  pythia.readString("StringFlav:ProbStoUD = " + to_string(rho));
+  pythia.readString("StringFlav:ProbQQtoQ = " + to_string(xi));
+  pythia.readString("StringFlav:ProbSQtoQQ = " + to_string(x));
+  pythia.readString("StringFlav:ProbQQ1toQQ0 = " + to_string(y));
+  pythia.readString("VariationFrag:List = {}");
   if (!pythia.init()) return 1;
   pythia.run( nEvent, [&](Pythia* pythiaPtr) {
 

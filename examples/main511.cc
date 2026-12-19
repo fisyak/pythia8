@@ -29,6 +29,9 @@ int main() {
   int nEvent    = 1000000;
   double eCMref = 1000.;
 
+  // Just run a quick test with low statistics.
+  if ( getenv("RUNMAINS_QUICK") ) nEvent = 100000;
+
   // Book histograms.
   int nPrimMax     = (doShower) ? 100 : 50;
   double pTPrimMax = (doShower) ? 10. : 2.;

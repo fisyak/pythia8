@@ -83,6 +83,10 @@ endif
 main114: $(PYTHIA) $$@.cc
 ifeq ($(YODA_USE),true)
 	$(CXX) $@.cc -o $@ -w $(CXX_COMMON:c++11=c++17) $(YODA_OPTS)
+else ifeq ($(RIVET_USE),true)
+	$(CXX) $@.cc -o $@ -w $(CXX_COMMON:c++11=c++17) \
+	$(shell $(RIVET_BIN)/yoda-config --cflags --libs) \
+	 -Wl,-rpath,$(shell $(RIVET_BIN)/yoda-config --libdir)
 else
 	$(error Error: $@ requires YODA)
 endif
@@ -194,4 +198,5 @@ clean:
 	rm -f plot*.py; rm -f *plot.py; rm -f fig*.pdf;\
 	rm -f *.hepmc; rm -f *.yoda; rm -f *.root; rm -f *.pcm;\
 	rm -f weakbosons.lhe; rm -f particles.xml; rm -f settings.xml;\
-	rm -rf amcatnlorun; rm -rf helaconiarun; rm -rf madgraphrun;
+	rm -rf amcatnlorun; rm -rf helaconiarun; rm -rf madgraphrun;\
+	rm -f main424-quicktest.cmnd

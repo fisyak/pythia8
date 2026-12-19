@@ -130,6 +130,10 @@ int main() {
 
   // Loop over events.
   int nEvents = 5000;
+
+  // Just run a quick test with low statistics.
+  if ( getenv("RUNMAINS_QUICK") ) nEvents = 500;
+
   double sumWDefault = 0;
   double sumNDefault = 0;
   double sumNCustom = 0;

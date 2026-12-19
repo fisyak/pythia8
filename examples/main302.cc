@@ -20,6 +20,9 @@ int main() {
   // Number of events.
   int nEvent = 4000;
 
+  // Just run a quick test with low statistics.
+  if ( getenv("RUNMAINS_QUICK") ) nEvent = 1000;
+
   // Histograms.
   Hist recrateSK1("reconnection rate SK1", 40, 0., 400.);
   Hist recrateSK2("reconnection rate SK2", 40, 0., 400.);

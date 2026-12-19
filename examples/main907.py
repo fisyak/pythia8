@@ -1,4 +1,4 @@
-# main297.py is a part of the PYTHIA event generator.
+# main907.py is a part of the PYTHIA event generator.
 # Copyright (C) 2026 Torbjorn Sjostrand.
 # PYTHIA is licenced under the GNU GPL v2 or later, see COPYING for details.
 # Please respect the MCnet Guidelines, see GUIDELINES for details.
@@ -109,7 +109,7 @@ try:
     import matplotlib.pyplot as plt
     fig, ax = plt.subplots()
     ax.hist(ak.flatten(cpis.p.e))
-    fig.savefig("main297_e.pdf")
+    fig.savefig("main907_e.pdf")
 except:
     pass
 
@@ -130,6 +130,6 @@ try:
     import matplotlib.pyplot as plt
     fig, ax = plt.subplots()
     ax.hist(ak.flatten(cpis.p.eta))
-    fig.savefig("main297_eta.pdf")
+    fig.savefig("main907_eta.pdf")
 except:
     pass

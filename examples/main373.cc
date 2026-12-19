@@ -40,6 +40,9 @@ int main() {
   // (More statistics needed for smooth behaviour, so this is start only.)
   int nEvent = 1000;
 
+  // Just run a quick test with low statistics.
+  if ( getenv("RUNMAINS_QUICK") ) nEvent = 50;
+
   // Scenarios. Common base parameters.
   constexpr int nca = 5;
   int topModelSel[nca] = { 0, 1, 3, 3, 2};

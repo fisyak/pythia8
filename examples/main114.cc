@@ -48,6 +48,7 @@ int main() {
 
   // Begin event loop. Generate event. Skip if error. List first one.
   int nEvents = 10000;
+  if ( getenv("RUNMAINS_QUICK") ) nEvents = 1000;
   for (int iEvent = 0; iEvent < nEvents; ++iEvent) {
     if (!pythia.next()) continue;
     // Find number of all final charged particles and fill histogram.

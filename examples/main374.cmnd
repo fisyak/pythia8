@@ -1,0 +1,88 @@
+! main374.cmnd
+! Setup of a top-threshold-oriented run for comparisons,
+! see intermediate results at
+! https://indico.cern.ch/event/1727441/contributions/7338949/attachments/3388825/6088016/261125_LHGtopWG_ThresholdModelingProject.pdf
+! The values below are chosen to agree with the ones used in the NLO programs,
+! not the ones preferred given the LO character of the Pythia code.
+! Minimal changes to give more realistic LO-NLO comparisons is to use
+! SigmaProcess:alphaSvalue = 0.130
+! SigmaProcess:alphaSorder = 1
+! TopThreshold:alphaSvalue = 0.155
+! In addition, increased TopPair:ggAnglesBeginDamp = 100 and
+! TopPair:ggAnglesEndDamp = 200, even if extreme, seem to give
+! a better angular behaviour than current default values.
+
+! Number of events
+Main:numberOfEvents = 1000000
+
+! CM energy and mHat constraints
+Beams:eCM = 13600.
+PhaseSpace:mHatMin = 300.
+PhaseSpace:mHatMax = 500.
+
+! Production processes
+Top:gg2ttbar = on
+Top:qqbar2ttbar = on
+Top:ffbar2ttbar(s:gmZ) = off
+Top:gmgm2ttbar = off
+
+! Production cross section settings
+SigmaProcess:alphaSvalue = 0.118
+SigmaProcess:alphaSorder = 2
+SigmaProcess:renormScale2 = 5
+SigmaProcess:renormFixScale = 29756.25
+PDF:useHard = on
+PDF:pHardSet = 26
+SigmaProcess:factorScale2 = 5
+SigmaProcess:factorFixScale = 29756.25
+
+! Top quark and top decay settings (for leptonic W decays)
+6:m0 = 172.5
+6:doForceWidth = true
+6:mWidth = 1.315
+6:onMode = off
+6:onIfAll = 24 5
+24:onMode = off
+24:onIfAny = 11 13
+
+! Threshold model choices: pick one of the ones below and leave rest commented.
+! -1) Born. No higher-order corrections at all , no gg singlet. Default.
+! TopThreshold:model = -1
+! 0) Born. No higher-order corrections at all, but allow other changes.
+! TopThreshold:model = 0
+! 1) Coulomb. Above-threshold (NLO-resummed) enhancement, nothing below.
+! TopThreshold:model = 1
+! 2) delta + Green. Toponium resonances as delta functions below threshold,
+! Coulomb above.
+TopThreshold:model = 4
+! 3) Narrow Green. Narrow toponium resonances below threshold, Coulomb above.
+! Note that event weights occasionally are above unity, so must be used.
+!TopThreshold:model = 3
+!TopThreshold:tWidthGreen = 0.1
+
+! Fix alpha_strong in Coulomb/Green's enhancement.
+TopThreshold:alphaSorder = 0
+TopThreshold:alphaSvalue = 0.14
+
+! Standard settings for toponium handling.
+TopThreshold:ggSingletFrac = 0.2857
+TopThreshold:qqSingletFrac = 0.
+TopThreshold:thrRegion = 10.
+
+! Angular correlations: pseudoscalar for gg, vector for qqbar.
+TopPair:ggAngles = 2
+TopPair:ggAnglesBeginDamp = 10.
+TopPair:ggAnglesEndDamp = 20.
+TopPair:qqbarAngles = 3
+
+! Switch off features to retain only the basic process
+PartonLevel:ISR = off
+PartonLevel:FSR = off
+PartonLevel:MPI = off
+HadronLevel:all = off
+
+! Reduce printout to log file
+Next:numberShowInfo = 0
+Next:numberShowProcess = 0
+Next:numberShowEvent = 0
+Next:numberCount = 10000000

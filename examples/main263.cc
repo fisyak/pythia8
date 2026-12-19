@@ -23,12 +23,16 @@ using namespace Pythia8;
 int main() {
 
   // Choose to reweight kinematic (0) or flavor (1) hadronization
-  // parameters. Both can be reweighted simultaneously, but the
-  // separation is kept here for illustrative purposes.
+  // parameters, or kinematic HV hadronization parameters (2). These can
+  // be reweighted simultaneously, but the separation is kept here for
+  // illustrative purposes.
   int type = 0;
 
   // Number of events to generate per run.
   int nEvent = 1e6;
+
+  // Just run a quick test with low statistics.
+  if ( getenv("RUNMAINS_QUICK") ) nEvent = 100000;
 
   // Define the new set of kinematic parameters that we wish to reweight to.
   double aLund   = 0.6;  // StringZ:aLund, default 0.68
@@ -42,6 +46,13 @@ int main() {
   double xi  = 0.1;  // StringFlav:ProbQQtoQ, default 0.081
   double x   = 0.9;  // StringFlav:ProbSQtoQQ, default 0.915
   double y   = 0.04; // StringFlav:ProbQQ1toQQ0, default 0.0275
+
+  // Define the new set of HV kinematic parameters that we wish to reweight
+  // to, where the HV defaults are set below.
+  double aLundHV   = 0.6;    // HiddenValley:aLund, default 0.68
+  double bLundHV   = 0.0055; // HiddenValley:bLund, set to 0.006
+  double rFactHV   = 0.5;    // HiddenValley:rFact[0], default 0
+  double ptSigmaHV = 3.9;    // HiddenValley:sigmaLund, set to 4.3
 
   // Create and configure Pythia.
   PythiaParallel pythia;
@@ -65,6 +76,22 @@ int main() {
       + to_string(x) + " frag:y=" + to_string(y) + "}");
     pythia.readString("StringFlav:popcornRate = 0");
     pythia.readString("HadronLevel:Decay = off");
+  } else if (type == 2) {
+    // Instead e+e- -> Zv -> qv qvbar at 1 TeV, with HV fragmentation into
+    // 10 GeV HV mesons.
+    pythia.readString("Beams:eCM = 1000.");
+    pythia.readString("WeakSingleBoson:ffbar2gmZ = off");
+    pythia.readString("HiddenValley:ffbar2Zv = on");
+    pythia.readString("4900023:onMode = off");
+    pythia.readString("4900023:onIfAny = 4900101");
+    pythia.readString("HiddenValley:fragment = on");
+    pythia.readString("HiddenValley:setabsigma = 2");
+    pythia.readString("HiddenValley:bLund = 0.006");
+    pythia.readString("HiddenValley:sigmaLund = 4.3");
+    pythia.readString("HiddenValley:VariationFrag = {hvKineVar hvfrag:aLund="
+      + to_string(aLundHV) + " hvfrag:bLund=" + to_string(bLundHV)
+      + " hvfrag:rFact1=" + to_string(rFactHV) + " hvfrag:ptSigma="
+      + to_string(ptSigmaHV) + "}");
   }
 
   // If Pythia fails to initialize, exit with error.
@@ -90,6 +117,14 @@ int main() {
       toString(pythia.settings.parm("StringFlav:ProbQQ1toQQ0")) + "), " +
       "variation: (" + toString(rho) + ", " + toString(xi) + ", " +
       toString(x) + ", " + toString(y) + ") ";
+  else if (type == 2)
+    title +=
+      toString(pythia.settings.parm("HiddenValley:aLund")) + ", " +
+      toString(pythia.settings.parm("HiddenValley:bLund")) + ", " +
+      toString(pythia.settings.pvec("HiddenValley:rFact")[0]) + ", " +
+      toString(pythia.settings.parm("HiddenValley:sigmaLund")) + "), " +
+      "variation: (" + toString(aLundHV) + ", " + toString(bLundHV) + ", " +
+      toString(rFactHV) + ", " + toString(ptSigmaHV) + ") ";
 
   // Identified final state hadrons to include in the flavor histograms.
   vector<int> hadrons = {
@@ -97,15 +132,15 @@ int main() {
     3212, 3122, 3322, 3334};
 
   // Define multiplicity histograms. For kinematics, we look at
-  // charged multiplicity while for flavor we look at multiplicity per
-  // species.
+  // charged multiplicity (HV-meson multiplicity for HV) while for flavor
+  // we look at multiplicity per species.
   // default: the default parameters in Pythia
   // insitu:  in-situ reweighted
   // rerun:   a run with the varied parameters
   vector<string> names = {"default", "insitu", "rerun"};
   map<string, Hist> hists;
   for (string &name : names) {
-    if (type == 0)
+    if (type != 1)
       hists[name] = Hist(name, 25, 2, 51);
     else if (type == 1)
       hists[name] = Hist(name, hadrons.size(), 0, hadrons.size());
@@ -140,8 +175,8 @@ int main() {
     int mult = 0;
     for (const Particle &prt : pythiaPtr->event) {
       if (!prt.isFinal()) continue;
-      if (type == 0) {
-        if (prt.isCharged()) ++mult;
+      if (type != 1) {
+        if (type == 0 ? prt.isCharged() : prt.idAbs() > 4900100) ++mult;
       } else if (type == 1) {
         int pid = prt.idAbs();
         int idx = -1;
@@ -151,25 +186,32 @@ int main() {
         for (string &name : names) hists[name].fill(idx, wgts[name]);
       }
     }
-    if (type == 0)
+    if (type != 1)
       for (string &name : names) hists[name].fill(mult, wgts[name]);
   });
   pythia.stat();
 
   // Rerun Pythia with the varied parameters.
   if (type == 0) {
-    pythia.settings.parm("StringZ:aLund",  aLund);
-    pythia.settings.parm("StringZ:bLund",  bLund);
-    pythia.settings.parm("StringZ:rFactC", rFactC);
-    pythia.settings.parm("StringZ:rFactB", rFactB);
-    pythia.settings.parm("StringPT:sigma", ptSigma);
+    pythia.readString("StringZ:aLund = " + to_string(aLund));
+    pythia.readString("StringZ:bLund = " + to_string(bLund));
+    pythia.readString("StringZ:rFactC = " + to_string(rFactC));
+    pythia.readString("StringZ:rFactB = " + to_string(rFactB));
+    pythia.readString("StringPT:sigma = " + to_string(ptSigma));
   } else if (type == 1) {
-    pythia.settings.parm("StringFlav:ProbStoUD",    rho);
-    pythia.settings.parm("StringFlav:ProbQQtoQ",    xi);
-    pythia.settings.parm("StringFlav:ProbSQtoQQ",   x);
-    pythia.settings.parm("StringFlav:ProbQQ1toQQ0", y);
+    pythia.readString("StringFlav:ProbStoUD = " + to_string(rho));
+    pythia.readString("StringFlav:ProbQQtoQ = " + to_string(xi));
+    pythia.readString("StringFlav:ProbSQtoQQ = " + to_string(x));
+    pythia.readString("StringFlav:ProbQQ1toQQ0 = " + to_string(y));
+  } else if (type == 2) {
+    pythia.readString("HiddenValley:aLund = " + to_string(aLundHV));
+    pythia.readString("HiddenValley:bLund = " + to_string(bLundHV));
+    pythia.readString("HiddenValley:rFact = {" + to_string(rFactHV)
+      + ", 0, 0, 0, 0, 0, 0, 0}");
+    pythia.readString("HiddenValley:sigmaLund = " + to_string(ptSigmaHV));
   }
-  pythia.settings.wvec("VariationFrag:List", {});
+  pythia.readString("VariationFrag:List = {}");
+  pythia.readString("HiddenValley:VariationFrag = {}");
 
   // If Pythia fails to initialize, exit with error.
   if (!pythia.init()) return 1;
@@ -185,8 +227,8 @@ int main() {
     int mult = 0;
     for (const Particle &prt : pythiaPtr->event) {
       if (!prt.isFinal()) continue;
-      if (type == 0) {
-        if (prt.isCharged()) ++mult;
+      if (type != 1) {
+        if (type == 0 ? prt.isCharged() : prt.idAbs() > 4900100) ++mult;
       } else if (type == 1) {
         int pid = prt.idAbs();
         int idx = -1;
@@ -195,7 +237,7 @@ int main() {
         if (idx >= 0) hists["rerun"].fill(idx, 1.);
       }
     }
-    if (type == 0) hists["rerun"].fill(mult, 1);
+    if (type != 1) hists["rerun"].fill(mult, 1);
   });
   pythia.stat();
 
@@ -204,8 +246,8 @@ int main() {
 
   // Print the histogram ratios.
   string xlabel;
-  if (type == 0) {
-    xlabel = "multiplicity";
+  if (type != 1) {
+    xlabel = type == 0 ? "multiplicity" : "HV-meson multiplicity";
   } else if (type == 1) {
     for (int iHad = 0; iHad < (int)hadrons.size(); ++iHad) {
       string name = pythia.particleData.name(hadrons[iHad]);

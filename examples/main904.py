@@ -1,4 +1,4 @@
-# main294.py is a part of the PYTHIA event generator.
+# main904.py is a part of the PYTHIA event generator.
 # Copyright (C) 2026 Torbjorn Sjostrand.
 # PYTHIA is licenced under the GNU GPL v2 or later, see COPYING for details.
 # Please respect the MCnet Guidelines, see GUIDELINES for details.
@@ -148,7 +148,7 @@ if __name__== "__main__":
     
     # Parse particle request.
     if len(argv) < 2:
-        print("Usage:\n  python main294.py <particle id/name>")
+        print("Usage:\n  python main904.py <particle id/name>")
         exit(1)
     try:
         key = int(argv[1])

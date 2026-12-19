@@ -21,6 +21,9 @@ int main() {
   // Number of events per energy point.
   int nEvent = 10000;
 
+  // Just run a quick test with low statistics.
+  if ( getenv("RUNMAINS_QUICK") ) nEvent = 1000;
+
   // All subprocesses (0), nondiffractive (1) or single diffractive (2).
   int pick = 1;
 

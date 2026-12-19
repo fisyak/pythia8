@@ -26,6 +26,9 @@ int main() {
   // P_c^+ pentaquarks.
   int nEvent = 100000;
 
+  // Just run a quick test with low statistics.
+  if ( getenv("RUNMAINS_QUICK") ) nEvent = 10000;
+
   // Initialize Pythia.
   Pythia pythia;
   Event& event = pythia.event;

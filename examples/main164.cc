@@ -157,6 +157,9 @@ int main(int argc, char** argv){
   bool doAnalysis = pythia.flag("Main:InternalAnalysis");
   SlowJet slowJet(1, 0.4, 0., 4.4, 2, 2, nullptr, false);
   vector<Hist> d01Hists, d12Hists, d23Hists, d34Hists;
+  shared_ptr<JetMatchingMadgraph> jetMatchingPtr
+    = dynamic_pointer_cast<JetMatchingMadgraph>(jetMatchingHook.hook);
+  vector<map<int, vector<Hist> > > jetSampleHists;
 
   // Allow abort of run if many errors.
   int  nAbort  = pythia.mode("Main:timesAllowErrors");
@@ -171,6 +174,9 @@ int main(int argc, char** argv){
 
     // Set number of events.
     long nEvent = pythia.mode("Main:numberOfEvents");
+
+    // Just run a quick test with lower statistics.
+    if ( getenv("RUNMAINS_QUICK") ) nEvent /= 10;
 
     // Set up LHAupPtr for this run when using HDF5 event files.
 #ifdef HDF5
@@ -201,6 +207,7 @@ int main(int argc, char** argv){
       d12Hists.push_back(Hist("d12", 100., 0., 3.));
       d23Hists.push_back(Hist("d23", 100., 0., 3.));
       d34Hists.push_back(Hist("d34", 100., 0., 3.));
+      jetSampleHists.push_back(map<int, vector<Hist> >());
     }
 
     // Start generation loop.
@@ -269,6 +276,25 @@ int main(int argc, char** argv){
         if (dij.size() > 1) d12Hists.back().fill(log10(dij[1]), w);
         if (dij.size() > 2) d23Hists.back().fill(log10(dij[2]), w);
         if (dij.size() > 3) d34Hists.back().fill(log10(dij[3]), w);
+        int nJetSample = -1;
+        if (jetMatchingPtr != nullptr) {
+          if (pythia.flag("JetMatching:doFxFx"))
+            nJetSample = jetMatchingPtr->npNLO();
+          else if (pythia.flag("JetMatching:doShowerKt"))
+            nJetSample = jetMatchingPtr->getProcessSubset().size();
+          else nJetSample = jetMatchingPtr->nMEpartons().first;
+        } else if (doMerging)
+          nJetSample = pythia.mode("Merging:nRequested")
+            - pythia.mode("Merging:nRecluster");
+        if (nJetSample >= 0) {
+          vector<Hist>& sampleHists = jetSampleHists.back()[nJetSample];
+          if (sampleHists.empty())
+            sampleHists = { Hist("d01", 100., 0., 3.),
+              Hist("d12", 100., 0., 3.), Hist("d23", 100., 0., 3.),
+              Hist("d34", 100., 0., 3.) };
+          for (int iHist = 0; iHist < 4 && iHist < int(dij.size()); ++iHist)
+            sampleHists[iHist].fill(log10(dij[iHist]), w);
+        }
       }
 
 #if defined(HEPMC2) || defined(HEPMC3)
@@ -326,7 +352,7 @@ int main(int argc, char** argv){
     output << "<histfile>\n";
     for (int i=0; i<nRuns; ++i){
       // Construct a header for the run
-      output << "<run id=\"" << i << "\"" << "\">\n";
+      output << "<run id=\"" << i << "\">\n";
       // Print histograms.
       output << "<histogram name=\"" << "log10d01" << "\""
              << " unit=\"" << "[]" << "\""
@@ -351,6 +377,19 @@ int main(int argc, char** argv){
              << " weight=\"" << "all" << "\">\n";
       d34Hists[i].table(output, false, false);
       output << "</histogram>\n";
+
+      // Print the histograms of each jet sample.
+      for (const auto& jetSample : jetSampleHists[i]) {
+        output << "<jetsample njet=\"" << jetSample.first << "\">\n";
+        for (const Hist& hist : jetSample.second) {
+          output << "<histogram name=\"" << "log10" << hist.getTitle() << "\""
+                 << " unit=\"" << "[]" << "\""
+                 << " weight=\"" << "all" << "\">\n";
+          hist.table(output, false, false);
+          output << "</histogram>\n";
+        }
+        output << "</jetsample>\n";
+      }
 
       output << "</run>\n";
     }

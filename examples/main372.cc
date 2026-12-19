@@ -22,6 +22,9 @@ int main() {
   int  nEvent = 1000000;
   bool fullEvents = false;
 
+  // Just run a quick test with low statistics.
+  if ( getenv("RUNMAINS_QUICK") ) nEvent = 100;
+
   // Book histograms.
   Hist coslmlpOff[6], coslmlpOn[6];
   for (int eBin = 0; eBin < 6; ++eBin) {
@@ -32,10 +35,13 @@ int main() {
   // Loop over angular correlations on or off.
   for (int iOO = 0; iOO < 2; ++iOO) {
 
-    // Off/on pseudoscalar angular correlations, and range where dampened out.
-    bool   doPseudoscalar  = (iOO == 0) ? false : true;
-    double eBegDamp        = 10.;
-    double eEndDamp        = 20.;
+    // Off/on angular correlations, pseudoscalar for gg -> ttbar and
+    // vector for qqbar -> ttbar, and range where dampened out for former.
+    bool   doAngles    = (iOO == 0) ? false : true;
+    int    ggAngles    = (doAngles) ? 2 : 0;
+    double eBegDamp    = 10.;
+    double eEndDamp    = 20.;
+    int    qqbarAngles = (doAngles) ? 3 : 0;
 
     // Example of other possible setup values.
     int    topModel        = 3;
@@ -75,9 +81,10 @@ int main() {
     pythia.settings.parm("TopThreshold:alphasValue", alphasValue);
     pythia.settings.parm("TopThreshold:ggSingletFrac", ggSingletFrac);
     pythia.settings.parm("TopThreshold:qqSingletFrac", qqSingletFrac);
-    pythia.settings.flag("TopThreshold:pseudoscalar", doPseudoscalar);
-    pythia.settings.parm("TopThreshold:psEBeginDamp", eBegDamp);
-    pythia.settings.parm("TopThreshold:psEEndDamp", eEndDamp);
+    pythia.settings.mode("TopPair:ggAngles", ggAngles);
+    pythia.settings.parm("TopPair:ggAnglesBeginDamp", eBegDamp);
+    pythia.settings.parm("TopPair:ggAnglesEndDamp", eEndDamp);
+    pythia.settings.mode("TopPair:qqbarAngles", qqbarAngles);
 
     // Switch off (most) code parts not relevant here. Reduce printout.
     if (!fullEvents) {

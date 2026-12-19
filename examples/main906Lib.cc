@@ -1,4 +1,4 @@
-// main296Lib.cc is a part of the PYTHIA event generator.
+// main906Lib.cc is a part of the PYTHIA event generator.
 // Copyright (C) 2026 Torbjorn Sjostrand.
 // PYTHIA is licenced under the GNU GPL v2 or later, see COPYING for details.
 // Please respect the MCnet Guidelines, see GUIDELINES for details.
@@ -12,10 +12,10 @@
 // which cannot be exposed through the normal Python
 // interface. Instead a class encapsulating the desired functionality
 // (PythiaCrossSection) is implemented below, and exposed to calls in
-// the corresponding main296.py using ctypes, which comes standard
+// the corresponding main906.py using ctypes, which comes standard
 // with Python. To use this example, the code below must first be
-// compiled as a shared library with "make libmain296.so", and then
-// the Python code in main296.py run.
+// compiled as a shared library with "make libmain906.so", and then
+// the Python code in main906.py run.
 
 #include "Pythia8/Pythia.h"
 #include "Pythia8/SigmaTotal.h"

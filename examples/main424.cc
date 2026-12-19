@@ -36,15 +36,36 @@ int main(int argc, char ** argv) {
   // The maximum energy.
   double eCMMax = 1e7;
 
+  vector<int> idAList = {2212,211,311,221,331,333,411,431,
+                         443,511,531,541,553,3212,3312,3334,
+                         4112,4312,4332,5112,5312,5332};
+
   // The number of points in the (logarithmic) interpoaltion grid for
   // Angantyr (can be lowered to get faster results):
   int nGridHI   = 25;
 
+  // The number iin the genetic algorithm in Angantyr.
+  int nGen = 20;
+
+  // The number of retries for getting an acceptable Chi2 in Angantyr.
+  int retryChi2 = 4;
+
   // The number of integrations points for the MPI interpolation.
   int nIntPts   = 1000000;
 
-  // Use Angantyr even when initializing with pp.
   Pythia pythia;
+
+  if ( getenv("RUNMAINS_QUICK") ) {
+    eCMMax = 1e5;
+    idAList = {2212,221,411,3212,5332};
+    nGridHI   = 4;
+    nGen = 10;
+    retryChi2 = 0;
+    nIntPts   = 100;
+    pythia.readString("Angantyr:SASDmode = -1");
+    filename = "main424-quicktest.cmnd";
+    pythia.readString("HeavyIon:SigFitNGen = 10000");
+  }
 
   // Variable energy parameters.
   pythia.readString("Beams:allowVariableEnergy = on");
@@ -53,9 +74,11 @@ int main(int argc, char ** argv) {
 
   // Variable beam type parameters.
   pythia.readString("Beams:allowIDASwitch = on");
+  pythia.settings.mvec("Beams:idAList", idAList);
 
   if ( option != 1 ) {
     // Setup Angantyr for initialisation.
+    // Use Angantyr even when initializing with pp.
     pythia.readString("HeavyIon:mode = 2");
     pythia.settings.parm("HeavyIon:varECMMax", eCMMax);
     pythia.settings.parm("HeavyIon:varECMMin", 10.);
@@ -70,9 +93,9 @@ int main(int argc, char ** argv) {
     pythia.readString("HeavyIon:SigFitDefPar = 4.73,32.65,0.69");
     pythia.readString("HeavyIon:SigFitErr ="
        "0.02,0.02,0.0,0.02,0.02,0.0,0.02,0.2");
-    pythia.readString("HeavyIon:SigFitNGen = 20");
+    pythia.settings.mode("HeavyIon:SigFitNGen", nGen);
     pythia.readString("HeavyIon:SigFitMaxChi2 = 1.5");
-    pythia.readString("HeavyIon:SigFitMaxChi2Max = 4");
+    pythia.settings.mode("HeavyIon:SigFitMaxChi2Max", retryChi2);
 
     // If you set reuseInit > 0, you also need to specify file names
     // here. Otherwise the files are produced explicitly below.

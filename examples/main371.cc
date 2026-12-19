@@ -28,6 +28,9 @@ int main() {
   // Number of events.
   int nEvent = 1000000;
 
+  // Just run a quick test with low statistics.
+  if ( getenv("RUNMAINS_QUICK") ) nEvent = 100000;
+
   // LHC collision energy.
   double eCM = 13000.;
 
@@ -50,9 +53,10 @@ int main() {
   double alphasValue     = 0.118;
   double ggSingletFrac   = 2./7.;
   double qqSingletFrac   = 0.;
-  bool   pseudoscalar    = true;
+  int    ggAngles        = 2;
   double eBegDamp        = 10.;
   double eEndDamp        = 20.;
+  int    qqbarAngles     = 3;
 
   // Generator.
   Pythia pythia;
@@ -80,9 +84,10 @@ int main() {
   pythia.settings.parm("TopThreshold:alphasValue", alphasValue);
   pythia.settings.parm("TopThreshold:ggSingletFrac", ggSingletFrac);
   pythia.settings.parm("TopThreshold:qqSingletFrac", qqSingletFrac);
-  pythia.settings.flag("TopThreshold:pseudoscalar", pseudoscalar);
-  pythia.settings.parm("TopThreshold:psEBeginDamp", eBegDamp);
-  pythia.settings.parm("TopThreshold:psEEndDamp", eEndDamp);
+  pythia.settings.mode("TopPair:ggAngles", ggAngles);
+  pythia.settings.parm("TopPair:ggAnglesBeginDamp", eBegDamp);
+  pythia.settings.parm("TopPair:ggAnglesEndDamp", eEndDamp);
+  pythia.settings.mode("TopPair:qqbarAngles", qqbarAngles);
 
   // Switch off (most) code parts not relevant here. Reduce printout.
   if (!fullEvents) {

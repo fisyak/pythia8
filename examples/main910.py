@@ -1,4 +1,4 @@
-# main300.py is a part of the PYTHIA event generator.
+# main910.py is a part of the PYTHIA event generator.
 # Copyright (C) 2026 Philip Ilten and Torbjorn Sjostrand.
 # PYTHIA is licenced under the GNU GPL v2 or later, see COPYING for details.
 # Please respect the MCnet Guidelines, see GUIDELINES for details.

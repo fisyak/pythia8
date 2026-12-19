@@ -25,13 +25,15 @@ The available options are defined below. Arguments to the options are
 indicated in caps, i.e. SKIP.
 
 Configuration options.
---help      : Print this message (also -h, --h, and -help).
---threads=N : Number of threads to run the examples.
---skip=SKIP : Examples to skip passed as a string, e.g. "101 102 103".
---run=MAIN  : Opposite of --skip, only run these mains, e.g. "101 102 103".
---pre=PRE   : Insert a command before running each main, e.g. a debugger call.
+--help       : Print this message (also -h, --h, and -help).
+--threads=N  : Number of threads to run the examples.
+--skip=SKIP  : Examples to skip passed as a string, e.g. "101 102 103".
+--run=MAIN   : Opposite of --skip, only run these mains, e.g. "101 102 103".
+--pre=PRE    : Insert a command before running each main, e.g. a debugger call.
+--quick      : Run some programs at lower statistics for quick checks.
+--striptime  : Remove all time stamps in log files to simplify diffs.
 BLOCKTEXT
-OPTIONS="-h --h -help --threads --skip --run --pre"
+OPTIONS="-h --h -help --threads --skip --run --pre --quick --striptime"
 main132="-c main132.cmnd -o main132.hepmc"
 main133="-c main133.cmnd -o main133.hepmc"
 main134="-c main134.cmnd -o main134.hepmc"
@@ -74,7 +76,14 @@ function runmains() {
     	    set +e # Continue on error.
 	    set +C # Allow writing to the log file.
     	    make $MAIN
-    	    { time $PRE ./$MAIN $ARGS ; } > $MAIN.log 2>&1
+            # Use the time keyword literally, a variable would instead
+            # call /usr/bin/time, which may not exist.
+            if [ $STRIPTIME_SET ]; then
+                { $PRE ./$MAIN $ARGS ; } > $MAIN.log 2>&1
+                striptime $MAIN.log
+            else
+                { time $PRE ./$MAIN $ARGS ; } > $MAIN.log 2>&1
+            fi
     	    set -e # Stop on error.
 	else
 	    sleep 0.1
@@ -83,15 +92,69 @@ function runmains() {
 }
 
 ################################################################################
+# FUNCTION: Strip all time and version output from .log fles. Note
+# that MacOS and Linux treat the -i flag differently for sed.
+################################################################################
+
+function striptime() {
+    if [ "$ARCH" = "LINUX" ];  then
+        sed -i -r 's/[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}/yyyy-mm-dd hh:mm/' $@
+        sed -i -r '/^ \|  \|.*\|  \| $/ d' $@
+    else
+        sed -i '' -r 's/[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}/yyyy-mm-dd hh:mm/' $@
+        sed -i '' -r '/^ \|  \|.*\|  \| $/ d' $@
+    fi
+}
+
+################################################################################
 # MAIN: The main execution of the runmains script.
 ################################################################################
 
-# Check if help requested.
+# Check if help or quick runs are requested.
 for VAR in "$@"; do
     if [ "$VAR" = "-h" ] || [ "$VAR" = "--h" ] || [ "$VAR" = "-help" ] \
 	   || [ "$VAR" = "--help" ]; then
 	echo -e "$USAGE"
 	exit
+    fi
+    if [ "$VAR" = "--quick" ]; then
+	export RUNMAINS_QUICK=""
+        if grep -q 'GZIP_USE=false' Makefile.inc; then
+            SKIP="164 $SKIP"
+        fi
+        if grep -q 'YODA_USE=false' Makefile.inc && grep -q 'RIVET_USE=false' Makefile.inc ; then
+            SKIP="114 $SKIP"
+        fi
+        if grep -q 'HEPMC2_USE=false' Makefile.inc && grep -q 'HEPMC3_USE=false' Makefile.inc ; then
+            SKIP="131 132 133 134 135 136 $SKIP"
+        fi
+        if grep -q 'HEPMC3_USE=false' Makefile.inc ; then
+            SKIP="137 $SKIP"
+        fi
+        if grep -q 'HDF5_USE=false' Makefile.inc; then
+            SKIP="136 $SKIP"
+        fi
+        if grep -q 'HIGHFIVE_USE=false' Makefile.inc; then
+            SKIP="136 $SKIP"
+        fi
+        if grep -q 'ROOT_USE=false' Makefile.inc; then
+            SKIP="141 142 143 $SKIP"
+        fi
+        if grep -q 'FASTJET3_USE=false' Makefile.inc; then
+            SKIP="161 212 213 215 $SKIP"
+        fi
+        if grep -q 'EVTGEN_USE=false' Makefile.inc; then
+            SKIP="364 $SKIP"
+        fi
+        if grep -q 'POWHEG_USE=false' Makefile.inc; then
+            SKIP="154 $SKIP"
+        fi
+        if grep -q 'LHAPDF6_USE=false' Makefile.inc; then
+            SKIP="201 203 204 262 507 $SKIP"
+        fi
+        if grep -q 'RIVET_USE=false' Makefile.inc; then
+            SKIP="225 $SKIP"
+        fi
     fi
 done
 
@@ -106,6 +169,10 @@ for VAR in "$@"; do
     KEY=$(echo $KEY | awk '{print toupper($0)}');  VAL=$(eval echo $VAL)
     eval $KEY=\"$VAL\"; eval ${KEY}_SET=true
 done
+
+if [ -z "$ARCH" ]; then ARCH=$(uname | grep -i -o -e Linux -e Darwin); fi
+ARCH=$(echo $ARCH | awk '{print toupper($0)}')
+
 
 # Build the parallel runs.
 MAINS=(main[0-9][0-9][0-9].cc); THREAD=0

@@ -79,6 +79,10 @@ int main() {
 
     // Extract settings to be used in the main program.
     int    nEvent     = 100000;
+
+    // Just run a quick test with low statistics.
+    if ( getenv("RUNMAINS_QUICK") ) nEvent = 10000;
+
     int    nAbort     = settings.mode("Main:timesAllowErrors");
 
     if ( iRun == 0 ) {

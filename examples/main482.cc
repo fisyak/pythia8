@@ -33,6 +33,9 @@ int main() {
   vector<int> idAtype = { 2212, 213, 323, 2224, 331, 421, -421, 3212,
     3334, 4214};
 
+  // Just run a quick test with low statistics.
+  if ( getenv("RUNMAINS_QUICK") ) nEvent = 5;
+
   // Histograms.
   Hist typefixed[10], typeswitch[10], typereuse[10],
        nMPIfixed[10], nMPIswitch[10], nMPIreuse[10],

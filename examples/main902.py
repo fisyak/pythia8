@@ -1,4 +1,4 @@
-# main292.py is a part of the PYTHIA event generator.
+# main902.py is a part of the PYTHIA event generator.
 # Copyright (C) 2026 Torbjorn Sjostrand.
 # PYTHIA is licenced under the GNU GPL v2 or later, see COPYING for details.
 # Please respect the MCnet Guidelines, see GUIDELINES for details.
@@ -9,7 +9,7 @@
 # Keywords: parallelism; charged multiplicity; python;
 
 # This is a simple test program to illustrate the usage of PythiaParallel 
-# in Python. The physics case is equivalent to main291, but in parallel. 
+# in Python. The physics case is equivalent to main901, but in parallel. 
 # It is also equivalent to the C++ codes main101.cc and main222.cc.
 # This program contains detailed comments about how the code works. 
 

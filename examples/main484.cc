@@ -92,6 +92,9 @@ int main() {
   // Number of events per case. Only do a few since each shower is so big.
   int nEvent = 100;
 
+  // Just run a quick test with low statistics.
+  if ( getenv("RUNMAINS_QUICK") ) nEvent = 2;
+
   // Set maximum size on the event record, to limit runaway code.
   int maxSize = 2000000;
 

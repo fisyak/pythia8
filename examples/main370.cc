@@ -37,6 +37,9 @@ int main() {
   // Number of events.
   int nEvent           = 1000000;
 
+  // Just run a quick test with low statistics.
+  if ( getenv("RUNMAINS_QUICK") ) nEvent = 100000;
+
   // LHC collision energy.
   double eCM           = 13000.;
 

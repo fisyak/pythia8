@@ -1,4 +1,4 @@
-# main296.py is a part of the PYTHIA event generator.
+# main906.py is a part of the PYTHIA event generator.
 # Copyright (C) 2026 Torbjorn Sjostrand.
 # PYTHIA is licenced under the GNU GPL v2 or later, see COPYING for details.
 # Please respect the MCnet Guidelines, see GUIDELINES for details.
@@ -11,17 +11,17 @@
 # The physics case is a study of total cross sections, which cannot be
 # exposed through the normal Python interface. Instead a class encapsulating
 # the desired functionality (PythiaCrossSection) is implemented in 
-# main296.cc, and exposed to calls below using ctypes, which comes 
+# main906.cc, and exposed to calls below using ctypes, which comes 
 # standard with Python.
-# To use this example, main296Lib.cc must first be compiled as a shared 
-# library with make libmain296Lib.so, and then the Python code below run. 
+# To use this example, main906Lib.cc must first be compiled as a shared 
+# library with make libmain906Lib.so, and then the Python code below run. 
 
 # Import ctypes and load the library.
 import ctypes
-lib = ctypes.cdll.LoadLibrary('./libmain296Lib.so')
+lib = ctypes.cdll.LoadLibrary('./libmain906Lib.so')
 
 # The Python class, PythiaCrossSection, is the Python interface to the
-# PythiaCrossSection C++ class defined in main296.cc.
+# PythiaCrossSection C++ class defined in main906.cc.
 # The class is written as a resource class, with the actual interface only
 # accesible inside the class as PythiaInterfacer, to ensure proper garbage 
 # collection.

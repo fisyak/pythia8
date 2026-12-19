@@ -1,4 +1,4 @@
-# main299.py is a part of the PYTHIA event generator.
+# main909.py is a part of the PYTHIA event generator.
 # Copyright (C) 2026 Philip Ilten and Torbjorn Sjostrand.
 # PYTHIA is licenced under the GNU GPL v2 or later, see COPYING for details.
 # Please respect the MCnet Guidelines, see GUIDELINES for details.
@@ -62,11 +62,11 @@ convertPart.selector = selector
 # Create the writers. The syntax depends on the HepMC3 backend
 # (pyhepmc or HepMC3).
 if convertFull.pyhepmc:
-    writerFull = convertFull.hepmc3.open("main299_pyhepmc_full.hepmc", "w")
-    writerPart = convertPart.hepmc3.open("main299_pyhepmc_part.hepmc", "w")
+    writerFull = convertFull.hepmc3.open("main909_pyhepmc_full.hepmc", "w")
+    writerPart = convertPart.hepmc3.open("main909_pyhepmc_part.hepmc", "w")
 else:
-    writerFull = convertFull.hepmc3.WriterAscii("main299_hepmc3_full.hepmc")
-    writerPart = convertPart.hepmc3.WriterAscii("main299_hepmc3_part.hepmc")
+    writerFull = convertFull.hepmc3.WriterAscii("main909_hepmc3_full.hepmc")
+    writerPart = convertPart.hepmc3.WriterAscii("main909_hepmc3_part.hepmc")
     
 # Loop over the events.
 for iEvt in range(0, 10):

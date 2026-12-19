@@ -90,6 +90,9 @@ int main() {
   // Number of events per case. Only do a few since each shower is so big.
   int nEvent = 1000;
 
+  // Just run a quick test with low statistics.
+  if ( getenv("RUNMAINS_QUICK") ) nEvent = 10;
+
   // Minimal kinetic energy for an interaction to be simulated.
   double eKinMin = 0.5;
 
